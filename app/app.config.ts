@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   scheme: "par2play",
   userInterfaceStyle: "dark",
   icon: "./assets/icon.png",
-  backgroundColor: "#10140E",
+  backgroundColor: "#05080C",
   ios: {
     supportsTablet: false,
     bundleIdentifier: "com.par2play.members",
@@ -20,7 +20,7 @@ const config: ExpoConfig = {
     package: "com.par2play.members",
     softwareKeyboardLayoutMode: "resize",
     adaptiveIcon: {
-      backgroundColor: "#10140E",
+      backgroundColor: "#05080C",
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",
@@ -35,8 +35,8 @@ const config: ExpoConfig = {
     shortName: "Par2Play",
     lang: "en",
     description: "Par2Play members",
-    backgroundColor: "#10140E",
-    themeColor: "#10140E",
+    backgroundColor: "#05080C",
+    themeColor: "#05080C",
     display: "standalone",
   },
   experiments: {
@@ -50,10 +50,11 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     "expo-font",
+    "expo-video",
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#10140E",
+        backgroundColor: "#05080C",
         image: "./assets/splash-icon.png",
         resizeMode: "contain",
         imageWidth: 120,

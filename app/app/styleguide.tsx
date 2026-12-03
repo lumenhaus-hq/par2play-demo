@@ -3,6 +3,7 @@ import {
   Button,
   ButtonRow,
   Card,
+  ChoiceChip,
   Chip,
   IconButton,
   OptionCard,
@@ -47,16 +48,16 @@ export default function StyleGuideScreen() {
       <IconButton label="Back" direction="back" onPress={() => undefined} />
       <IconButton label="Next" direction="next" onPress={() => undefined} />
       <OptionCard
-        label="Add yards off the tee"
-        detail="Carry more fairway"
+        label="More distance"
+        detail="Ball speed and carry on the launch monitor"
         icon="crosshair"
         role="radio"
         selected
         onPress={() => undefined}
       />
       <OptionCard
-        label="Get up and down"
-        detail="Around the green and in"
+        label="Short game"
+        detail="Chips, pitches and putts inside 50 yards"
         icon="target"
         role="checkbox"
         selected={false}
@@ -68,6 +69,7 @@ export default function StyleGuideScreen() {
           Content box
         </Text>
       </Card>
+      <ChoiceChip label="Weekends" selected={on} onPress={() => setOn((value) => !value)} />
       <Chip label="Chip" />
       <Chip label="Active" tone="dark" />
       <Toggle label="Remind me" body="A note on this device." on={on} onChange={setOn} />

@@ -1,34 +1,46 @@
 import { useRouter } from "expo-router";
 import { hrefFor } from "../src/flow";
-import { nextRecommendationIndex, rankRecommendations, recommendationAt, whyThisFits } from "../src/recommend";
+import { nextRecommendationIndex, recommendationAt, recommendationsFor, whyThisFits } from "../src/recommend";
 import { useApp } from "../src/state";
-import { Button, ButtonRow, RecommendationStack, Screen, Text } from "../src/ui";
+import { StyleSheet } from "react-native";
+import { Button, ButtonRow, RecommendationStack, Screen, Tap, Text } from "../src/ui";
+import { color, radius } from "../src/ui/tokens";
 
 export default function MatchScreen() {
   const router = useRouter();
   const { state, today, setMatchIndex, finish } = useApp();
-  const matches = rankRecommendations(state.profile, today);
+  const matches = recommendationsFor(state.profile, today, state.offer);
   const current = recommendationAt(matches, state.matchIndex);
   const why = whyThisFits(state.profile, today);
+  const showNext = () => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length));
 
   return (
     <Screen
       step="match"
-      title="Your next move"
-      titleKind="display"
+      title="Recommended for you"
+      subtitle={matches.length > 1 ? `${matches.length} options. Swipe or tap to compare.` : undefined}
+      headerRight={
+        <Tap
+          accessibilityRole="button"
+          accessibilityLabel="Skip"
+          onPress={() => {
+            finish();
+            router.replace(hrefFor("home"));
+          }}
+          style={styles.skip}
+          hoverStyle={styles.skipHover}
+        >
+          <Text kind="label">Skip</Text>
+        </Tap>
+      }
       footer={
         current ? (
           <ButtonRow>
-            <Button
-              label="Show me another"
-              variant="secondary"
-              disabled={matches.length < 2}
-              onPress={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
-            />
-            <Button label={current.buttonLabel} variant="ink" onPress={() => router.push("/book")} />
+            <Button label="Next option" variant="secondary" disabled={matches.length < 2} onPress={showNext} />
+            <Button label={current.buttonLabel} onPress={() => router.push("/book")} />
           </ButtonRow>
         ) : (
-          <Button label="Back to questions" onPress={() => router.push("/looking")} />
+          <Button label="Back to goals" onPress={() => router.push("/goals")} />
         )
       }
     >
@@ -37,22 +49,19 @@ export default function MatchScreen() {
           items={matches}
           index={state.matchIndex}
           why={why}
-          onSwipeNext={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
+          onSwipeNext={showNext}
           onSwipeBook={() => router.push("/book")}
         />
       ) : (
         <Text kind="body" tone="muted">
-          Answer a few questions and a next step will show up here.
+          Answer the two questions and your recommendations show up here.
         </Text>
       )}
-      <Button
-        label="Skip"
-        variant="ghost"
-        onPress={() => {
-          finish();
-          router.replace(hrefFor("home"));
-        }}
-      />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  skip: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderRadius: radius.pill },
+  skipHover: { backgroundColor: color.ghostHover },
+});

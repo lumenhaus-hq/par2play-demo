@@ -9,9 +9,9 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { usePrefersReducedMotion } from "../src/motion";
 import { AppStateProvider } from "../src/state";
-import { theme } from "../src/theme";
+import { color } from "../src/ui/tokens";
 
-void SystemUI.setBackgroundColorAsync(theme.bg);
+void SystemUI.setBackgroundColorAsync(color.bg);
 
 export default function RootLayout() {
   const reduceMotion = usePrefersReducedMotion();
@@ -42,7 +42,7 @@ export default function RootLayout() {
               animation: reduceMotion ? "none" : "slide_from_right",
               animationDuration: reduceMotion ? 0 : 220,
               gestureEnabled: true,
-              contentStyle: { backgroundColor: theme.bg },
+              contentStyle: { backgroundColor: color.bg },
             }}
           />
         </AppStateProvider>
@@ -54,6 +54,6 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: theme.bg,
+    backgroundColor: color.bg,
   },
 });

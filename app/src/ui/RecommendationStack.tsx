@@ -3,21 +3,22 @@ import { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
-import { CATALOG, type ProductId } from "../catalog";
+import { CATALOG } from "../catalog";
 import { selection } from "../haptics";
 import { usePrefersReducedMotion } from "../motion";
 import { photos } from "../photos";
-import type { Recommendation } from "../recommend";
+import type { Recommendation, RecommendationId } from "../recommend";
 import { Chip } from "./Chip";
 import { Text } from "./Text";
 import { color, elevation, radius, space } from "./tokens";
 
-const heroFor: Record<ProductId, number> = {
-  bay: photos.green,
-  lessons: photos.iron,
-  "swing-evaluation": photos.swing,
-  juniors: photos.swing,
-  events: photos.green,
+export const heroFor: Record<RecommendationId, number> = {
+  bay: photos.bays,
+  lessons: photos.coach,
+  "swing-evaluation": photos.launch,
+  juniors: photos.juniors,
+  events: photos.group,
+  "members-day": photos.lounge,
 };
 
 function chipsFor(item: Recommendation): string[] {
@@ -32,6 +33,8 @@ function chipsFor(item: Recommendation): string[] {
       return [`$${CATALOG.juniors.amount}/mo`];
     case "events":
       return [CATALOG.events.priceLabel];
+    case "members-day":
+      return [CATALOG.membersDay.priceLabel, "1 hour"];
     default: {
       const exhaustive: never = item.id;
       return exhaustive;
@@ -107,7 +110,7 @@ export function RecommendationStack({
           <LinearGradient colors={["transparent", "rgba(7,20,40,0.88)"]} style={styles.shade} />
           <View style={styles.badge}>
             <Text kind="mark" tone="lime">
-              {index === 0 ? "Best first move" : "Also a fit"}
+              {index === 0 ? "Top pick" : `Option ${index + 1}`}
             </Text>
           </View>
           <View style={styles.overlay}>

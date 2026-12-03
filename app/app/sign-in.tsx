@@ -1,12 +1,24 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { validateContact, type Channel } from "../src/auth";
+import { offerLabel, type Offer } from "../src/catalog";
 import { useApp } from "../src/state";
-import { Button, OptionCard, Screen, Text, TextField } from "../src/ui";
+import { Button, Screen, Tabs, Text, TextField } from "../src/ui";
+
+const CHANNELS = [
+  { id: "email", label: "Email" },
+  { id: "phone", label: "Phone" },
+] as const;
+
+function titleFor(offer: Offer | null): string {
+  if (offer === null) return "Sign in";
+  if (offer === "members-day") return "Claim your free hour";
+  return `Join ${offerLabel(offer)}`;
+}
 
 export default function SignInScreen() {
   const router = useRouter();
-  const { setContact } = useApp();
+  const { state, setContact } = useApp();
   const [channel, setChannel] = useState<Channel>("email");
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -14,9 +26,9 @@ export default function SignInScreen() {
   return (
     <Screen
       requireMember={false}
-      hideBack
-      title="Welcome, member."
-      subtitle="Email or phone. We'll send a code."
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))}
+      title={titleFor(state.offer)}
+      subtitle="Use your email or phone. We'll send a 6-digit code."
       footer={
         <Button
           label="Send code"
@@ -32,8 +44,15 @@ export default function SignInScreen() {
         />
       }
     >
-      <OptionCard label="Email" role="radio" selected={channel === "email"} onPress={() => setChannel("email")} />
-      <OptionCard label="Phone" role="radio" selected={channel === "phone"} onPress={() => setChannel("phone")} />
+      <Tabs
+        value={channel}
+        options={CHANNELS}
+        onChange={(next) => {
+          setChannel(next);
+          setValue("");
+          setError(null);
+        }}
+      />
       <TextField
         label={channel === "email" ? "Email" : "Phone"}
         value={value}

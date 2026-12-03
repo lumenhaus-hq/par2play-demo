@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Channel } from "./auth";
-import type { ProductId } from "./catalog";
+import { PLANS, type Offer, type ProductId } from "./catalog";
 import { MOCK_MEMBER, type Member } from "./member";
 import {
   CADENCES,
@@ -49,6 +49,7 @@ export type Persisted = {
   notifications: NotificationChoice | null;
   matchIndex: number;
   booking: Booking | null;
+  offer: Offer | null;
   onboardingComplete: boolean;
 };
 
@@ -63,6 +64,7 @@ export function initialPersisted(): Persisted {
     notifications: null,
     matchIndex: 0,
     booking: null,
+    offer: null,
     onboardingComplete: false,
   };
 }
@@ -125,6 +127,11 @@ function sanitizeBooking(value: unknown): Booking | null {
   };
 }
 
+function sanitizeOffer(value: unknown): Offer | null {
+  if (value === "members-day") return value;
+  return PLANS.find((plan) => plan.id === value)?.id ?? null;
+}
+
 export function sanitizePersisted(value: unknown): Persisted | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Partial<Persisted>;
@@ -146,6 +153,7 @@ export function sanitizePersisted(value: unknown): Persisted | null {
     notifications: raw.notifications === "allow" || raw.notifications === "not-now" ? raw.notifications : null,
     matchIndex: typeof raw.matchIndex === "number" && raw.matchIndex >= 0 ? Math.floor(raw.matchIndex) : 0,
     booking: sanitizeBooking(raw.booking),
+    offer: sanitizeOffer(raw.offer),
     onboardingComplete: raw.onboardingComplete === true,
   };
 }

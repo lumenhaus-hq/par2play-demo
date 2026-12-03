@@ -1,23 +1,18 @@
+/** Photographs of Par2Play Somerset, the same files the website uses. */
 export const photos = {
-  swing: require("../assets/photos/welcome.jpg"),
-  green: require("../assets/photos/bay.jpg"),
-  iron: require("../assets/photos/coach.jpg"),
+  bays: require("../assets/photos/bays.jpg"),
+  coach: require("../assets/photos/coach-and-player.jpg"),
+  launch: require("../assets/photos/launch-data.jpg"),
+  grip: require("../assets/photos/grip-lesson.jpg"),
+  juniors: require("../assets/photos/junior-group.jpg"),
+  group: require("../assets/photos/group-wave.jpg"),
+  lounge: require("../assets/photos/lounge.jpg"),
+  storefront: require("../assets/photos/storefront.jpg"),
 } as const;
 
-export const photoCredit = [
-  {
-    file: "welcome.jpg",
-    use: "Welcome and swing evaluation",
-    href: "https://unsplash.com/photos/1535131749006-b7f58c99034b",
-  },
-  {
-    file: "bay.jpg",
-    use: "Bay and events",
-    href: "https://unsplash.com/photos/1587174486073-ae5e5cff23aa",
-  },
-  {
-    file: "coach.jpg",
-    use: "Lessons and coaching",
-    href: "https://unsplash.com/photos/1593111774240-d529f12cf4bb",
-  },
-] as const;
+export const films = {
+  welcome: require("../assets/video/welcome.mp4"),
+  welcomePoster: require("../assets/video/welcome-poster.jpg"),
+  tour: require("../assets/video/tour.mp4"),
+  tourPoster: require("../assets/video/tour-poster.jpg"),
+} as const;

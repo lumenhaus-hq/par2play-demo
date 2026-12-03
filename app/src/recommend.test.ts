@@ -6,6 +6,7 @@ import {
   dollarAmounts,
   nextRecommendationIndex,
   rankRecommendations,
+  recommendationsFor,
   whyThisFits,
   type Recommendation,
 } from "./recommend";
@@ -203,10 +204,22 @@ describe("rankRecommendations", () => {
       }),
       today,
     );
-    assert.match(reason, /Why this fits you/);
+    assert.match(reason, /^Picked because: /);
     assert.match(reason, /get better/);
     assert.match(reason, /regularly/);
     assert.equal(reason.includes("$"), false);
+  });
+
+  it("puts the free members day first when they chose it", () => {
+    const list = recommendationsFor(profile({ intent: "fun", experience: "few" }), today, "members-day");
+    assert.deepEqual(ids(list), ["members-day", "bay"]);
+    assert.match(list[0]?.reason ?? "", /\$70/);
+  });
+
+  it("leads with Juniors once when a junior plan was chosen", () => {
+    const list = recommendationsFor(profile({ intent: "kid", experience: "never" }), today, "junior");
+    assert.deepEqual(ids(list), ["juniors", "swing-evaluation"]);
+    assert.deepEqual(ids(recommendationsFor(profile({ intent: "fun" }), today, null)), ["bay"]);
   });
 
   it("moves to the next recommendation and wraps", () => {

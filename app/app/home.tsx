@@ -1,24 +1,15 @@
 import { useRouter } from "expo-router";
 import { UserRound } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { CATALOG, VENUE_LINE } from "../src/catalog";
-import { PAY_LINE } from "../src/copy";
+import { StyleSheet, View } from "react-native";
+import { HOURS_LABEL, VENUE_LINE } from "../src/catalog";
+import { MILESTONES, PAY_LINE } from "../src/copy";
 import { MOCK_MEMBER } from "../src/member";
-import { photos } from "../src/photos";
-import { rankRecommendations, recommendationAt } from "../src/recommend";
+import { recommendationAt, recommendationsFor } from "../src/recommend";
 import { useApp } from "../src/state";
-import { BottomNav, Button, Card, Screen, Tabs, Text } from "../src/ui";
+import { BottomNav, Button, Card, Screen, Tabs, Tap, Text } from "../src/ui";
+import { heroFor as imageFor } from "../src/ui/RecommendationStack";
 import { color, space } from "../src/ui/tokens";
-
-const imageFor = {
-  bay: photos.green,
-  lessons: photos.iron,
-  "swing-evaluation": photos.swing,
-  juniors: photos.swing,
-  events: photos.green,
-  "members-day": photos.green,
-} as const;
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -29,26 +20,29 @@ type TabId = (typeof TABS)[number]["id"];
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { state, today } = useApp();
+  const { state, today, setMatchIndex } = useApp();
   const [tab, setTab] = useState<TabId>("overview");
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
-  const current = recommendationAt(rankRecommendations(state.profile, today), state.matchIndex);
   const booking = state.booking;
+  const all = recommendationsFor(state.profile, today, state.offer);
+  const picks = all.filter((item) => item.id !== booking?.productId);
+  const current = booking ? (picks[0] ?? null) : recommendationAt(picks, state.matchIndex);
 
   return (
     <Screen
       title={`Hello ${name}`}
       hideBack
       headerRight={
-        <Pressable
+        <Tap
           accessibilityRole="button"
           accessibilityLabel="Open settings"
           onPress={() => router.push("/settings")}
           style={styles.avatar}
+          hoverStyle={styles.avatarHover}
         >
           <UserRound color={color.onLime} size={22} strokeWidth={2.4} />
-        </Pressable>
+        </Tap>
       }
       belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
       edgeFooter
@@ -56,7 +50,7 @@ export default function HomeScreen() {
         <BottomNav
           active="home"
           onHome={() => undefined}
-          onMatch={() => router.push(current ? "/book" : "/match")}
+          onBook={() => router.push("/match")}
           onSettings={() => router.push("/settings")}
         />
       }
@@ -76,9 +70,9 @@ export default function HomeScreen() {
           </Card>
 
           {current ? (
-            <Card image={imageFor[current.id]} chips={[current.buttonLabel]}>
+            <Card image={imageFor[current.id]}>
               <Text kind="caption" tone="muted">
-                Recommended
+                {booking ? "Next up for you" : "Top pick for you"}
               </Text>
               <Text kind="heading" accessibilityRole="header" aria-level={2}>
                 {current.title}
@@ -86,7 +80,13 @@ export default function HomeScreen() {
               <Text kind="body" tone="muted">
                 {current.reason}
               </Text>
-              <Button label={current.buttonLabel} onPress={() => router.push("/book")} />
+              <Button
+                label={current.buttonLabel}
+                onPress={() => {
+                  setMatchIndex(Math.max(0, all.findIndex((item) => item.id === current.id)));
+                  router.push("/book");
+                }}
+              />
             </Card>
           ) : null}
 
@@ -102,14 +102,14 @@ export default function HomeScreen() {
                   {booking.windows.join(" · ")}
                 </Text>
               ) : null}
-              <Text kind="label">{booking.productId === "members-day" ? "FREE" : PAY_LINE}</Text>
+              <Text kind="label">{booking.productId === "members-day" ? "Free · first visit" : PAY_LINE}</Text>
             </Card>
           ) : (
             <Card>
               <Text kind="body" tone="muted">
-                Nothing booked yet. Grab a bay or a lesson when you're ready.
+                No sessions booked.
               </Text>
-              <Button label={CATALOG.bay.buttonLabel} variant="secondary" onPress={() => router.push("/match")} />
+              <Button label="See recommendations" variant="secondary" onPress={() => router.push("/match")} />
             </Card>
           )}
         </>
@@ -120,21 +120,34 @@ export default function HomeScreen() {
               Activity
             </Text>
             <Text kind="heading" accessibilityRole="header" aria-level={2}>
-              This week in the bay
+              Your milestones
             </Text>
+            <View style={styles.milestones}>
+              {MILESTONES.map((label, index) => {
+                const done = index === 0 && booking !== null;
+                return (
+                  <View key={label} style={styles.milestone}>
+                    <View style={[styles.dot, done && styles.dotOn]} />
+                    <Text kind="body" tone={done ? "ink" : "muted"}>
+                      {label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
             <Text kind="body" tone="muted">
               {booking
-                ? `${booking.title} · ${booking.slotLabel}${booking.remind ? " · reminder on" : ""}`
-                : "No session on the board yet."}
+                ? `Booked: ${booking.title}, ${booking.slotLabel}${booking.remind ? ". Reminder on." : "."}`
+                : "Book your first session to tick off your first swing."}
             </Text>
           </Card>
           <Card>
             <Text kind="heading">Somerset</Text>
             <Text kind="body" tone="muted">
-              {VENUE_LINE}
+              {`${VENUE_LINE}. Open ${HOURS_LABEL}.`}
             </Text>
             <View style={styles.row}>
-              <Button label="Redo onboarding" variant="secondary" onPress={() => router.push("/settings")} />
+              <Button label="See membership plans" variant="secondary" onPress={() => router.push("/plans")} />
             </View>
           </Card>
         </>
@@ -152,5 +165,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  avatarHover: { backgroundColor: color.limeHover },
   row: { marginTop: space[2] },
+  milestones: { gap: space[2], marginTop: space[1] },
+  milestone: { flexDirection: "row", alignItems: "center", gap: space[3] },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: color.muted },
+  dotOn: { backgroundColor: color.lime, borderColor: color.lime },
 });

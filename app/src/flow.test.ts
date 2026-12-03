@@ -32,16 +32,16 @@ describe("age", () => {
 });
 
 describe("onboarding steps", () => {
-  it("keeps the five questions in order, with match after them", () => {
-    assert.deepEqual(stepsFor(profile()).slice(0, 6), ["you", "experience", "looking", "time", "social", "match"]);
-    assert.equal(nextStep("experience", profile()), "looking");
-    assert.equal(prevStep("social", profile()), "time");
-    assert.equal(nextStep("social", profile()), "match");
+  it("runs the skill check, then goals, then recommendations", () => {
+    assert.deepEqual(stepsFor(profile()), ["skill", "goals", "match", "book", "home"]);
+    assert.equal(nextStep("skill", profile()), "goals");
+    assert.equal(prevStep("goals", profile()), "skill");
+    assert.equal(nextStep("goals", profile()), "match");
   });
 
-  it("counts the five questions", () => {
-    assert.deepEqual(progressFor("you", profile()), { now: 1, max: 5 });
-    assert.deepEqual(progressFor("social", profile()), { now: 5, max: 5 });
+  it("counts the two assessment screens", () => {
+    assert.deepEqual(progressFor("skill", profile()), { now: 1, max: 2 });
+    assert.deepEqual(progressFor("goals", profile()), { now: 2, max: 2 });
     assert.equal(progressFor("match", profile()), null);
   });
 
@@ -51,19 +51,22 @@ describe("onboarding steps", () => {
       handicap: 12,
       intent: "improve",
       focus: ["distance", "short-game", "break-80"],
+      company: "friends",
     });
-    const experience = commitStep(start, ["experience"], "experience", { experience: "few" });
-    assert.equal(experience.profile.handicap, null);
-    const capped = commitStep(start, ["looking"], "looking", {
+    const skill = commitStep(start, ["skill"], "skill", { experience: "few" });
+    assert.equal(skill.profile.handicap, null);
+    const capped = commitStep(start, ["goals"], "goals", {
       intent: "improve",
       focus: ["distance", "short-game", "break-80"],
     });
     assert.deepEqual(capped.profile.focus, ["distance", "short-game"]);
-    const looking = commitStep(start, ["looking"], "looking", { intent: "fun" });
-    assert.deepEqual(looking.profile.focus, []);
-    const skipped = skipStep(start, ["experience"], "experience");
+    const goals = commitStep(start, ["goals"], "goals", { intent: "fun" });
+    assert.deepEqual(goals.profile.focus, []);
+    const skipped = skipStep(start, ["skill"], "skill");
     assert.equal(skipped.profile.experience, null);
     assert.equal(skipped.profile.handicap, null);
+    const skippedGoals = skipStep(start, [], "goals");
+    assert.equal(skippedGoals.profile.company, null);
   });
 
   it("resumes at the first unanswered step and returns home when finished", () => {
@@ -74,10 +77,11 @@ describe("onboarding steps", () => {
       answered: [] as const,
       onboardingComplete: false,
     };
-    assert.equal(resumeStep({ ...base, contact: null }), "sign-in");
+    assert.equal(resumeStep({ ...base, contact: null }), "welcome");
     assert.equal(resumeStep({ ...base, hasMember: false }), "code");
-    assert.equal(resumeStep(base), "you");
-    assert.equal(resumeStep({ ...base, answered: ["you", "experience"] }), "looking");
+    assert.equal(resumeStep(base), "skill");
+    assert.equal(resumeStep({ ...base, answered: ["skill"] }), "goals");
+    assert.equal(resumeStep({ ...base, answered: ["skill", "goals"] }), "match");
     assert.equal(resumeStep({ ...base, onboardingComplete: true }), "home");
   });
 });

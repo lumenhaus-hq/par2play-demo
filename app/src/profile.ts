@@ -94,16 +94,6 @@ export function isFutureDate(iso: string, today: Date): boolean {
   return date.getTime() > todayStart.getTime();
 }
 
-export function usesJuniorVoice(profile: Profile, today: Date): boolean {
-  return isUnder18(profile.birthDate, today) || profile.intent === "kid";
-}
-
-export function formatLongDate(iso: string): string {
-  const date = parseISODate(iso);
-  if (!date) return iso;
-  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
-
 export function clampHandicap(value: number): number {
   return Math.min(HANDICAP_MAX, Math.max(HANDICAP_MIN, Math.round(value)));
 }
