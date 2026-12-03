@@ -24,7 +24,7 @@ let patched = html
 if (!patched.includes("data-par2play-shell")) {
   patched = patched.replace(
     "</head>",
-    '<style data-par2play-shell>html,body,#root{background:#F0F4F8;color:#071428}</style></head>',
+    '<style data-par2play-shell>html,body,#root{background:#05080C;color:#F5F7FA}</style></head>',
   );
 }
 

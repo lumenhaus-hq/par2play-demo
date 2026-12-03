@@ -1,17 +1,20 @@
-/** Par2Play Signal tokens — same ink, lime, paper, and type as the website. */
+/**
+ * Par2Play Signal — dark void + lime, matching the website and the gamified home spec.
+ * Text colors hold ≥7:1 on the darkest gradient stops (WCAG AAA body).
+ */
 export const color = {
-  bg: "#F0F4F8",
-  ink: "#071428",
-  muted: "#3B4A63",
-  line: "#D5DEE9",
-  card: "#FFFFFF",
+  bg: "#05080C",
+  ink: "#F5F7FA",
+  muted: "#C2CDDC",
+  line: "#1C2A38",
+  card: "#101820",
   lime: "#C6FF1A",
   onLime: "#071428",
-  sheet: "#0A1F3D",
-  onSheet: "#F0F4F8",
-  danger: "#9F1239",
-  track: "#D9E2EC",
-  selected: "#F3FFC7",
+  sheet: "#020806",
+  onSheet: "#F5F7FA",
+  danger: "#FF6B8A",
+  track: "#1A2430",
+  selected: "#1A2E14",
 } as const;
 
 export const space = {
@@ -28,17 +31,17 @@ export const space = {
 
 export const radius = {
   pill: 999,
-  card: 28,
-  image: 32,
+  card: 24,
+  image: 28,
   control: 18,
 } as const;
 
 export const elevation = {
   card: {
-    shadowColor: "#071428",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.14,
-    shadowRadius: 24,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.35,
+    shadowRadius: 20,
     elevation: 6,
   },
 } as const;

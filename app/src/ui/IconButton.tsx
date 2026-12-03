@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   next: { backgroundColor: color.lime },
-  back: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.ink },
+  back: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.line },
   disabled: { backgroundColor: color.track },
   pressed: { opacity: 0.88 },
 });

@@ -1,13 +1,16 @@
+export { BottomNav } from "./BottomNav";
 export { Button, ButtonRow } from "./Button";
 export { Card } from "./Card";
-export { HeroScreen } from "./HeroScreen";
 export { Chip } from "./Chip";
+export { GrainBackdrop } from "./GrainBackdrop";
+export { HeroScreen } from "./HeroScreen";
 export { IconButton } from "./IconButton";
 export { OptionCard } from "./OptionCard";
 export { OtpInput } from "./OtpInput";
 export { ProgressBar } from "./ProgressBar";
 export { RecommendationStack } from "./RecommendationStack";
 export { Screen } from "./Screen";
+export { Tabs } from "./Tabs";
 export { Text } from "./Text";
 export { TextField } from "./TextField";
 export { Toggle } from "./Toggle";

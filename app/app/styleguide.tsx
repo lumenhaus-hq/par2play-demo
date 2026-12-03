@@ -1,11 +1,26 @@
 import { useState } from "react";
-import { Button, ButtonRow, Card, Chip, IconButton, OptionCard, ProgressBar, Screen, Text, Toggle } from "../src/ui";
+import {
+  Button,
+  ButtonRow,
+  Card,
+  Chip,
+  IconButton,
+  OptionCard,
+  ProgressBar,
+  Screen,
+  Tabs,
+  Text,
+  Toggle,
+} from "../src/ui";
 
 export default function StyleGuideScreen() {
   const [on, setOn] = useState(true);
+  const [tab, setTab] = useState<"overview" | "activity">("overview");
   return (
     <Screen title="Styleguide" requireMember={false} hideBack bar={{ now: 2, max: 5 }}>
-      <Text kind="mark">Par2Play</Text>
+      <Text kind="mark" tone="lime">
+        Par2Play
+      </Text>
       <Text kind="display">Display · Syne</Text>
       <Text kind="title">Title · Syne</Text>
       <Text kind="heading">Heading · Outfit</Text>
@@ -15,8 +30,15 @@ export default function StyleGuideScreen() {
         Caption · Outfit
       </Text>
       <ProgressBar now={2} max={5} />
+      <Tabs
+        value={tab}
+        options={[
+          { id: "overview", label: "Overview" },
+          { id: "activity", label: "Activity" },
+        ]}
+        onChange={setTab}
+      />
       <Button label="Primary lime" onPress={() => undefined} />
-      <Button label="Ink" variant="ink" onPress={() => undefined} />
       <ButtonRow>
         <Button label="Secondary" variant="secondary" onPress={() => undefined} />
         <Button label="Primary" onPress={() => undefined} />
@@ -47,6 +69,7 @@ export default function StyleGuideScreen() {
         </Text>
       </Card>
       <Chip label="Chip" />
+      <Chip label="Active" tone="dark" />
       <Toggle label="Remind me" body="A note on this device." on={on} onChange={setOn} />
     </Screen>
   );

@@ -17,8 +17,7 @@ export function Button({
   variant?: Variant;
   disabled?: boolean;
 }) {
-  const onDark = variant === "ink" && !disabled;
-  const onLime = variant === "primary" && !disabled;
+  const onLime = (variant === "primary" || variant === "ink") && !disabled;
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,7 +37,7 @@ export function Button({
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text kind="label" tone={onDark ? "onSheet" : onLime ? "onLime" : "ink"} align="center">
+      <Text kind="label" tone={onLime ? "onLime" : "ink"} align="center">
         {label}
       </Text>
     </Pressable>
@@ -68,7 +67,7 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: color.lime },
   secondary: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.ink },
-  ink: { backgroundColor: color.ink },
+  ink: { backgroundColor: color.lime },
   ghost: { backgroundColor: "transparent" },
   disabled: { backgroundColor: color.track, borderColor: color.track },
   pressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },

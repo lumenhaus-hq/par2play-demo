@@ -33,7 +33,7 @@ async function expectNoOverflow(page: Page) {
 
 async function expectContrast(page: Page) {
   const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .withTags(["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag21aaa"])
     .analyze();
   const summary = results.violations.map(
     (violation) => `${violation.id}: ${violation.help} (${violation.nodes[0]?.html.slice(0, 140) ?? ""})`,
@@ -121,9 +121,12 @@ test("member onboarding books a weekly lesson", async ({ page }, info) => {
   await expect(page.getByRole("switch", { name: "Remind me before my session?" })).toBeChecked();
   await visibleButton(page, "Confirm").click();
 
-  await settle(page, info, "14-home", "Hello, Mason");
+  await settle(page, info, "14-home", "Hello Mason");
+  await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Up next" })).toBeVisible();
   await expect(page.getByText("Tue · 6:00pm").filter({ visible: true })).toHaveCount(1);
+  await page.getByRole("tab", { name: "Activity" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "This week in the bay" })).toBeVisible();
   await visibleButton(page, "Settings").click();
   await settle(page, info, "15-settings", "Settings");
   await visibleButton(page, "Redo onboarding").click();
@@ -155,7 +158,7 @@ test("backing out of booking offers a free members day", async ({ page }, info) 
   await expect(struck).toBeVisible();
   await expect(struck).toHaveCSS("text-decoration-line", /line-through/);
   await visibleButton(page, "Try members day").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Hello, Mason" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Hello Mason" })).toBeVisible();
   await expect(page.getByText("FREE", { exact: true }).filter({ visible: true })).toHaveCount(1);
 });
 

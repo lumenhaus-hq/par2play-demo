@@ -83,7 +83,7 @@ export function OptionCard({
     >
       {Icon ? (
         <View style={[styles.icon, selected && styles.iconOn]}>
-          <Icon color={color.ink} size={20} strokeWidth={2.2} />
+          <Icon color={selected ? color.onLime : color.ink} size={20} strokeWidth={2.2} />
         </View>
       ) : null}
       <View style={styles.copy}>
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     gap: space[3],
   },
   off: { backgroundColor: color.card, borderColor: color.line },
-  on: { backgroundColor: color.selected, borderColor: color.ink },
+  on: { backgroundColor: color.selected, borderColor: color.lime },
   pressed: { opacity: 0.92 },
   icon: {
     width: 40,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.bg,
+    backgroundColor: color.track,
   },
   iconOn: { backgroundColor: color.lime },
   copy: { flex: 1, minWidth: 0, gap: 2 },
@@ -130,5 +130,5 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: color.line,
   },
-  markOn: { borderColor: color.ink, backgroundColor: color.lime },
+  markOn: { borderColor: color.lime, backgroundColor: color.lime },
 });

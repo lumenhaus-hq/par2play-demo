@@ -33,7 +33,7 @@ export function DobPicker({ value, today, onChange }: Props) {
           fontFamily: fonts.medium,
           fontSize: 18,
           padding: "14px 16px",
-          colorScheme: "light",
+          colorScheme: "dark",
         },
       })}
     </View>

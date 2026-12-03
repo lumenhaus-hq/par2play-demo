@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   trackOn: { backgroundColor: color.lime },
-  knob: { width: 26, height: 26, borderRadius: 999, backgroundColor: color.card },
-  knobOn: { alignSelf: "flex-end", backgroundColor: color.ink },
+  knob: { width: 26, height: 26, borderRadius: 999, backgroundColor: color.ink },
+  knobOn: { alignSelf: "flex-end", backgroundColor: color.onLime },
 });
