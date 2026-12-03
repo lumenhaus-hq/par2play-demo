@@ -14,8 +14,8 @@ export default function MatchScreen() {
   return (
     <Screen
       step="match"
-      title="We have a few recommendations!"
-      titleKind="title"
+      title="Your next move"
+      titleKind="display"
       footer={
         current ? (
           <ButtonRow>
@@ -25,7 +25,7 @@ export default function MatchScreen() {
               disabled={matches.length < 2}
               onPress={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
             />
-            <Button label={current.buttonLabel} onPress={() => router.push("/book")} />
+            <Button label={current.buttonLabel} variant="ink" onPress={() => router.push("/book")} />
           </ButtonRow>
         ) : (
           <Button label="Back to questions" onPress={() => router.push("/looking")} />

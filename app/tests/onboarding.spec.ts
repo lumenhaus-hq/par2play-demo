@@ -89,25 +89,25 @@ test("member onboarding books a weekly lesson", async ({ page }, info) => {
   await visibleButton(page, "Continue").click();
 
   await settle(page, info, "08-experience", "Experience with golf");
-  await page.getByRole("radio", { name: "Regularly" }).click();
-  await page.getByRole("textbox", { name: "Handicap" }).fill("12");
+  await page.getByRole("radio", { name: /I play/ }).click();
+  await page.getByRole("textbox", { name: "Handicap index" }).fill("12");
   await visibleButton(page, "Continue").click();
 
   await settle(page, info, "09-looking", "What are you looking for?");
-  await page.getByRole("radio", { name: "Get better" }).click();
-  await page.getByRole("checkbox", { name: "Short game" }).click();
+  await page.getByRole("radio", { name: /Get better/ }).click();
+  await page.getByRole("checkbox", { name: /Get up and down/ }).click();
   await visibleButton(page, "Continue").click();
 
   await settle(page, info, "10-time", "Time preference");
-  await page.getByRole("checkbox", { name: "Weekday evenings" }).click();
-  await page.getByRole("radio", { name: "Same slot every week" }).click();
+  await page.getByRole("checkbox", { name: /After work/ }).click();
+  await page.getByRole("radio", { name: /Same hour each week/ }).click();
   await visibleButton(page, "Continue").click();
 
   await settle(page, info, "11-social", "Social or solo?");
-  await page.getByRole("radio", { name: "Friends or family" }).click();
+  await page.getByRole("radio", { name: /Friends or family/ }).click();
   await visibleButton(page, "Continue").click();
 
-  await settle(page, info, "12-match", "We have a few recommendations!");
+  await settle(page, info, "12-match", "Your next move");
   await expect(page.getByText("Best first move")).toBeVisible();
   await expect(page.getByText(/Why this fits you/)).toBeVisible();
   await expect(page.getByText(/30-minute lesson is \$100/)).toBeVisible();
@@ -138,14 +138,14 @@ test("backing out of booking offers a free members day", async ({ page }, info) 
   await signIn(page);
   await page.getByLabel("Date of birth").fill("1990-04-02");
   await visibleButton(page, "Continue").click();
-  await page.getByRole("radio", { name: "A few times" }).click();
+  await page.getByRole("radio", { name: /A few rounds/ }).click();
   await visibleButton(page, "Continue").click();
-  await page.getByRole("radio", { name: "Just for fun" }).click();
+  await page.getByRole("radio", { name: /Just for fun/ }).click();
   await visibleButton(page, "Continue").click();
-  await page.getByRole("checkbox", { name: "Weekends" }).click();
-  await page.getByRole("radio", { name: "I'm flexible" }).click();
+  await page.getByRole("checkbox", { name: /Weekends/ }).click();
+  await page.getByRole("radio", { name: /I'll book as I go/ }).click();
   await visibleButton(page, "Continue").click();
-  await page.getByRole("radio", { name: "Solo" }).click();
+  await page.getByRole("radio", { name: /Just me/ }).click();
   await visibleButton(page, "Continue").click();
   await visibleButton(page, "Book a Bay").click();
   await visibleButton(page, "Not now").click();
@@ -171,13 +171,13 @@ test("a junior path recommends Juniors", async ({ page }, info) => {
   await expect(page.getByRole("heading", { name: "Experience with golf" })).toBeVisible();
   await page.getByRole("button", { name: "Skip", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "What are you looking for?" })).toBeVisible();
-  await page.getByRole("radio", { name: "For my kid" }).last().click();
+  await page.getByRole("radio", { name: /For my kid/ }).last().click();
   await page.getByRole("button", { name: "Continue", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "Time preference" })).toBeVisible();
   await page.getByRole("button", { name: "Skip", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "Social or solo?" })).toBeVisible();
   await page.getByRole("button", { name: "Skip", exact: true }).last().click();
-  await settle(page, info, "17-junior", "We have a few recommendations!");
+  await settle(page, info, "17-junior", "Your next move");
   await expect(page.getByText("Juniors is $249 a month.")).toBeVisible();
   await expect(visibleButton(page, "See Juniors")).toBeVisible();
 });
@@ -186,7 +186,7 @@ test("styleguide renders the shared components", async ({ page }, info) => {
   await page.goto("app/styleguide/");
   await settle(page, info, "18-styleguide", "Styleguide");
   await expect(visibleButton(page, "Primary").first()).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Single select" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Add yards off the tee/ })).toBeVisible();
 });
 
 test("a deep link opens the sign-in screen", async ({ page }) => {

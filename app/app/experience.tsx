@@ -52,6 +52,7 @@ export default function ExperienceScreen() {
         <OptionCard
           key={option.id}
           label={option.label}
+          detail={option.detail}
           icon={option.icon}
           role="radio"
           selected={draft === option.id}
@@ -61,7 +62,7 @@ export default function ExperienceScreen() {
       {draft === "regular" ? (
         <>
           <TextField
-            label="Handicap"
+            label="Handicap index"
             value={unknown ? "" : digits}
             editable={!unknown}
             keyboardType="number-pad"
@@ -71,7 +72,13 @@ export default function ExperienceScreen() {
               setDigits(next.replace(/\D/g, "").slice(0, 2));
             }}
           />
-          <OptionCard label="I don't know" role="radio" selected={unknown} onPress={() => setUnknown((value) => !value)} />
+          <OptionCard
+            label="I don't know it yet"
+            detail="We'll start with a swing evaluation"
+            role="radio"
+            selected={unknown}
+            onPress={() => setUnknown((value) => !value)}
+          />
         </>
       ) : null}
     </Screen>

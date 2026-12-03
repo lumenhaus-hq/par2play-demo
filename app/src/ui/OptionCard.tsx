@@ -25,7 +25,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { IconKey } from "../copy";
 import { selection } from "../haptics";
 import { Text } from "./Text";
-import { color, layout, radius } from "./tokens";
+import { color, layout, radius, space } from "./tokens";
 
 const ICONS: Record<IconKey, LucideIcon> = {
   users: Users,
@@ -52,6 +52,7 @@ const ICONS: Record<IconKey, LucideIcon> = {
 
 export function OptionCard({
   label,
+  detail,
   icon,
   selected,
   role,
@@ -59,6 +60,7 @@ export function OptionCard({
   onPress,
 }: {
   label: string;
+  detail?: string;
   icon?: IconKey;
   selected: boolean;
   role: "radio" | "checkbox";
@@ -71,6 +73,7 @@ export function OptionCard({
       accessibilityRole={role}
       aria-checked={selected}
       accessibilityState={role === "checkbox" ? { checked: selected, disabled } : { selected, disabled }}
+      accessibilityLabel={detail ? `${label}. ${detail}` : label}
       disabled={disabled}
       onPress={() => {
         selection();
@@ -78,9 +81,18 @@ export function OptionCard({
       }}
       style={({ pressed }) => [styles.card, selected ? styles.on : styles.off, pressed && !disabled && styles.pressed]}
     >
-      {Icon ? <Icon color={color.ink} size={20} strokeWidth={2.2} /> : null}
-      <View style={styles.label}>
+      {Icon ? (
+        <View style={[styles.icon, selected && styles.iconOn]}>
+          <Icon color={color.ink} size={20} strokeWidth={2.2} />
+        </View>
+      ) : null}
+      <View style={styles.copy}>
         <Text kind="label">{label}</Text>
+        {detail ? (
+          <Text kind="caption" tone="muted">
+            {detail}
+          </Text>
+        ) : null}
       </View>
       <View style={[styles.mark, selected && styles.markOn]} />
     </Pressable>
@@ -89,21 +101,31 @@ export function OptionCard({
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: layout.control,
-    borderRadius: radius.pill,
+    minHeight: layout.control + 8,
+    borderRadius: radius.card,
     borderWidth: 1.5,
-    paddingHorizontal: 16,
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: space[3],
   },
   off: { backgroundColor: color.card, borderColor: color.line },
   on: { backgroundColor: color.selected, borderColor: color.ink },
   pressed: { opacity: 0.92 },
-  label: { flex: 1, minWidth: 0 },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.bg,
+  },
+  iconOn: { backgroundColor: color.lime },
+  copy: { flex: 1, minWidth: 0, gap: 2 },
   mark: {
-    width: 18,
-    height: 18,
+    width: 22,
+    height: 22,
     borderRadius: 999,
     borderWidth: 1.5,
     borderColor: color.line,

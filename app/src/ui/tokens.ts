@@ -1,16 +1,17 @@
+/** Par2Play Signal tokens — same ink, lime, paper, and type as the website. */
 export const color = {
-  bg: "#F6F1E8",
-  ink: "#1A1814",
-  muted: "#4A453C",
-  line: "#E4D9C8",
-  card: "#FFFBF5",
-  lime: "#D6F04A",
-  onLime: "#1A1814",
-  sheet: "#1A1814",
-  onSheet: "#F6F1E8",
-  danger: "#8F1D3B",
-  track: "#E7DFD2",
-  selected: "#F4F8D0",
+  bg: "#F0F4F8",
+  ink: "#071428",
+  muted: "#3B4A63",
+  line: "#D5DEE9",
+  card: "#FFFFFF",
+  lime: "#C6FF1A",
+  onLime: "#071428",
+  sheet: "#0A1F3D",
+  onSheet: "#F0F4F8",
+  danger: "#9F1239",
+  track: "#D9E2EC",
+  selected: "#F3FFC7",
 } as const;
 
 export const space = {
@@ -27,31 +28,32 @@ export const space = {
 
 export const radius = {
   pill: 999,
-  card: 24,
-  image: 28,
-  control: 16,
+  card: 28,
+  image: 32,
+  control: 18,
 } as const;
 
 export const elevation = {
   card: {
-    shadowColor: "#1A1814",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 3,
+    shadowColor: "#071428",
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.14,
+    shadowRadius: 24,
+    elevation: 6,
   },
 } as const;
 
 export const layout = {
   pad: space[5],
   maxWidth: 430,
-  control: 52,
+  control: 56,
   icon: 56,
 } as const;
 
 export const font = {
-  display: "FrauncesBold",
-  mark: "FrauncesItalic",
+  display: "SyneBold",
+  displaySoft: "SyneSemiBold",
+  mark: "PermanentMarker",
   body: "OutfitRegular",
   medium: "OutfitMedium",
   semibold: "OutfitSemiBold",
@@ -59,10 +61,11 @@ export const font = {
 } as const;
 
 export const type = {
-  display: { fontFamily: font.display, fontSize: 40, lineHeight: 44 },
-  title: { fontFamily: font.display, fontSize: 32, lineHeight: 36 },
-  heading: { fontFamily: font.bold, fontSize: 22, lineHeight: 28 },
+  display: { fontFamily: font.display, fontSize: 38, lineHeight: 40, letterSpacing: -0.8 },
+  title: { fontFamily: font.display, fontSize: 30, lineHeight: 32, letterSpacing: -0.5 },
+  heading: { fontFamily: font.bold, fontSize: 20, lineHeight: 26 },
   body: { fontFamily: font.body, fontSize: 16, lineHeight: 22 },
-  label: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20 },
+  label: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20 },
   caption: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
+  mark: { fontFamily: font.mark, fontSize: 18, lineHeight: 22 },
 } as const;

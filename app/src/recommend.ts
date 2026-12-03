@@ -124,9 +124,9 @@ export function recommendationAt(list: readonly Recommendation[], index: number)
 }
 
 const FOCUS_LABEL: Record<Profile["focus"][number], string> = {
-  distance: "distance",
-  "short-game": "short game",
-  consistency: "consistency",
+  distance: "more yards off the tee",
+  "short-game": "getting up and down",
+  consistency: "striking it flush",
   "break-100": "breaking 100",
   "break-90": "breaking 90",
   "break-80": "breaking 80",

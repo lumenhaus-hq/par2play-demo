@@ -20,8 +20,9 @@ export default function RootLayout() {
     OutfitMedium: require("../assets/fonts/Outfit-Medium.ttf"),
     OutfitSemiBold: require("../assets/fonts/Outfit-SemiBold.ttf"),
     OutfitBold: require("../assets/fonts/Outfit-Bold.ttf"),
-    FrauncesBold: require("../assets/fonts/Fraunces-Bold.ttf"),
-    FrauncesItalic: require("../assets/fonts/Fraunces-Italic.ttf"),
+    SyneBold: require("../assets/fonts/SyneBold.ttf"),
+    SyneSemiBold: require("../assets/fonts/SyneSemiBold.ttf"),
+    PermanentMarker: require("../assets/fonts/PermanentMarker.ttf"),
   });
 
   useEffect(() => {

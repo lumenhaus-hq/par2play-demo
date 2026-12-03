@@ -46,6 +46,7 @@ export default function SocialScreen() {
         <OptionCard
           key={option.id}
           label={option.label}
+          detail={option.detail}
           icon={option.icon}
           role="radio"
           selected={draft === option.id}

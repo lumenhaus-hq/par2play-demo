@@ -4,7 +4,7 @@ import { impact } from "../haptics";
 import { Text } from "./Text";
 import { color, layout, radius } from "./tokens";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "ink";
 
 export function Button({
   label,
@@ -17,6 +17,8 @@ export function Button({
   variant?: Variant;
   disabled?: boolean;
 }) {
+  const onDark = variant === "ink" && !disabled;
+  const onLime = variant === "primary" && !disabled;
   return (
     <Pressable
       accessibilityRole="button"
@@ -31,11 +33,12 @@ export function Button({
         variant === "primary" && styles.primary,
         variant === "secondary" && styles.secondary,
         variant === "ghost" && styles.ghost,
+        variant === "ink" && styles.ink,
         disabled && styles.disabled,
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text kind="label" tone={variant === "primary" && !disabled ? "onLime" : "ink"} align="center">
+      <Text kind="label" tone={onDark ? "onSheet" : onLime ? "onLime" : "ink"} align="center">
         {label}
       </Text>
     </Pressable>
@@ -65,9 +68,10 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: color.lime },
   secondary: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.ink },
+  ink: { backgroundColor: color.ink },
   ghost: { backgroundColor: "transparent" },
-  disabled: { backgroundColor: color.track },
-  pressed: { opacity: 0.88 },
+  disabled: { backgroundColor: color.track, borderColor: color.track },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },
   row: { flexDirection: "row", alignItems: "stretch", gap: 8 },
   slot: { flex: 1, minWidth: 0 },
 });

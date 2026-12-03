@@ -29,7 +29,7 @@ export default function TourScreen() {
       onBack={() => (index === 0 ? router.back() : setIndex(0))}
       footer={
         last ? (
-          <Button label="Sign in" onPress={() => router.push("/sign-in")} />
+          <Button label="Sign in" variant="ink" onPress={() => router.push("/sign-in")} />
         ) : (
           <Button label="Continue" onPress={() => setIndex(1)} />
         )

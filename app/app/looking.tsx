@@ -56,6 +56,7 @@ export default function LookingScreen() {
         <OptionCard
           key={option.id}
           label={option.label}
+          detail={option.detail}
           icon={option.icon}
           role="radio"
           selected={draft === option.id}
@@ -64,11 +65,12 @@ export default function LookingScreen() {
       ))}
       {draft === "improve" ? (
         <>
-          <Text kind="label">What to work on</Text>
+          <Text kind="label">Pick up to two to work on</Text>
           {FOCUS_OPTIONS.map((option) => (
             <OptionCard
               key={option.id}
               label={option.label}
+              detail={option.detail}
               icon={option.icon}
               role="checkbox"
               selected={focus.includes(option.id)}

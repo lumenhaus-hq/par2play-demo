@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -9,7 +10,7 @@ import { photos } from "../photos";
 import type { Recommendation } from "../recommend";
 import { Chip } from "./Chip";
 import { Text } from "./Text";
-import { color, radius } from "./tokens";
+import { color, elevation, radius, space } from "./tokens";
 
 const heroFor: Record<ProductId, number> = {
   bay: photos.green,
@@ -61,19 +62,20 @@ export function RecommendationStack({
 
   useEffect(() => {
     reduce.value = reduceMotion;
-    enter.value = reduceMotion ? 1 : withSpring(1, { damping: 16, stiffness: 160 });
+    enter.value = reduceMotion ? 1 : 0;
+    if (!reduceMotion) enter.value = withSpring(1, { damping: 14, stiffness: 180 });
   }, [enter, reduce, reduceMotion, index]);
 
   const pan = Gesture.Pan()
-    .activeOffsetX([-16, 16])
-    .failOffsetY([-20, 20])
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-24, 24])
     .onUpdate((event) => {
-      translateX.value = Math.max(-64, Math.min(64, event.translationX));
+      translateX.value = Math.max(-88, Math.min(88, event.translationX));
     })
     .onEnd((event) => {
-      const book = event.translationX > 48;
-      const another = event.translationX < -48 && items.length > 1;
-      translateX.value = withTiming(0, { duration: reduce.value ? 0 : 180 });
+      const book = event.translationX > 56 || event.velocityX > 700;
+      const another = (event.translationX < -56 || event.velocityX < -700) && items.length > 1;
+      translateX.value = withTiming(0, { duration: reduce.value ? 0 : 160 });
       if (book) {
         runOnJS(selection)();
         runOnJS(onSwipeBook)();
@@ -86,41 +88,41 @@ export function RecommendationStack({
   const front = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.value },
-      { rotate: `${translateX.value / 20}deg` },
-      { translateY: (1 - enter.value) * 28 },
+      { rotate: `${translateX.value / 18}deg` },
+      { translateY: (1 - enter.value) * 36 },
+      { scale: 0.94 + enter.value * 0.06 },
     ],
-    opacity: 0.4 + enter.value * 0.6,
+    opacity: 0.35 + enter.value * 0.65,
   }));
 
   if (!current) return null;
 
   return (
     <View style={styles.stack} accessibilityHint="Swipe right to book. Swipe left for another. The buttons below do the same.">
-      {after ? <Peek image={heroFor[after.id]} inset={8} /> : null}
-      {next ? <Peek image={heroFor[next.id]} inset={20} /> : null}
+      {after ? <Peek image={heroFor[after.id]} inset={4} rotate="-4deg" /> : null}
+      {next ? <Peek image={heroFor[next.id]} inset={16} rotate="3deg" /> : null}
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.card, front]}>
           <Image source={heroFor[current.id]} style={styles.hero} accessibilityLabel="" />
+          <LinearGradient colors={["transparent", "rgba(7,20,40,0.88)"]} style={styles.shade} />
           <View style={styles.badge}>
-            <Chip label={index === 0 ? "Best first move" : "Also a fit"} tone="dark" />
+            <Text kind="mark" tone="lime">
+              {index === 0 ? "Best first move" : "Also a fit"}
+            </Text>
           </View>
-          <View style={styles.chips}>
-            {chipsFor(current).map((chip) => (
-              <Chip key={chip} label={chip} />
-            ))}
-          </View>
-          <View style={styles.pad}>
-            <Text kind="title" accessibilityRole="header" aria-level={2}>
+          <View style={styles.overlay}>
+            <View style={styles.chips}>
+              {chipsFor(current).map((chip) => (
+                <Chip key={chip} label={chip} />
+              ))}
+            </View>
+            <Text kind="title" tone="onSheet" accessibilityRole="header" aria-level={2}>
               {current.title}
             </Text>
-          </View>
-          <View style={styles.pad}>
-            <Text kind="body" tone="muted">
+            <Text kind="body" tone="onSheet">
               {why}
             </Text>
-          </View>
-          <View style={styles.reason}>
-            <Text kind="caption" tone="muted">
+            <Text kind="caption" tone="onSheet">
               {current.reason}
             </Text>
           </View>
@@ -130,36 +132,46 @@ export function RecommendationStack({
   );
 }
 
-function Peek({ image, inset }: { image: number; inset: number }) {
+function Peek({ image, inset, rotate }: { image: number; inset: number; rotate: string }) {
   return (
-    <View pointerEvents="none" style={[styles.peek, { left: inset, right: inset }]}>
+    <View
+      pointerEvents="none"
+      style={[styles.peek, { left: inset, right: inset, transform: [{ rotate }] }]}
+    >
       <Image source={image} style={styles.hero} accessibilityLabel="" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { minHeight: 460, marginTop: 8 },
+  stack: { minHeight: 520, marginTop: space[2] },
   peek: {
     position: "absolute",
-    top: 0,
-    height: 72,
+    top: 8,
+    height: 92,
     borderRadius: radius.image,
     overflow: "hidden",
     backgroundColor: color.sheet,
+    opacity: 0.9,
   },
   card: {
-    marginTop: 36,
+    marginTop: 42,
     borderRadius: radius.image,
     overflow: "hidden",
-    backgroundColor: color.card,
-    borderWidth: 1.5,
-    borderColor: color.line,
-    minHeight: 440,
+    backgroundColor: color.sheet,
+    minHeight: 480,
+    ...elevation.card,
   },
-  hero: { width: "100%", height: 220 },
-  badge: { position: "absolute", top: 16, left: 16 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, marginTop: -16 },
-  pad: { paddingHorizontal: 16, paddingTop: 12 },
-  reason: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 },
+  hero: { width: "100%", height: 480 },
+  shade: { ...StyleSheet.absoluteFill },
+  badge: { position: "absolute", top: space[5], left: space[5] },
+  overlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: space[5],
+    gap: space[2],
+  },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space[2], marginBottom: space[2] },
 });

@@ -19,8 +19,9 @@ export function HeroScreen({
   return (
     <View style={styles.root}>
       <Image source={image} style={styles.photo} accessibilityLabel="Golfer finishing a swing" />
-      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space[5]) }]}>
-        <Text kind="title" tone="onSheet">
+      <View style={styles.veil} />
+      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space[5]), paddingTop: Math.max(insets.top, space[6]) }]}>
+        <Text kind="mark" tone="lime">
           {mark}
         </Text>
         <Text kind="display" tone="onSheet" accessibilityRole="header" aria-level={1}>
@@ -34,17 +35,20 @@ export function HeroScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.sheet, alignItems: "center" },
-  photo: { width: "100%", maxWidth: layout.maxWidth, flex: 1 },
+  photo: { ...StyleSheet.absoluteFill, width: "100%", maxWidth: layout.maxWidth, alignSelf: "center" },
+  veil: {
+    ...StyleSheet.absoluteFill,
+    maxWidth: layout.maxWidth,
+    alignSelf: "center",
+    backgroundColor: "rgba(7,20,40,0.42)",
+  },
   sheet: {
+    flex: 1,
     width: "100%",
     maxWidth: layout.maxWidth,
-    backgroundColor: color.sheet,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -28,
+    justifyContent: "flex-end",
     paddingHorizontal: layout.pad,
-    paddingTop: space[6],
     gap: space[3],
   },
-  actions: { gap: space[3], marginTop: space[2] },
+  actions: { gap: space[3], marginTop: space[4] },
 });

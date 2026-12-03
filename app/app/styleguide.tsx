@@ -5,16 +5,18 @@ export default function StyleGuideScreen() {
   const [on, setOn] = useState(true);
   return (
     <Screen title="Styleguide" requireMember={false} hideBack bar={{ now: 2, max: 5 }}>
-      <Text kind="display">Display</Text>
-      <Text kind="title">Title</Text>
-      <Text kind="heading">Heading</Text>
-      <Text kind="body">Body</Text>
-      <Text kind="label">Label</Text>
+      <Text kind="mark">Par2Play</Text>
+      <Text kind="display">Display · Syne</Text>
+      <Text kind="title">Title · Syne</Text>
+      <Text kind="heading">Heading · Outfit</Text>
+      <Text kind="body">Body · Outfit</Text>
+      <Text kind="label">Label · Outfit</Text>
       <Text kind="caption" tone="muted">
-        Caption
+        Caption · Outfit
       </Text>
       <ProgressBar now={2} max={5} />
-      <Button label="Primary" onPress={() => undefined} />
+      <Button label="Primary lime" onPress={() => undefined} />
+      <Button label="Ink" variant="ink" onPress={() => undefined} />
       <ButtonRow>
         <Button label="Secondary" variant="secondary" onPress={() => undefined} />
         <Button label="Primary" onPress={() => undefined} />
@@ -22,8 +24,22 @@ export default function StyleGuideScreen() {
       <Button label="Ghost" variant="ghost" onPress={() => undefined} />
       <IconButton label="Back" direction="back" onPress={() => undefined} />
       <IconButton label="Next" direction="next" onPress={() => undefined} />
-      <OptionCard label="Single select" icon="flag" role="radio" selected onPress={() => undefined} />
-      <OptionCard label="Multi select" icon="target" role="checkbox" selected={false} onPress={() => undefined} />
+      <OptionCard
+        label="Add yards off the tee"
+        detail="Carry more fairway"
+        icon="crosshair"
+        role="radio"
+        selected
+        onPress={() => undefined}
+      />
+      <OptionCard
+        label="Get up and down"
+        detail="Around the green and in"
+        icon="target"
+        role="checkbox"
+        selected={false}
+        onPress={() => undefined}
+      />
       <Card chips={["$70/hour", "30 min"]}>
         <Text kind="heading">Card</Text>
         <Text kind="body" tone="muted">

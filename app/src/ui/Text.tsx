@@ -10,6 +10,7 @@ const toneColor = {
   onLime: color.onLime,
   onSheet: color.onSheet,
   danger: color.danger,
+  lime: color.lime,
 } as const;
 
 export function Text({

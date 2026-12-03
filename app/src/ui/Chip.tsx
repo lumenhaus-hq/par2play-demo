@@ -5,7 +5,7 @@ import { color, radius } from "./tokens";
 export function Chip({ label, tone = "light" }: { label: string; tone?: "light" | "dark" }) {
   return (
     <View style={[styles.chip, tone === "dark" ? styles.dark : styles.light]}>
-      <Text kind="caption" tone={tone === "dark" ? "onSheet" : "ink"}>
+      <Text kind="caption" tone="ink">
         {label}
       </Text>
     </View>
@@ -20,5 +20,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   light: { backgroundColor: color.card, borderWidth: 1, borderColor: color.line },
-  dark: { backgroundColor: color.sheet },
+  dark: { backgroundColor: color.lime },
 });

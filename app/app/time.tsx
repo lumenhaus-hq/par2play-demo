@@ -47,22 +47,24 @@ export default function TimeScreen() {
         </ButtonRow>
       }
     >
-      <Text kind="label">When can you come in?</Text>
+      <Text kind="label">When can you get in a bay?</Text>
       {WINDOW_OPTIONS.map((option) => (
         <OptionCard
           key={option.id}
           label={option.label}
+          detail={option.detail}
           icon={option.icon}
           role="checkbox"
           selected={windows.includes(option.id)}
           onPress={() => toggle(option.id)}
         />
       ))}
-      <Text kind="label">Same time each week?</Text>
+      <Text kind="label">How do you like to book?</Text>
       {CADENCE_OPTIONS.map((option) => (
         <OptionCard
           key={option.id}
           label={option.label}
+          detail={option.detail}
           icon={option.icon}
           role="radio"
           selected={cadence === option.id}
