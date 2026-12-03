@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Text as NativeText, type TextStyle } from "react-native";
+import { Text as NativeText, type StyleProp, type TextStyle } from "react-native";
 import { color, type as scale } from "./tokens";
 
 type Kind = keyof typeof scale;
@@ -18,6 +18,7 @@ export function Text({
   tone = "ink",
   align,
   strike = false,
+  style,
   children,
   accessibilityRole,
   ...aria
@@ -26,6 +27,7 @@ export function Text({
   tone?: keyof typeof toneColor;
   align?: TextStyle["textAlign"];
   strike?: boolean;
+  style?: StyleProp<TextStyle>;
   children?: ReactNode;
   accessibilityRole?: "header" | "alert" | "text";
   "aria-level"?: number;
@@ -41,6 +43,7 @@ export function Text({
           textAlign: align,
           textDecorationLine: strike ? "line-through" : "none",
         },
+        style,
       ]}
     >
       {children}
