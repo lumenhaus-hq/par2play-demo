@@ -90,7 +90,7 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await expect(struck).toHaveCSS("text-decoration-line", /line-through/);
   await expect(page.getByText("Great place, great staff, amazing owners.", { exact: false })).toBeVisible();
   await page.getByRole("radio", { name: "Unlimited practice, $200 a month" }).click();
-  await visibleButton(page, "Choose Unlimited practice").click();
+  await visibleButton(page, "Choose plan").click();
 
   await settle(page, info, "05-sign-in", "Join Unlimited practice");
   await page.getByRole("tab", { name: "Email" }).click();
@@ -171,7 +171,7 @@ test("backing out of booking offers a free first hour", async ({ page }, info) =
 test("choosing a junior plan leads with Juniors", async ({ page }, info) => {
   await page.goto("app/plans/");
   await page.getByRole("radio", { name: "Junior, $249 a month" }).click();
-  await visibleButton(page, "Choose Junior").click();
+  await visibleButton(page, "Choose plan").click();
   await expect(page.getByRole("heading", { level: 1, name: "Join Junior" })).toBeVisible();
   await signIn(page, "Phone");
   await expect(page.getByRole("heading", { level: 1, name: "Your skill level" })).toBeVisible();

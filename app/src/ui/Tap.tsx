@@ -77,7 +77,7 @@ export function Tap({
         onPressOut?.(event);
       }}
       onFocus={(event) => {
-        setFocused(true);
+        setFocused(keyboardFocus(event.target));
         onFocus?.(event);
       }}
       onBlur={(event) => {
@@ -95,6 +95,16 @@ export function Tap({
       {children}
     </AnimatedPressable>
   );
+}
+
+/** Web shows the ring for keyboard focus only; native has no pointer focus. */
+function keyboardFocus(target: unknown): boolean {
+  if (typeof (target as Element | null)?.matches !== "function") return true;
+  try {
+    return (target as Element).matches(":focus-visible");
+  } catch {
+    return true;
+  }
 }
 
 const focusRing: ViewStyle = {

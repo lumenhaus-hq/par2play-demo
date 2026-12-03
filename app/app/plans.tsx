@@ -108,7 +108,7 @@ export default function PlansScreen() {
       footer={
         <ButtonRow>
           <Button label="Later" variant="ghost" onPress={() => next(null)} />
-          <Button label={chosenPlan ? `Choose ${chosenPlan.name}` : "Claim free hour"} onPress={() => next(choice)} />
+          <Button label={chosenPlan ? "Choose plan" : "Claim free hour"} onPress={() => next(choice)} />
         </ButtonRow>
       }
     >
