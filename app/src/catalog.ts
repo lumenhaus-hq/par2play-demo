@@ -8,10 +8,19 @@ export const VENUE_LINE = "Par2Play Somerset, 695 Hamilton Street, Suite G";
 export const COACHES = ["Nick Schiavo", "Nick Monticello"] as const;
 
 export const CATALOG = {
+  membership: {
+    id: "membership",
+    title: "Membership",
+    amount: 200,
+    yearAmount: 2400,
+    access: "Up to 1 hour a day",
+    buttonLabel: "Book membership",
+  },
   juniors: {
     id: "juniors",
     title: "Juniors",
     amount: 249,
+    twiceAmount: 399,
     buttonLabel: "See Juniors",
   },
   swingEvaluation: {
@@ -54,6 +63,7 @@ export const CATALOG = {
 } as const;
 
 export type ProductId =
+  | typeof CATALOG.membership.id
   | typeof CATALOG.juniors.id
   | typeof CATALOG.swingEvaluation.id
   | typeof CATALOG.lessons.id
@@ -69,7 +79,10 @@ export const PRODUCT_ORDER = [
 ] as const satisfies readonly ProductId[];
 
 export const ALLOWED_AMOUNTS = [
+  CATALOG.membership.amount,
+  CATALOG.membership.yearAmount,
   CATALOG.juniors.amount,
+  CATALOG.juniors.twiceAmount,
   CATALOG.swingEvaluation.amount,
   CATALOG.lessons.amount,
   CATALOG.lessons.packAmount,

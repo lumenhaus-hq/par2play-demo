@@ -116,12 +116,19 @@ test("member onboarding books a weekly lesson", async ({ page }, info) => {
   await visibleButton(page, "Show me another").click();
   await visibleButton(page, "Book lessons").click();
 
+  await settle(page, info, "13-lessons", "Lessons");
+  await expect(page.getByRole("tab", { name: "Lessons" })).toBeVisible();
+  await expect(page.getByText(/How a lesson works/)).toBeVisible();
+  await visibleButton(page, "Pick a time").click();
+
   await settle(page, info, "13-book", "Book it");
   await expect(page.getByText("Par2Play Somerset, 695 Hamilton Street, Suite G")).toBeVisible();
   await expect(page.getByRole("switch", { name: "Remind me before my session?" })).toBeChecked();
+  await expect(page.getByText(/Points wallet/)).toBeVisible();
   await visibleButton(page, "Confirm").click();
 
   await settle(page, info, "14-home", "Hello Mason");
+  await expect(page.getByRole("button", { name: /pts/i })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Up next" })).toBeVisible();
   await expect(page.getByText("Tue · 6:00pm").filter({ visible: true })).toHaveCount(1);

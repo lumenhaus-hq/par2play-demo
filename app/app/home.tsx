@@ -1,17 +1,17 @@
 import { useRouter } from "expo-router";
-import { UserRound } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { CATALOG, VENUE_LINE } from "../src/catalog";
 import { PAY_LINE } from "../src/copy";
 import { MOCK_MEMBER } from "../src/member";
 import { photos } from "../src/photos";
 import { rankRecommendations, recommendationAt } from "../src/recommend";
 import { useApp } from "../src/state";
-import { BottomNav, Button, Card, Screen, Tabs, Text } from "../src/ui";
-import { color, space } from "../src/ui/tokens";
+import { BottomNav, Button, Card, PointsWallet, Screen, Tabs, Text } from "../src/ui";
+import { space } from "../src/ui/tokens";
 
 const imageFor = {
+  membership: photos.green,
   bay: photos.green,
   lessons: photos.iron,
   "swing-evaluation": photos.swing,
@@ -33,6 +33,7 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<TabId>("overview");
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
+  const points = state.member?.points ?? MOCK_MEMBER.points;
   const current = recommendationAt(rankRecommendations(state.profile, today), state.matchIndex);
   const booking = state.booking;
 
@@ -40,23 +41,14 @@ export default function HomeScreen() {
     <Screen
       title={`Hello ${name}`}
       hideBack
-      headerRight={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open settings"
-          onPress={() => router.push("/settings")}
-          style={styles.avatar}
-        >
-          <UserRound color={color.onLime} size={22} strokeWidth={2.4} />
-        </Pressable>
-      }
+      headerRight={<PointsWallet points={points} onPress={() => setTab("activity")} />}
       belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
       edgeFooter
       footer={
         <BottomNav
           active="home"
           onHome={() => undefined}
-          onMatch={() => router.push(current ? "/book" : "/match")}
+          onMatch={() => router.push("/book")}
           onSettings={() => router.push("/settings")}
         />
       }
@@ -102,6 +94,12 @@ export default function HomeScreen() {
                   {booking.windows.join(" · ")}
                 </Text>
               ) : null}
+              {booking.earnedPoints ? (
+                <Text kind="caption" tone="muted">
+                  {`+${booking.earnedPoints} pts earned`}
+                  {booking.redeemedPoints ? ` · −${booking.redeemedPoints} redeemed` : ""}
+                </Text>
+              ) : null}
               <Text kind="label">{booking.productId === "members-day" ? "FREE" : PAY_LINE}</Text>
             </Card>
           ) : (
@@ -109,12 +107,23 @@ export default function HomeScreen() {
               <Text kind="body" tone="muted">
                 Nothing booked yet. Grab a bay or a lesson when you're ready.
               </Text>
-              <Button label={CATALOG.bay.buttonLabel} variant="secondary" onPress={() => router.push("/match")} />
+              <Button label={CATALOG.bay.buttonLabel} variant="secondary" onPress={() => router.push("/book")} />
             </Card>
           )}
         </>
       ) : (
         <>
+          <Card>
+            <Text kind="caption" tone="muted">
+              Points wallet
+            </Text>
+            <Text kind="heading" accessibilityRole="header" aria-level={2}>
+              {`${points.toLocaleString("en-US")} pts`}
+            </Text>
+            <Text kind="body" tone="muted">
+              Earn a point per dollar you pay. Redeem points 1:1 against the next booking.
+            </Text>
+          </Card>
           <Card>
             <Text kind="caption" tone="muted">
               Activity
@@ -144,13 +153,5 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 999,
-    backgroundColor: color.lime,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   row: { marginTop: space[2] },
 });

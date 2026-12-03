@@ -37,6 +37,11 @@ export type Booking = {
   slotLabel: string;
   recurring: boolean;
   windows: string[];
+  /** Points spent against this booking. */
+  redeemedPoints?: number;
+  /** Points earned from this booking. */
+  earnedPoints?: number;
+  variant?: string;
 };
 
 export type Persisted = {
@@ -108,7 +113,7 @@ function sanitizeBooking(value: unknown): Booking | null {
     return null;
   }
   const productId = oneOf(
-    ["juniors", "swing-evaluation", "lessons", "bay", "events", "members-day"] as const,
+    ["membership", "juniors", "swing-evaluation", "lessons", "bay", "events", "members-day"] as const,
     raw.productId,
   );
   if (!productId) return null;
@@ -122,6 +127,9 @@ function sanitizeBooking(value: unknown): Booking | null {
     recurring: raw.recurring === true,
     windows: Array.isArray(raw.windows) ? raw.windows.filter((item) => typeof item === "string") : [],
     remind: raw.remind === true,
+    redeemedPoints: typeof raw.redeemedPoints === "number" && raw.redeemedPoints > 0 ? Math.floor(raw.redeemedPoints) : undefined,
+    earnedPoints: typeof raw.earnedPoints === "number" && raw.earnedPoints > 0 ? Math.floor(raw.earnedPoints) : undefined,
+    variant: typeof raw.variant === "string" ? raw.variant : undefined,
   };
 }
 
@@ -132,7 +140,14 @@ export function sanitizePersisted(value: unknown): Persisted | null {
   const channel = raw.channel === "email" || raw.channel === "phone" ? raw.channel : null;
   const member =
     raw.member && typeof raw.member === "object" && typeof raw.member.name === "string"
-      ? { name: raw.member.name, plan: typeof raw.member.plan === "string" ? raw.member.plan : MOCK_MEMBER.plan }
+      ? {
+          name: raw.member.name,
+          plan: typeof raw.member.plan === "string" ? raw.member.plan : MOCK_MEMBER.plan,
+          points:
+            typeof raw.member.points === "number" && Number.isFinite(raw.member.points)
+              ? Math.max(0, Math.floor(raw.member.points))
+              : MOCK_MEMBER.points,
+        }
       : null;
   return {
     version: 1,

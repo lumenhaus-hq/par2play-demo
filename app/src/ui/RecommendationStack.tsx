@@ -13,6 +13,7 @@ import { Text } from "./Text";
 import { color, elevation, radius, space } from "./tokens";
 
 const heroFor: Record<ProductId, number> = {
+  membership: photos.green,
   bay: photos.green,
   lessons: photos.iron,
   "swing-evaluation": photos.swing,
@@ -22,6 +23,8 @@ const heroFor: Record<ProductId, number> = {
 
 function chipsFor(item: Recommendation): string[] {
   switch (item.id) {
+    case "membership":
+      return [`$${CATALOG.membership.amount}/mo`, CATALOG.membership.access];
     case "bay":
       return [`$${CATALOG.bay.amount}/hour`, item.recurring ? "Weekly hold" : "1 hour"];
     case "lessons":

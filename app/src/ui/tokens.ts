@@ -1,6 +1,6 @@
 /**
- * Par2Play Signal — dark void + lime, matching the website and the gamified home spec.
- * Text colors hold ≥7:1 on the darkest gradient stops (WCAG AAA body).
+ * Par2Play Signal — dark void + lime for the members app.
+ * Ink and muted stay ≥7:1 on bg, card, bay, and grain gradient stops (WCAG AAA).
  */
 export const color = {
   bg: "#05080C",
