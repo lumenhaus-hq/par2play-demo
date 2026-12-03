@@ -1,0 +1,69 @@
+/**
+ * The only prices and products the members app may show.
+ * An owner app can replace this file later. Do not hardcode amounts elsewhere.
+ */
+
+export const VENUE_LINE = "Par2Play Somerset, 695 Hamilton Street, Suite G";
+
+export const COACHES = ["Nick Schiavo", "Nick Monticello"] as const;
+
+export const CATALOG = {
+  juniors: {
+    id: "juniors",
+    title: "Juniors",
+    amount: 249,
+    buttonLabel: "See Juniors",
+  },
+  swingEvaluation: {
+    id: "swing-evaluation",
+    title: "Swing evaluation",
+    amount: 100,
+    minutes: 50,
+    buttonLabel: "Book swing evaluation",
+  },
+  lessons: {
+    id: "lessons",
+    title: "Lessons",
+    amount: 100,
+    minutes: 30,
+    packCount: 10,
+    packAmount: 750,
+    buttonLabel: "Book lessons",
+    coaches: COACHES,
+  },
+  bay: {
+    id: "bay",
+    title: "Bay",
+    amount: 70,
+    buttonLabel: "Book a Bay",
+  },
+  events: {
+    id: "events",
+    title: "Events",
+    buttonLabel: "See events",
+    priceLabel: "Price on request",
+  },
+} as const;
+
+export type ProductId =
+  | typeof CATALOG.juniors.id
+  | typeof CATALOG.swingEvaluation.id
+  | typeof CATALOG.lessons.id
+  | typeof CATALOG.bay.id
+  | typeof CATALOG.events.id;
+
+export const PRODUCT_ORDER = [
+  CATALOG.juniors.id,
+  CATALOG.swingEvaluation.id,
+  CATALOG.lessons.id,
+  CATALOG.bay.id,
+  CATALOG.events.id,
+] as const satisfies readonly ProductId[];
+
+export const ALLOWED_AMOUNTS = [
+  CATALOG.juniors.amount,
+  CATALOG.swingEvaluation.amount,
+  CATALOG.lessons.amount,
+  CATALOG.lessons.packAmount,
+  CATALOG.bay.amount,
+] as const;

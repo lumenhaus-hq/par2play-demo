@@ -1,0 +1,109 @@
+export const INTENTS = ["fun", "improve", "sharp", "kid"] as const;
+export type Intent = (typeof INTENTS)[number];
+
+export const EXPERIENCES = ["never", "few", "regular"] as const;
+export type Experience = (typeof EXPERIENCES)[number];
+
+export const FOCUSES = [
+  "distance",
+  "short-game",
+  "consistency",
+  "break-100",
+  "break-90",
+  "break-80",
+] as const;
+export type Focus = (typeof FOCUSES)[number];
+
+export const COMPANIES = ["solo", "friends", "coworkers"] as const;
+export type Company = (typeof COMPANIES)[number];
+
+export const WINDOWS = ["weekday-mornings", "weekday-evenings", "weekends"] as const;
+export type WindowId = (typeof WINDOWS)[number];
+
+export const CADENCES = ["flexible", "same-slot"] as const;
+export type Cadence = (typeof CADENCES)[number];
+
+export type Handicap = number | "unknown";
+
+export type Profile = {
+  birthDate: string | null;
+  intent: Intent | null;
+  experience: Experience | null;
+  handicap: Handicap | null;
+  focus: Focus[];
+  company: Company | null;
+  windows: WindowId[];
+  cadence: Cadence | null;
+};
+
+export const HANDICAP_MIN = 0;
+export const HANDICAP_MAX = 54;
+export const FOCUS_MAX = 2;
+
+export function emptyProfile(): Profile {
+  return {
+    birthDate: null,
+    intent: null,
+    experience: null,
+    handicap: null,
+    focus: [],
+    company: null,
+    windows: [],
+    cadence: null,
+  };
+}
+
+export function parseISODate(iso: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return null;
+  }
+  return date;
+}
+
+export function toISODate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function ageOn(birthDate: string | null, today: Date): number | null {
+  if (!birthDate) return null;
+  const born = parseISODate(birthDate);
+  if (!born) return null;
+  let age = today.getFullYear() - born.getFullYear();
+  const monthDelta = today.getMonth() - born.getMonth();
+  if (monthDelta < 0 || (monthDelta === 0 && today.getDate() < born.getDate())) age -= 1;
+  return age;
+}
+
+export function isUnder18(birthDate: string | null, today: Date): boolean {
+  const age = ageOn(birthDate, today);
+  return age !== null && age < 18;
+}
+
+export function isFutureDate(iso: string, today: Date): boolean {
+  const date = parseISODate(iso);
+  if (!date) return true;
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return date.getTime() > todayStart.getTime();
+}
+
+export function usesJuniorVoice(profile: Profile, today: Date): boolean {
+  return isUnder18(profile.birthDate, today) || profile.intent === "kid";
+}
+
+export function formatLongDate(iso: string): string {
+  const date = parseISODate(iso);
+  if (!date) return iso;
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+export function clampHandicap(value: number): number {
+  return Math.min(HANDICAP_MAX, Math.max(HANDICAP_MIN, Math.round(value)));
+}

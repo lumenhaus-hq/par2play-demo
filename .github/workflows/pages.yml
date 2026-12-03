@@ -31,9 +31,41 @@ jobs:
           VITE_BASE: /${{ github.event.repository.name }}/
       - name: Check membership and homepage behavior
         run: npx playwright test tests/membership.spec.ts tests/site-updates.spec.ts tests/cookies-and-membership-links.spec.ts tests/atmosphere.spec.ts tests/pricing-flow.spec.ts tests/go-live-polish.spec.ts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install members app
+        working-directory: app
+        run: npm ci
+      - name: Members app unit tests
+        working-directory: app
+        run: npm run test:unit
+      - name: Members app typecheck
+        working-directory: app
+        run: npm run typecheck
+      - name: Export members app
+        working-directory: app
+        run: npm run export:web
+        env:
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
+      - name: Install members app into the site
+        run: node app/scripts/install-into-site.mjs
+        env:
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
+      - name: Members app smoke
+        working-directory: app
+        run: npm run test:e2e
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Upload members app preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: members-app-web
+          path: dist/app
+          if-no-files-found: error
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
