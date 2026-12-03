@@ -10,15 +10,14 @@ const SPLASH_MS = 1000;
 export default function SplashScreen() {
   const router = useRouter();
   const { hydrated, state } = useApp();
-  const destination = hrefFor(
-    resumeStep({
-      contact: state.contact,
-      hasMember: state.member !== null,
-      profile: state.profile,
-      answered: state.answered,
-      onboardingComplete: state.onboardingComplete,
-    }),
-  );
+  const resume = resumeStep({
+    contact: state.contact,
+    hasMember: state.member !== null,
+    profile: state.profile,
+    answered: state.answered,
+    onboardingComplete: state.onboardingComplete,
+  });
+  const destination = resume === "sign-in" ? "/welcome" : hrefFor(resume);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -40,14 +39,14 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: theme.bg,
+    backgroundColor: "#161814",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
   },
   wordmark: {
-    color: theme.text,
-    fontFamily: fonts.display,
+    color: "#F4F6EF",
+    fontFamily: fonts.mark,
     fontSize: 56,
     lineHeight: 72,
     textAlign: "center",

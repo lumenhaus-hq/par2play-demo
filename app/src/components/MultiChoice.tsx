@@ -8,7 +8,7 @@ import { usesJuniorVoice, type Profile } from "../profile";
 import type { QuestionStep } from "../profile-steps";
 import { useApp } from "../state";
 import { fonts, theme } from "../theme";
-import { ButtonRow, PrimaryButton, SecondaryButton } from "./Buttons";
+import { QuestionFooter } from "./Buttons";
 import { OptionCard } from "./OptionCard";
 import { Screen } from "./Screen";
 
@@ -56,24 +56,18 @@ export function MultiChoice<T extends string>({
       title={title}
       subtitle={[junior ? GUARDIAN_LINE : null, hint].filter(Boolean).join(" ") || undefined}
       footer={
-        <ButtonRow>
-          <SecondaryButton
-            label="Skip"
-            onPress={() => {
-              skip(step);
-              go(clearedProfile(state.profile, step));
-            }}
-          />
-          <PrimaryButton
-            label="Continue"
-            disabled={draft.length === 0}
-            onPress={() => {
-              const patch = apply(draft);
-              commit(step, patch);
-              go({ ...state.profile, ...patch });
-            }}
-          />
-        </ButtonRow>
+        <QuestionFooter
+          disabled={draft.length === 0}
+          onSkip={() => {
+            skip(step);
+            go(clearedProfile(state.profile, step));
+          }}
+          onNext={() => {
+            const patch = apply(draft);
+            commit(step, patch);
+            go({ ...state.profile, ...patch });
+          }}
+        />
       }
     >
       <View style={{ gap: 12 }}>

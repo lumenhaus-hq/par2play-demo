@@ -20,7 +20,8 @@ export default function RootLayout() {
     OutfitMedium: require("../assets/fonts/Outfit-Medium.ttf"),
     OutfitSemiBold: require("../assets/fonts/Outfit-SemiBold.ttf"),
     OutfitBold: require("../assets/fonts/Outfit-Bold.ttf"),
-    KaushanScript: require("../assets/fonts/KaushanScript-Regular.ttf"),
+    FrauncesBold: require("../assets/fonts/Fraunces-Bold.ttf"),
+    FrauncesItalic: require("../assets/fonts/Fraunces-Italic.ttf"),
   });
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <AppStateProvider>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Stack
             screenOptions={{
               headerShown: false,

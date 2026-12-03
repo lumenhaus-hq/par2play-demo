@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { ButtonRow, PrimaryButton, SecondaryButton } from "../src/components/Buttons";
+import { QuestionFooter } from "../src/components/Buttons";
 import { Screen } from "../src/components/Screen";
 import { GUARDIAN_LINE, handicapTitle } from "../src/copy";
 import { clearedProfile, hrefFor, nextStep } from "../src/flow";
@@ -38,25 +38,19 @@ export default function HandicapScreen() {
       title={handicapTitle(junior)}
       subtitle={junior ? GUARDIAN_LINE : undefined}
       footer={
-        <ButtonRow>
-          <SecondaryButton
-            label="Skip"
-            onPress={() => {
-              skip("handicap");
-              go(clearedProfile(state.profile, "handicap"));
-            }}
-          />
-          <PrimaryButton
-            label="Continue"
-            disabled={!canContinue}
-            onPress={() => {
-              const handicap: Handicap | null = unknown ? "unknown" : number;
-              if (handicap === null) return;
-              commit("handicap", { handicap });
-              go({ ...state.profile, handicap });
-            }}
-          />
-        </ButtonRow>
+        <QuestionFooter
+          disabled={!canContinue}
+          onSkip={() => {
+            skip("handicap");
+            go(clearedProfile(state.profile, "handicap"));
+          }}
+          onNext={() => {
+            const handicap: Handicap | null = unknown ? "unknown" : number;
+            if (handicap === null) return;
+            commit("handicap", { handicap });
+            go({ ...state.profile, handicap });
+          }}
+        />
       }
     >
       <TextInput

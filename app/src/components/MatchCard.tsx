@@ -1,10 +1,43 @@
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { CATALOG, type ProductId } from "../catalog";
+import { usePrefersReducedMotion } from "../motion";
+import { photos } from "../photos";
 import type { Recommendation } from "../recommend";
 import { fonts, theme } from "../theme";
-import { usePrefersReducedMotion } from "../motion";
+
+const heroFor: Record<ProductId, number> = {
+  bay: photos.green,
+  lessons: photos.iron,
+  "swing-evaluation": photos.swing,
+  juniors: photos.swing,
+  events: photos.green,
+};
+
+function chipsFor(item: Recommendation): string[] {
+  switch (item.id) {
+    case "bay":
+      return [`$${CATALOG.bay.amount}/hour`, item.recurring ? "Weekly hold" : "One hour"];
+    case "lessons":
+      return [
+        `$${CATALOG.lessons.amount} · ${CATALOG.lessons.minutes} min`,
+        `10-pack $${CATALOG.lessons.packAmount}`,
+        CATALOG.lessons.coaches[0],
+      ];
+    case "swing-evaluation":
+      return [`$${CATALOG.swingEvaluation.amount}`, `${CATALOG.swingEvaluation.minutes} min`];
+    case "juniors":
+      return [`$${CATALOG.juniors.amount}/mo`];
+    case "events":
+      return [CATALOG.events.priceLabel];
+    default: {
+      const exhaustive: never = item.id;
+      return exhaustive;
+    }
+  }
+}
 
 type Props = {
   recommendation: Recommendation;
@@ -46,11 +79,15 @@ export function MatchCard({ recommendation, onPrimary, onSecondary, secondaryEna
 
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View
-        accessibilityHint={hint}
-        style={[styles.card, animated]}
-        testID="match-card"
-      >
+      <Animated.View accessibilityHint={hint} style={[styles.card, animated]} testID="match-card">
+        <Image source={heroFor[recommendation.id]} style={styles.hero} accessibilityIgnoresInvertColors accessibilityLabel="" />
+        <View style={styles.chips}>
+          {chipsFor(recommendation).map((chip) => (
+            <Text key={chip} style={styles.chip}>
+              {chip}
+            </Text>
+          ))}
+        </View>
         <Text accessibilityRole="header" aria-level={2} style={styles.title}>
           {recommendation.title}
         </Text>
@@ -60,9 +97,10 @@ export function MatchCard({ recommendation, onPrimary, onSecondary, secondaryEna
   );
 }
 
-export function SummaryCard({ title, reason }: { title: string; reason: string }) {
+export function SummaryCard({ title, reason, productId }: { title: string; reason: string; productId?: ProductId }) {
   return (
     <View style={styles.card}>
+      {productId ? <Image source={heroFor[productId]} style={styles.hero} accessibilityIgnoresInvertColors accessibilityLabel="" /> : null}
       <Text accessibilityRole="header" aria-level={2} style={styles.title}>
         {title}
       </Text>
@@ -75,24 +113,49 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.card,
     borderColor: theme.line,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderRadius: 28,
-    paddingHorizontal: 20,
-    paddingVertical: 24,
-    gap: 12,
-    minHeight: 180,
-    justifyContent: "center",
+    overflow: "hidden",
+  },
+  hero: {
+    width: "100%",
+    height: 230,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    paddingHorizontal: 16,
+    marginTop: -18,
+  },
+  chip: {
+    overflow: "hidden",
+    backgroundColor: theme.card,
+    color: theme.ink,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: theme.line,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    lineHeight: 16,
   },
   title: {
     color: theme.text,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.display,
     fontSize: 28,
     lineHeight: 34,
+    paddingHorizontal: 18,
+    paddingTop: 14,
   },
   reason: {
     color: theme.muted,
     fontFamily: fonts.body,
     fontSize: 16,
     lineHeight: 22,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 18,
   },
 });

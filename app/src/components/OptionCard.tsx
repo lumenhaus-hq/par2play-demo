@@ -1,8 +1,53 @@
-import { Ionicons } from "@expo/vector-icons";
+import {
+  Activity,
+  Briefcase,
+  Calendar,
+  Crosshair,
+  Flag,
+  Footprints,
+  Gauge,
+  Moon,
+  Pin,
+  Repeat,
+  Shuffle,
+  Smile,
+  Sprout,
+  Sunrise,
+  Target,
+  Trophy,
+  User,
+  Users,
+  UsersRound,
+  Zap,
+  type LucideIcon,
+} from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { Option } from "../copy";
+import type { IconKey, Option } from "../copy";
 import { selection } from "../haptics";
 import { fonts, theme } from "../theme";
+
+const ICONS: Record<IconKey, LucideIcon> = {
+  users: Users,
+  flag: Flag,
+  zap: Zap,
+  smile: Smile,
+  sprout: Sprout,
+  footprints: Footprints,
+  repeat: Repeat,
+  crosshair: Crosshair,
+  target: Target,
+  activity: Activity,
+  gauge: Gauge,
+  trophy: Trophy,
+  user: User,
+  "users-round": UsersRound,
+  briefcase: Briefcase,
+  sunrise: Sunrise,
+  moon: Moon,
+  calendar: Calendar,
+  shuffle: Shuffle,
+  pin: Pin,
+};
 
 type Props<T extends string> = {
   option: Option<T>;
@@ -13,6 +58,7 @@ type Props<T extends string> = {
 };
 
 export function OptionCard<T extends string>({ option, selected, role, disabled = false, onPress }: Props<T>) {
+  const Icon = option.icon ? ICONS[option.icon] : null;
   return (
     <Pressable
       accessibilityRole={role}
@@ -23,32 +69,26 @@ export function OptionCard<T extends string>({ option, selected, role, disabled 
         selection();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.card,
-        selected ? styles.selected : styles.idle,
-        pressed && !disabled && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.card, selected ? styles.selected : styles.idle, pressed && !disabled && styles.pressed]}
     >
-      {option.icon ? (
-        <Ionicons name={option.icon} size={22} color={theme.text} importantForAccessibility="no" />
+      {Icon ? (
+        <View style={styles.icon}>
+          <Icon color={theme.ink} size={20} strokeWidth={2.2} />
+        </View>
       ) : null}
       <Text style={styles.label}>{option.label}</Text>
-      {selected ? (
-        <Ionicons name="checkmark" size={20} color={theme.text} importantForAccessibility="no" />
-      ) : (
-        <View style={styles.checkSpace} />
-      )}
+      <View style={[styles.mark, selected && styles.markOn]} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 64,
-    borderRadius: theme.radius,
-    borderWidth: 2,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    minHeight: 60,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -59,10 +99,14 @@ const styles = StyleSheet.create({
   },
   selected: {
     backgroundColor: theme.cardRaised,
-    borderColor: theme.text,
+    borderColor: theme.ink,
   },
   pressed: {
-    backgroundColor: theme.cardRaised,
+    backgroundColor: "#F7F4EA",
+  },
+  icon: {
+    width: 28,
+    alignItems: "center",
   },
   label: {
     flex: 1,
@@ -72,7 +116,15 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 22,
   },
-  checkSpace: {
-    width: 20,
+  mark: {
+    width: 18,
+    height: 18,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: theme.line,
+  },
+  markOn: {
+    borderColor: theme.ink,
+    backgroundColor: theme.lime,
   },
 });

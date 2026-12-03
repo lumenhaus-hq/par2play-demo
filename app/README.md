@@ -64,3 +64,15 @@ npm run test:e2e
 `test:e2e` drives the onboarding flow at 390px and 360px, checks WCAG AA contrast, and fails on console or hydration errors and horizontal overflow.
 
 Prices and products live only in `src/catalog.ts`. Recommendation order lives in `src/recommend.ts`.
+
+Questions sit on warm paper with a lime arrow, so the photography can carry the dark golf mood. Fraunces is the display face. Outfit is the sans.
+
+## Photos
+
+Unsplash photos, used as atmosphere. They are not members, coaches, or the Somerset studio.
+
+- [Swing](https://unsplash.com/photos/1535131749006-b7f58c99034b) — welcome and swing evaluation
+- [Green](https://unsplash.com/photos/1587174486073-ae5e5cff23aa) — bay and events
+- [Iron](https://unsplash.com/photos/1593111774240-d529f12cf4bb) — lessons
+
+Outfit's license is in `assets/fonts/OFL-Outfit.txt`. Fraunces is from Google Fonts under the SIL Open Font License.

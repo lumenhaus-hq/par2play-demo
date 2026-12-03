@@ -7,7 +7,7 @@ import { clearedProfile, hrefFor, nextStep, type FlowStep } from "../flow";
 import { usesJuniorVoice, type Profile } from "../profile";
 import type { QuestionStep } from "../profile-steps";
 import { useApp } from "../state";
-import { ButtonRow, PrimaryButton, SecondaryButton } from "./Buttons";
+import { QuestionFooter } from "./Buttons";
 import { OptionCard } from "./OptionCard";
 import { Screen } from "./Screen";
 
@@ -37,25 +37,19 @@ export function SingleChoice<T extends string>({ step, title, options, selected,
       title={title}
       subtitle={junior ? GUARDIAN_LINE : undefined}
       footer={
-        <ButtonRow>
-          <SecondaryButton
-            label="Skip"
-            onPress={() => {
-              skip(step);
-              go(nextStep(step, clearedProfile(state.profile, step)));
-            }}
-          />
-          <PrimaryButton
-            label="Continue"
-            disabled={draft === null}
-            onPress={() => {
-              if (draft === null) return;
-              const patch = apply(draft);
-              commit(step, patch);
-              go(nextStep(step, { ...state.profile, ...patch }));
-            }}
-          />
-        </ButtonRow>
+        <QuestionFooter
+          disabled={draft === null}
+          onSkip={() => {
+            skip(step);
+            go(nextStep(step, clearedProfile(state.profile, step)));
+          }}
+          onNext={() => {
+            if (draft === null) return;
+            const patch = apply(draft);
+            commit(step, patch);
+            go(nextStep(step, { ...state.profile, ...patch }));
+          }}
+        />
       }
     >
       <View accessibilityRole="radiogroup" style={{ gap: 12 }}>

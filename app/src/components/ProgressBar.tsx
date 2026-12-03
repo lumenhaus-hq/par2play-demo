@@ -17,14 +17,13 @@ export function ProgressBar({ now, max }: { now: number; max: number }) {
 
 const styles = StyleSheet.create({
   track: {
-    height: 6,
+    height: 3,
     borderRadius: 999,
-    backgroundColor: "#5E6A56",
+    backgroundColor: theme.track,
     overflow: "hidden",
   },
   fill: {
     height: "100%",
     backgroundColor: theme.lime,
-    borderRadius: 999,
   },
 });

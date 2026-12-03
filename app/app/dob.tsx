@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import { ButtonRow, PrimaryButton, SecondaryButton } from "../src/components/Buttons";
+import { QuestionFooter } from "../src/components/Buttons";
 import { DobPicker } from "../src/components/DobPicker";
 import { Screen } from "../src/components/Screen";
 import { GUARDIAN_LINE } from "../src/copy";
@@ -28,27 +28,21 @@ export default function DobScreen() {
       title="Date of birth"
       subtitle={junior ? GUARDIAN_LINE : undefined}
       footer={
-        <ButtonRow>
-          <SecondaryButton
-            label="Skip"
-            onPress={() => {
-              skip("dob");
-              go(clearedProfile(state.profile, "dob"));
-            }}
-          />
-          <PrimaryButton
-            label="Continue"
-            disabled={!draft}
-            onPress={() => {
-              if (!draft || !parseISODate(draft) || isFutureDate(draft, today)) {
-                setError("Choose a date that has already happened.");
-                return;
-              }
-              commit("dob", { birthDate: draft });
-              go({ ...state.profile, birthDate: draft });
-            }}
-          />
-        </ButtonRow>
+        <QuestionFooter
+          disabled={!draft}
+          onSkip={() => {
+            skip("dob");
+            go(clearedProfile(state.profile, "dob"));
+          }}
+          onNext={() => {
+            if (!draft || !parseISODate(draft) || isFutureDate(draft, today)) {
+              setError("Choose a date that has already happened.");
+              return;
+            }
+            commit("dob", { birthDate: draft });
+            go({ ...state.profile, birthDate: draft });
+          }}
+        />
       }
     >
       <DobPicker

@@ -1,18 +1,11 @@
 import { useRouter } from "expo-router";
+import { ArrowLeft } from "lucide-react-native";
 import { useEffect, type ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hrefFor, prevStep, progressFor, type FlowStep } from "../flow";
-import { fonts, theme } from "../theme";
 import { useApp } from "../state";
+import { fonts, theme } from "../theme";
 import { ProgressBar } from "./ProgressBar";
 
 type Props = {
@@ -25,6 +18,7 @@ type Props = {
   children?: ReactNode;
   requireMember?: boolean;
   testID?: string;
+  bar?: { now: number; max: number };
 };
 
 export function Screen({
@@ -37,6 +31,7 @@ export function Screen({
   children,
   requireMember = true,
   testID,
+  bar,
 }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -48,9 +43,7 @@ export function Screen({
     router.replace("/sign-in");
   }, [hydrated, requireMember, router, state.member]);
 
-  if (!ready) {
-    return <View style={styles.root} />;
-  }
+  if (!ready) return <View style={styles.root} />;
 
   const previous = step ? prevStep(step, state.profile) : null;
   const back = hideBack
@@ -62,24 +55,24 @@ export function Screen({
             else router.replace(hrefFor(previous));
           }
         : undefined);
-  const progress = step ? progressFor(step, state.profile) : null;
+  const progress = bar ?? (step ? progressFor(step, state.profile) : null);
 
   return (
     <View style={styles.root} testID={testID}>
       <View style={styles.column}>
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
+            {progress ? <ProgressBar now={progress.now} max={progress.max} /> : null}
             {back ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} onPress={back} style={styles.back}>
-                <Text style={styles.backLabel}>Back</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                onPress={back}
+                style={styles.back}
+              >
+                <ArrowLeft color={theme.ink} size={22} strokeWidth={2.4} />
               </Pressable>
-            ) : (
-              <View style={styles.backSpace} />
-            )}
-            {progress ? <ProgressBar now={progress.now} max={progress.max} /> : <View style={styles.progressSpace} />}
+            ) : null}
           </View>
           <ScrollView
             style={styles.flex}
@@ -93,9 +86,7 @@ export function Screen({
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             <View style={styles.body}>{children}</View>
           </ScrollView>
-          {footer ? (
-            <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>{footer}</View>
-          ) : null}
+          {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>{footer}</View> : null}
         </KeyboardAvoidingView>
       </View>
     </View>
@@ -114,31 +105,21 @@ const styles = StyleSheet.create({
     maxWidth: theme.maxWidth,
     backgroundColor: theme.bg,
   },
-  flex: {
-    flex: 1,
-  },
+  flex: { flex: 1 },
   header: {
     paddingHorizontal: theme.pad,
-    gap: 12,
-    paddingBottom: 8,
+    gap: 14,
+    paddingBottom: 4,
   },
   back: {
-    minHeight: 44,
-    alignSelf: "flex-start",
+    width: 44,
+    height: 44,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: theme.ink,
+    backgroundColor: theme.card,
+    alignItems: "center",
     justifyContent: "center",
-    paddingRight: 12,
-  },
-  backSpace: {
-    minHeight: 44,
-  },
-  backLabel: {
-    color: theme.text,
-    fontFamily: fonts.semibold,
-    fontSize: 16,
-    lineHeight: 20,
-  },
-  progressSpace: {
-    height: 6,
   },
   scroll: {
     paddingHorizontal: theme.pad,
@@ -148,9 +129,9 @@ const styles = StyleSheet.create({
   title: {
     color: theme.text,
     fontFamily: fonts.display,
-    fontSize: 36,
-    lineHeight: 46,
-    marginTop: 4,
+    fontSize: 34,
+    lineHeight: 40,
+    marginTop: 8,
   },
   subtitle: {
     color: theme.muted,
@@ -160,7 +141,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   body: {
-    marginTop: 20,
+    marginTop: 22,
     gap: 12,
   },
   footer: {

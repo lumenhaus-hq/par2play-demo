@@ -16,9 +16,9 @@ export default function HomeScreen() {
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const current = recommendationAt(rankRecommendations(state.profile, today), state.matchIndex);
   const card = state.booking
-    ? { title: state.booking.title, reason: state.booking.reason }
+    ? { title: state.booking.title, reason: state.booking.reason, productId: state.booking.productId }
     : current
-      ? { title: current.title, reason: current.reason }
+      ? { title: current.title, reason: current.reason, productId: current.id }
       : null;
 
   return (
@@ -32,7 +32,7 @@ export default function HomeScreen() {
         </Pressable>
       }
     >
-      {card ? <SummaryCard title={card.title} reason={card.reason} /> : null}
+      {card ? <SummaryCard title={card.title} reason={card.reason} productId={card.productId} /> : null}
       <Text accessibilityRole="header" aria-level={2} style={styles.section}>
         Up next
       </Text>

@@ -1,40 +1,50 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Platform, StyleSheet, Text } from "react-native";
-import { ButtonRow, PrimaryButton, SecondaryButton } from "../src/components/Buttons";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { QuestionFooter } from "../src/components/Buttons";
 import { Screen } from "../src/components/Screen";
-import { hrefFor, nextStep } from "../src/flow";
 import { askNotificationPermission } from "../src/notify";
 import { useApp } from "../src/state";
 import { fonts, theme } from "../src/theme";
 
 export default function NotificationsScreen() {
   const router = useRouter();
-  const { state, commit, setNotifications } = useApp();
+  const { commit, setNotifications } = useApp();
+  const [on, setOn] = useState(false);
   const [pending, setPending] = useState(false);
 
-  async function choose(choice: "allow" | "not-now") {
+  async function finish() {
     if (pending) return;
     setPending(true);
-    const saved = choice === "allow" ? await askNotificationPermission() : "not-now";
+    const saved = on ? await askNotificationPermission() : "not-now";
     setNotifications(saved);
     commit("notifications", {});
-    const next = nextStep("notifications", state.profile);
-    if (next) router.push(hrefFor(next));
+    router.push("/finding");
   }
 
   return (
     <Screen
       step="notifications"
-      title="Notifications"
-      subtitle="A reminder for what you book, and a note when a bay is open in your window. Nothing else."
-      footer={
-        <ButtonRow>
-          <SecondaryButton label="Not now" disabled={pending} onPress={() => void choose("not-now")} />
-          <PrimaryButton label="Allow" disabled={pending} onPress={() => void choose("allow")} />
-        </ButtonRow>
-      }
+      title="Last step"
+      subtitle="A note when a bay opens in your window, and a reminder for what you book. Nothing else."
+      footer={<QuestionFooter nextLabel="Continue" disabled={pending} onNext={() => void finish()} />}
     >
+      <View style={styles.card}>
+        <View style={styles.copy}>
+          <Text style={styles.cardTitle}>Notifications</Text>
+          <Text style={styles.cardBody}>Off until you turn this on. We do not send anything else.</Text>
+        </View>
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel="Notifications"
+          aria-checked={on}
+          accessibilityState={{ checked: on }}
+          onPress={() => setOn((value) => !value)}
+          style={[styles.switch, on && styles.switchOn]}
+        >
+          <View style={[styles.knob, on && styles.knobOn]} />
+        </Pressable>
+      </View>
       {Platform.OS === "web" ? (
         <Text style={styles.note}>This preview saves your choice on this device. A phone will ask the system.</Text>
       ) : null}
@@ -43,6 +53,54 @@ export default function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: theme.line,
+    backgroundColor: theme.card,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  copy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 6,
+  },
+  cardTitle: {
+    color: theme.text,
+    fontFamily: fonts.semibold,
+    fontSize: 17,
+    lineHeight: 22,
+  },
+  cardBody: {
+    color: theme.muted,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  switch: {
+    width: 52,
+    height: 32,
+    borderRadius: 999,
+    backgroundColor: theme.track,
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  switchOn: {
+    backgroundColor: theme.lime,
+  },
+  knob: {
+    width: 26,
+    height: 26,
+    borderRadius: 999,
+    backgroundColor: theme.card,
+  },
+  knobOn: {
+    alignSelf: "flex-end",
+    backgroundColor: theme.ink,
+  },
   note: {
     color: theme.muted,
     fontFamily: fonts.body,
