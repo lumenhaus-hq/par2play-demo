@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { bookHrefFor } from "../src/book-routes";
 import { hrefFor } from "../src/flow";
 import { nextRecommendationIndex, rankRecommendations, recommendationAt, whyThisFits } from "../src/recommend";
 import { useApp } from "../src/state";
@@ -10,6 +11,7 @@ export default function MatchScreen() {
   const matches = rankRecommendations(state.profile, today);
   const current = recommendationAt(matches, state.matchIndex);
   const why = whyThisFits(state.profile, today);
+  const bookHref = current ? bookHrefFor(current.id) : "/book";
 
   return (
     <Screen
@@ -25,7 +27,7 @@ export default function MatchScreen() {
               disabled={matches.length < 2}
               onPress={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
             />
-            <Button label={current.buttonLabel} variant="ink" onPress={() => router.push("/book")} />
+            <Button label={current.buttonLabel} variant="ink" onPress={() => router.push(bookHref)} />
           </ButtonRow>
         ) : (
           <Button label="Back to questions" onPress={() => router.push("/looking")} />
@@ -38,7 +40,7 @@ export default function MatchScreen() {
           index={state.matchIndex}
           why={why}
           onSwipeNext={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
-          onSwipeBook={() => router.push("/book")}
+          onSwipeBook={() => router.push(bookHref)}
         />
       ) : (
         <Text kind="body" tone="muted">

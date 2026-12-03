@@ -30,6 +30,15 @@ function bayReason(recurring: boolean): string {
 function describe(id: ProductId, recurringHold: boolean): Recommendation {
   const recurring = recurringHold && (id === CATALOG.lessons.id || id === CATALOG.bay.id);
   switch (id) {
+    case "membership":
+      return {
+        id,
+        title: CATALOG.membership.title,
+        reason: `Unlimited Practice is $${CATALOG.membership.amount} a month, ${CATALOG.membership.access.toLowerCase()}.`,
+        buttonLabel: CATALOG.membership.buttonLabel,
+        recurring: false,
+        coaches: [],
+      };
     case "juniors":
       return {
         id,

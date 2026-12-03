@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import type { Channel } from "./auth";
 import { commitStep, skipStep } from "./flow";
 import { MOCK_MEMBER } from "./member";
+import { earnPoints, priceFor } from "./points";
 import type { Profile } from "./profile";
 import type { QuestionStep } from "./profile-steps";
 import {
@@ -82,7 +83,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setState((current) => ({ ...current, matchIndex }));
       },
       book: (booking) => {
-        setState((current) => ({ ...current, booking, onboardingComplete: true }));
+        setState((current) => {
+          const spend = priceFor(booking.productId, booking.variant);
+          const redeemed = Math.min(booking.redeemedPoints ?? 0, current.member?.points ?? 0, spend);
+          const earned = booking.earnedPoints ?? earnPoints(spend, redeemed);
+          const points = Math.max(0, (current.member?.points ?? 0) - redeemed + earned);
+          const member = current.member ? { ...current.member, points } : current.member;
+          return {
+            ...current,
+            member,
+            booking: { ...booking, redeemedPoints: redeemed || undefined, earnedPoints: earned || undefined },
+            onboardingComplete: true,
+          };
+        });
       },
       finish: () => {
         setState((current) => ({ ...current, onboardingComplete: true }));
