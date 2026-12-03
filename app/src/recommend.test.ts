@@ -6,6 +6,7 @@ import {
   dollarAmounts,
   nextRecommendationIndex,
   rankRecommendations,
+  whyThisFits,
   type Recommendation,
 } from "./recommend";
 
@@ -188,6 +189,24 @@ describe("rankRecommendations", () => {
       today,
     );
     assert.deepEqual(list, []);
+  });
+
+  it("builds the why line from answers and not from new prices", () => {
+    const reason = whyThisFits(
+      profile({
+        birthDate: "1990-04-02",
+        intent: "improve",
+        experience: "regular",
+        handicap: 12,
+        company: "friends",
+        cadence: "same-slot",
+      }),
+      today,
+    );
+    assert.match(reason, /Why this fits you/);
+    assert.match(reason, /get better/);
+    assert.match(reason, /regularly/);
+    assert.equal(reason.includes("$"), false);
   });
 
   it("moves to the next recommendation and wraps", () => {

@@ -1,61 +1,58 @@
 import { useRouter } from "expo-router";
-import { Pressable, Text } from "react-native";
-import { ButtonRow, PrimaryButton, SecondaryButton } from "../src/components/Buttons";
-import { MatchCard } from "../src/components/MatchCard";
-import { Screen } from "../src/components/Screen";
 import { hrefFor } from "../src/flow";
-import { nextRecommendationIndex, rankRecommendations, recommendationAt } from "../src/recommend";
+import { nextRecommendationIndex, rankRecommendations, recommendationAt, whyThisFits } from "../src/recommend";
 import { useApp } from "../src/state";
-import { fonts, theme } from "../src/theme";
+import { Button, ButtonRow, RecommendationStack, Screen, Text } from "../src/ui";
 
 export default function MatchScreen() {
   const router = useRouter();
   const { state, today, setMatchIndex, finish } = useApp();
   const matches = rankRecommendations(state.profile, today);
   const current = recommendationAt(matches, state.matchIndex);
+  const why = whyThisFits(state.profile, today);
 
   return (
     <Screen
       step="match"
-      title="Your match"
+      title="We have a few recommendations!"
+      titleKind="title"
       footer={
         current ? (
           <ButtonRow>
-            <SecondaryButton
+            <Button
               label="Show me another"
+              variant="secondary"
               disabled={matches.length < 2}
               onPress={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
             />
-            <PrimaryButton label={current.buttonLabel} onPress={() => router.push("/book")} />
+            <Button label={current.buttonLabel} onPress={() => router.push("/book")} />
           </ButtonRow>
         ) : (
-          <PrimaryButton label="Back to questions" onPress={() => router.push("/intent")} />
+          <Button label="Back to questions" onPress={() => router.push("/looking")} />
         )
       }
     >
       {current ? (
-        <MatchCard
-          recommendation={current}
-          secondaryEnabled={matches.length > 1}
-          onSecondary={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
-          onPrimary={() => router.push("/book")}
+        <RecommendationStack
+          items={matches}
+          index={state.matchIndex}
+          why={why}
+          onSwipeNext={() => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length))}
+          onSwipeBook={() => router.push("/book")}
         />
       ) : (
-        <Text style={{ color: theme.muted, fontFamily: fonts.body, fontSize: 16, lineHeight: 22 }}>
+        <Text kind="body" tone="muted">
           Answer a few questions and a next step will show up here.
         </Text>
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Skip"
+      <Button
+        label="Skip"
+        variant="ghost"
         onPress={() => {
           finish();
           router.replace(hrefFor("home"));
         }}
-        style={{ minHeight: 44, justifyContent: "center" }}
-      >
-        <Text style={{ color: theme.text, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 }}>Skip</Text>
-      </Pressable>
+      />
     </Screen>
   );
 }

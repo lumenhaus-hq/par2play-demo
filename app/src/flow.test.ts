@@ -32,34 +32,17 @@ describe("age", () => {
 });
 
 describe("onboarding steps", () => {
-  it("asks handicap only after regularly, and focus only when getting better", () => {
-    assert.deepEqual(stepsFor(profile({ experience: "few", intent: "fun" })).slice(0, 6), [
-      "hello",
-      "dob",
-      "intent",
-      "played",
-      "company",
-      "windows",
-    ]);
-    assert.equal(nextStep("played", profile({ experience: "regular", intent: "fun" })), "handicap");
-    assert.equal(nextStep("handicap", profile({ experience: "regular", intent: "fun" })), "company");
-    assert.equal(nextStep("played", profile({ experience: "few", intent: "improve" })), "focus");
-    assert.equal(
-      nextStep("handicap", profile({ experience: "regular", intent: "improve" })),
-      "focus",
-    );
-    assert.equal(prevStep("company", profile({ experience: "few", intent: "fun" })), "played");
-    assert.equal(prevStep("focus", profile({ experience: "few", intent: "improve" })), "played");
-    assert.equal(prevStep("company", profile({ experience: "regular", intent: "improve" })), "focus");
+  it("keeps the five questions in order, with match after them", () => {
+    assert.deepEqual(stepsFor(profile()).slice(0, 6), ["you", "experience", "looking", "time", "social", "match"]);
+    assert.equal(nextStep("experience", profile()), "looking");
+    assert.equal(prevStep("social", profile()), "time");
+    assert.equal(nextStep("social", profile()), "match");
   });
 
-  it("counts only the questions that apply", () => {
-    const answers = profile({ experience: "regular", intent: "improve" });
-    assert.deepEqual(progressFor("hello", answers), { now: 1, max: 10 });
-    assert.deepEqual(progressFor("notifications", answers), { now: 10, max: 10 });
-    assert.equal(progressFor("match", answers), null);
-    const shorter = profile({ experience: "few", intent: "fun" });
-    assert.deepEqual(progressFor("notifications", shorter), { now: 8, max: 8 });
+  it("counts the five questions", () => {
+    assert.deepEqual(progressFor("you", profile()), { now: 1, max: 5 });
+    assert.deepEqual(progressFor("social", profile()), { now: 5, max: 5 });
+    assert.equal(progressFor("match", profile()), null);
   });
 
   it("clears answers that no longer apply", () => {
@@ -69,22 +52,18 @@ describe("onboarding steps", () => {
       intent: "improve",
       focus: ["distance", "short-game", "break-80"],
     });
-    const played = commitStep(start, ["played", "handicap", "focus"], "played", { experience: "few" });
-    assert.equal(played.profile.handicap, null);
-    assert.equal(played.answered.includes("handicap"), false);
-    const capped = commitStep(start, ["focus"], "focus", {
+    const experience = commitStep(start, ["experience"], "experience", { experience: "few" });
+    assert.equal(experience.profile.handicap, null);
+    const capped = commitStep(start, ["looking"], "looking", {
+      intent: "improve",
       focus: ["distance", "short-game", "break-80"],
     });
     assert.deepEqual(capped.profile.focus, ["distance", "short-game"]);
-
-    const intent = commitStep(start, ["intent", "focus"], "intent", { intent: "fun" });
-    assert.deepEqual(intent.profile.focus, []);
-    assert.equal(intent.answered.includes("focus"), false);
-
-    const skipped = skipStep(start, ["played", "handicap"], "played");
+    const looking = commitStep(start, ["looking"], "looking", { intent: "fun" });
+    assert.deepEqual(looking.profile.focus, []);
+    const skipped = skipStep(start, ["experience"], "experience");
     assert.equal(skipped.profile.experience, null);
     assert.equal(skipped.profile.handicap, null);
-    assert.deepEqual(skipped.answered, ["played"]);
   });
 
   it("resumes at the first unanswered step and returns home when finished", () => {
@@ -97,15 +76,8 @@ describe("onboarding steps", () => {
     };
     assert.equal(resumeStep({ ...base, contact: null }), "sign-in");
     assert.equal(resumeStep({ ...base, hasMember: false }), "code");
-    assert.equal(resumeStep(base), "hello");
-    assert.equal(
-      resumeStep({
-        ...base,
-        profile: profile({ experience: "regular" }),
-        answered: ["hello", "dob", "intent", "played"],
-      }),
-      "handicap",
-    );
+    assert.equal(resumeStep(base), "you");
+    assert.equal(resumeStep({ ...base, answered: ["you", "experience"] }), "looking");
     assert.equal(resumeStep({ ...base, onboardingComplete: true }), "home");
   });
 });

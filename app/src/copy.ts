@@ -33,10 +33,10 @@ export const PAY_LINE = "Card held. Pay at the venue.";
 export const CODE_HINT = "Any 6-digit code works in this preview.";
 
 export const INTENT_OPTIONS: readonly Option<Intent>[] = [
-  { id: "fun", label: "Have fun with friends", icon: "users" },
-  { id: "improve", label: "Get better at golf", icon: "flag" },
-  { id: "sharp", label: "Stay sharp off-season", icon: "zap" },
-  { id: "kid", label: "Signing up my kid", icon: "smile" },
+  { id: "fun", label: "Just for fun", icon: "users" },
+  { id: "improve", label: "Get better", icon: "flag" },
+  { id: "sharp", label: "Stay sharp", icon: "zap" },
+  { id: "kid", label: "For my kid", icon: "smile" },
 ];
 
 export const EXPERIENCE_OPTIONS: readonly Option<Experience>[] = [

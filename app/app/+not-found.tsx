@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router";
-import { PrimaryButton } from "../src/components/Buttons";
-import { Screen } from "../src/components/Screen";
+import { Button, Screen } from "../src/ui";
 
 export default function NotFoundScreen() {
   const router = useRouter();
@@ -9,7 +8,7 @@ export default function NotFoundScreen() {
       requireMember={false}
       hideBack
       title="That screen is missing"
-      footer={<PrimaryButton label="Back to start" onPress={() => router.replace("/")} />}
+      footer={<Button label="Back to start" onPress={() => router.replace("/")} />}
     />
   );
 }

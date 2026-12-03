@@ -123,6 +123,37 @@ export function recommendationAt(list: readonly Recommendation[], index: number)
   return list[safe] ?? null;
 }
 
+const FOCUS_LABEL: Record<Profile["focus"][number], string> = {
+  distance: "distance",
+  "short-game": "short game",
+  consistency: "consistency",
+  "break-100": "breaking 100",
+  "break-90": "breaking 90",
+  "break-80": "breaking 80",
+};
+
+/** One line from answers they gave. No prices. */
+export function whyThisFits(profile: Profile, today: Date): string {
+  const parts: string[] = [];
+  if (isUnder18(profile.birthDate, today)) parts.push("Juniors age");
+  if (profile.intent === "kid") parts.push("signing up a kid");
+  if (profile.intent === "fun") parts.push("here for fun");
+  if (profile.intent === "improve") parts.push("ready to get better");
+  if (profile.intent === "sharp") parts.push("staying sharp");
+  if (profile.experience === "never") parts.push("new to golf");
+  if (profile.experience === "few") parts.push("a few times in");
+  if (profile.experience === "regular") parts.push("plays regularly");
+  if (profile.handicap === "unknown") parts.push("handicap unknown");
+  if (typeof profile.handicap === "number") parts.push(`handicap ${profile.handicap}`);
+  if (profile.focus.length > 0) parts.push(profile.focus.map((item) => FOCUS_LABEL[item]).join(" and "));
+  if (profile.company === "friends") parts.push("with friends or family");
+  if (profile.company === "coworkers") parts.push("with coworkers");
+  if (profile.company === "solo") parts.push("plays solo");
+  if (profile.cadence === "same-slot") parts.push("same slot each week");
+  if (parts.length === 0) return "Why this fits you: it is the next step from what you told us.";
+  return `Why this fits you: ${parts.slice(0, 3).join(", ")}.`;
+}
+
 export function dollarAmounts(text: string): number[] {
   return [...text.matchAll(/\$(\d+)/g)].map((match) => Number(match[1]));
 }

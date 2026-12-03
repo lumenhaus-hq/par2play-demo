@@ -28,7 +28,8 @@ const KEY = "par2play.members.v1";
 export type NotificationChoice = "allow" | "not-now";
 
 export type Booking = {
-  productId: ProductId;
+  productId: ProductId | "members-day";
+  remind: boolean;
   title: string;
   reason: string;
   buttonLabel: string;
@@ -107,7 +108,7 @@ function sanitizeBooking(value: unknown): Booking | null {
     return null;
   }
   const productId = oneOf(
-    ["juniors", "swing-evaluation", "lessons", "bay", "events"] as const,
+    ["juniors", "swing-evaluation", "lessons", "bay", "events", "members-day"] as const,
     raw.productId,
   );
   if (!productId) return null;
@@ -120,6 +121,7 @@ function sanitizeBooking(value: unknown): Booking | null {
     slotLabel: typeof raw.slotLabel === "string" ? raw.slotLabel : "",
     recurring: raw.recurring === true,
     windows: Array.isArray(raw.windows) ? raw.windows.filter((item) => typeof item === "string") : [],
+    remind: raw.remind === true,
   };
 }
 

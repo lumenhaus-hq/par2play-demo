@@ -1,46 +1,30 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text } from "react-native";
-import { SecondaryButton } from "../src/components/Buttons";
-import { Screen } from "../src/components/Screen";
 import { MOCK_MEMBER } from "../src/member";
 import { useApp } from "../src/state";
-import { fonts, theme } from "../src/theme";
+import { Button, Screen, Text } from "../src/ui";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { state, redo } = useApp();
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
-
   return (
     <Screen
       title="Settings"
-      hideBack={false}
-      onBack={() => {
-        if (router.canGoBack()) router.back();
-        else router.replace("/home");
-      }}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
       footer={
-        <SecondaryButton
+        <Button
           label="Redo onboarding"
+          variant="secondary"
           onPress={() => {
             redo();
-            router.replace("/hello");
+            router.replace("/you");
           }}
         />
       }
     >
-      <Text style={styles.line}>Signed in as {name}</Text>
-      <Text style={styles.line}>{plan}</Text>
+      <Text kind="body">Signed in as {name}</Text>
+      <Text kind="body">{plan}</Text>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  line: {
-    color: theme.text,
-    fontFamily: fonts.body,
-    fontSize: 17,
-    lineHeight: 24,
-  },
-});

@@ -1,13 +1,20 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
 import { VENUE_LINE } from "../src/catalog";
-import { SummaryCard } from "../src/components/MatchCard";
-import { Screen } from "../src/components/Screen";
 import { PAY_LINE } from "../src/copy";
 import { MOCK_MEMBER } from "../src/member";
+import { photos } from "../src/photos";
 import { rankRecommendations, recommendationAt } from "../src/recommend";
 import { useApp } from "../src/state";
-import { fonts, theme } from "../src/theme";
+import { Button, Card, Screen, Text } from "../src/ui";
+
+const imageFor = {
+  bay: photos.green,
+  lessons: photos.iron,
+  "swing-evaluation": photos.swing,
+  juniors: photos.swing,
+  events: photos.green,
+  "members-day": photos.green,
+} as const;
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -15,87 +22,43 @@ export default function HomeScreen() {
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const current = recommendationAt(rankRecommendations(state.profile, today), state.matchIndex);
-  const card = state.booking
-    ? { title: state.booking.title, reason: state.booking.reason, productId: state.booking.productId }
-    : current
-      ? { title: current.title, reason: current.reason, productId: current.id }
-      : null;
+  const booking = state.booking;
 
   return (
     <Screen
       title={`Hello, ${name}`}
       subtitle={plan}
       hideBack
-      footer={
-        <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push("/settings")} style={styles.settings}>
-          <Text style={styles.settingsLabel}>Settings</Text>
-        </Pressable>
-      }
+      footer={<Button label="Settings" variant="ghost" onPress={() => router.push("/settings")} />}
     >
-      {card ? <SummaryCard title={card.title} reason={card.reason} productId={card.productId} /> : null}
-      <Text accessibilityRole="header" aria-level={2} style={styles.section}>
+      {current ? (
+        <Card image={imageFor[current.id]}>
+          <Text kind="heading" accessibilityRole="header" aria-level={2}>
+            {current.title}
+          </Text>
+          <Text kind="body" tone="muted">
+            {current.reason}
+          </Text>
+        </Card>
+      ) : null}
+      <Text kind="title" accessibilityRole="header" aria-level={2}>
         Up next
       </Text>
-      {state.booking ? (
-        <View style={styles.booking}>
-          <Text style={styles.bookingTitle}>{state.booking.title}</Text>
-          <Text style={styles.bookingLine}>{state.booking.slotLabel}</Text>
-          {state.booking.windows.length > 0 ? (
-            <Text style={styles.bookingLine}>{state.booking.windows.join(" · ")}</Text>
-          ) : null}
-          <Text style={styles.bookingLine}>{VENUE_LINE}</Text>
-          <Text style={styles.bookingLine}>{PAY_LINE}</Text>
-        </View>
+      {booking ? (
+        <Card image={imageFor[booking.productId]}>
+          <Text kind="heading">{booking.title}</Text>
+          <Text kind="body">{booking.slotLabel}</Text>
+          {booking.windows.length > 0 ? <Text kind="body" tone="muted">{booking.windows.join(" · ")}</Text> : null}
+          <Text kind="body" tone="muted">
+            {VENUE_LINE}
+          </Text>
+          <Text kind="label">{booking.productId === "members-day" ? "FREE" : PAY_LINE}</Text>
+        </Card>
       ) : (
-        <Text style={styles.empty}>Nothing booked yet.</Text>
+        <Text kind="body" tone="muted">
+          Nothing booked yet.
+        </Text>
       )}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  section: {
-    color: theme.text,
-    fontFamily: fonts.display,
-    fontSize: 32,
-    lineHeight: 42,
-    marginTop: 8,
-  },
-  booking: {
-    backgroundColor: theme.card,
-    borderColor: theme.line,
-    borderWidth: 2,
-    borderRadius: theme.radius,
-    padding: 16,
-    gap: 6,
-  },
-  bookingTitle: {
-    color: theme.text,
-    fontFamily: fonts.semibold,
-    fontSize: 18,
-    lineHeight: 24,
-  },
-  bookingLine: {
-    color: theme.muted,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    lineHeight: 22,
-  },
-  empty: {
-    color: theme.muted,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    lineHeight: 22,
-  },
-  settings: {
-    minHeight: 52,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  settingsLabel: {
-    color: theme.text,
-    fontFamily: fonts.semibold,
-    fontSize: 16,
-    lineHeight: 20,
-  },
-});

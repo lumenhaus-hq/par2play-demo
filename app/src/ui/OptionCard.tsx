@@ -21,10 +21,11 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { IconKey, Option } from "../copy";
+import { Pressable, StyleSheet, View } from "react-native";
+import type { IconKey } from "../copy";
 import { selection } from "../haptics";
-import { fonts, theme } from "../theme";
+import { Text } from "./Text";
+import { color, layout, radius } from "./tokens";
 
 const ICONS: Record<IconKey, LucideIcon> = {
   users: Users,
@@ -49,16 +50,22 @@ const ICONS: Record<IconKey, LucideIcon> = {
   pin: Pin,
 };
 
-type Props<T extends string> = {
-  option: Option<T>;
+export function OptionCard({
+  label,
+  icon,
+  selected,
+  role,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  icon?: IconKey;
   selected: boolean;
   role: "radio" | "checkbox";
   disabled?: boolean;
   onPress: () => void;
-};
-
-export function OptionCard<T extends string>({ option, selected, role, disabled = false, onPress }: Props<T>) {
-  const Icon = option.icon ? ICONS[option.icon] : null;
+}) {
+  const Icon = icon ? ICONS[icon] : null;
   return (
     <Pressable
       accessibilityRole={role}
@@ -69,14 +76,12 @@ export function OptionCard<T extends string>({ option, selected, role, disabled 
         selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.card, selected ? styles.selected : styles.idle, pressed && !disabled && styles.pressed]}
+      style={({ pressed }) => [styles.card, selected ? styles.on : styles.off, pressed && !disabled && styles.pressed]}
     >
-      {Icon ? (
-        <View style={styles.icon}>
-          <Icon color={theme.ink} size={20} strokeWidth={2.2} />
-        </View>
-      ) : null}
-      <Text style={styles.label}>{option.label}</Text>
+      {Icon ? <Icon color={color.ink} size={20} strokeWidth={2.2} /> : null}
+      <View style={styles.label}>
+        <Text kind="label">{label}</Text>
+      </View>
       <View style={[styles.mark, selected && styles.markOn]} />
     </Pressable>
   );
@@ -84,47 +89,24 @@ export function OptionCard<T extends string>({ option, selected, role, disabled 
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 60,
-    borderRadius: 999,
+    minHeight: layout.control,
+    borderRadius: radius.pill,
     borderWidth: 1.5,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
-  idle: {
-    backgroundColor: theme.card,
-    borderColor: theme.line,
-  },
-  selected: {
-    backgroundColor: theme.cardRaised,
-    borderColor: theme.ink,
-  },
-  pressed: {
-    backgroundColor: "#F7F4EA",
-  },
-  icon: {
-    width: 28,
-    alignItems: "center",
-  },
-  label: {
-    flex: 1,
-    minWidth: 0,
-    color: theme.text,
-    fontFamily: fonts.medium,
-    fontSize: 17,
-    lineHeight: 22,
-  },
+  off: { backgroundColor: color.card, borderColor: color.line },
+  on: { backgroundColor: color.selected, borderColor: color.ink },
+  pressed: { opacity: 0.92 },
+  label: { flex: 1, minWidth: 0 },
   mark: {
     width: 18,
     height: 18,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: theme.line,
+    borderColor: color.line,
   },
-  markOn: {
-    borderColor: theme.ink,
-    backgroundColor: theme.lime,
-  },
+  markOn: { borderColor: color.ink, backgroundColor: color.lime },
 });

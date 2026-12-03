@@ -43,6 +43,14 @@ export const CATALOG = {
     buttonLabel: "See events",
     priceLabel: "Price on request",
   },
+  membersDay: {
+    id: "members-day",
+    title: "Members day",
+    /** Owner-confirmed struck value on the free members day. Same figure as a bay hour. */
+    strikeAmount: 70,
+    priceLabel: "FREE",
+    buttonLabel: "Try members day",
+  },
 } as const;
 
 export type ProductId =

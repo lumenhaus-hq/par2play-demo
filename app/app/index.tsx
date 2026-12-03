@@ -1,9 +1,8 @@
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { hrefFor, resumeStep } from "../src/flow";
 import { useApp } from "../src/state";
-import { fonts, theme } from "../src/theme";
+import { Screen } from "../src/ui";
 
 const SPLASH_MS = 1000;
 
@@ -21,34 +20,9 @@ export default function SplashScreen() {
 
   useEffect(() => {
     if (!hydrated) return;
-    const timer = setTimeout(() => {
-      router.replace(destination);
-    }, SPLASH_MS);
+    const timer = setTimeout(() => router.replace(destination), SPLASH_MS);
     return () => clearTimeout(timer);
   }, [destination, hydrated, router]);
 
-  return (
-    <View style={styles.root} testID="splash">
-      <Text accessibilityRole="header" aria-level={1} style={styles.wordmark}>
-        Par2Play
-      </Text>
-    </View>
-  );
+  return <Screen title="Par2Play" canvas="ink" center requireMember={false} hideBack />;
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "#161814",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  wordmark: {
-    color: "#F4F6EF",
-    fontFamily: fonts.mark,
-    fontSize: 56,
-    lineHeight: 72,
-    textAlign: "center",
-  },
-});

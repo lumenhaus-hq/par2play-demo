@@ -2,15 +2,12 @@ import type { Profile } from "./profile";
 import { QUESTION_STEPS, type QuestionStep } from "./profile-steps";
 
 export type { QuestionStep };
-export type FlowStep = QuestionStep | "match" | "book" | "home";
-export type RouteStep = "sign-in" | "code" | FlowStep | "settings";
+export type FlowStep = QuestionStep | "match" | "book" | "members-day" | "home";
+export type RouteStep = "sign-in" | "code" | "welcome" | FlowStep | "settings";
 
 export function stepsFor(profile: Profile): FlowStep[] {
-  const steps: FlowStep[] = ["hello", "dob", "intent", "played"];
-  if (profile.experience === "regular") steps.push("handicap");
-  if (profile.intent === "improve") steps.push("focus");
-  steps.push("company", "windows", "cadence", "notifications", "match", "book", "home");
-  return steps;
+  void profile;
+  return ["you", "experience", "looking", "time", "social", "match", "book", "home"];
 }
 
 export function nextStep(current: FlowStep, profile: Profile): FlowStep | null {
@@ -42,30 +39,24 @@ export function hrefFor(step: RouteStep): `/${string}` {
       return "/sign-in";
     case "code":
       return "/code";
-    case "hello":
-      return "/hello";
-    case "dob":
-      return "/dob";
-    case "intent":
-      return "/intent";
-    case "played":
-      return "/played";
-    case "handicap":
-      return "/handicap";
-    case "focus":
-      return "/focus";
-    case "company":
-      return "/company";
-    case "windows":
-      return "/windows";
-    case "cadence":
-      return "/cadence";
-    case "notifications":
-      return "/notifications";
+    case "welcome":
+      return "/welcome";
+    case "you":
+      return "/you";
+    case "experience":
+      return "/experience";
+    case "looking":
+      return "/looking";
+    case "time":
+      return "/time";
+    case "social":
+      return "/social";
     case "match":
       return "/match";
     case "book":
       return "/book";
+    case "members-day":
+      return "/members-day";
     case "home":
       return "/home";
     case "settings":
@@ -79,25 +70,16 @@ export function hrefFor(step: RouteStep): `/${string}` {
 
 export function clearedProfile(profile: Profile, step: QuestionStep): Profile {
   switch (step) {
-    case "hello":
-    case "notifications":
-      return profile;
-    case "dob":
+    case "you":
       return { ...profile, birthDate: null };
-    case "intent":
-      return { ...profile, intent: null, focus: [] };
-    case "played":
+    case "experience":
       return { ...profile, experience: null, handicap: null };
-    case "handicap":
-      return { ...profile, handicap: null };
-    case "focus":
-      return { ...profile, focus: [] };
-    case "company":
+    case "looking":
+      return { ...profile, intent: null, focus: [] };
+    case "time":
+      return { ...profile, windows: [], cadence: null };
+    case "social":
       return { ...profile, company: null };
-    case "windows":
-      return { ...profile, windows: [] };
-    case "cadence":
-      return { ...profile, cadence: null };
     default: {
       const exhaustive: never = step;
       return exhaustive;
@@ -106,11 +88,8 @@ export function clearedProfile(profile: Profile, step: QuestionStep): Profile {
 }
 
 export function normalizeAnswered(profile: Profile, answered: readonly QuestionStep[]): QuestionStep[] {
-  return answered.filter((step) => {
-    if (step === "handicap") return profile.experience === "regular";
-    if (step === "focus") return profile.intent === "improve";
-    return true;
-  });
+  void profile;
+  return [...answered];
 }
 
 export function commitStep(
@@ -148,7 +127,7 @@ export function resumeStep(input: {
   if (!input.hasMember) return "code";
   if (input.onboardingComplete) return "home";
   for (const step of stepsFor(input.profile)) {
-    if (step === "match" || step === "book" || step === "home") return "match";
+    if (step === "match" || step === "book" || step === "members-day" || step === "home") return "match";
     if (!input.answered.includes(step)) return step;
   }
   return "match";
