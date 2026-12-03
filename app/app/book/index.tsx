@@ -1,61 +1,90 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { BOOK_TABS } from "../../src/booking-content";
-import { CATALOG, VENUE_LINE } from "../../src/catalog";
+import { ArrowUpRight } from "lucide-react-native";
+import { Image, StyleSheet, View } from "react-native";
+import { confirmTarget } from "../../src/book-routes";
+import { CATALOG } from "../../src/catalog";
 import { photos } from "../../src/photos";
-import { BottomNav, Button, Card, Screen, Text } from "../../src/ui";
-import { BookTabs } from "../../src/ui/BookTabs";
+import { useApp } from "../../src/state";
+import { BottomNav, PointsWallet, Screen, Tap, Text } from "../../src/ui";
+import { color, radius, space } from "../../src/ui/tokens";
 
-const blurb: Record<(typeof BOOK_TABS)[number]["id"], string> = {
-  membership: `Unlimited Practice · $${CATALOG.membership.amount}/mo`,
-  lessons: `${CATALOG.lessons.minutes}-minute lesson · $${CATALOG.lessons.amount}`,
-  "swing-evaluation": `${CATALOG.swingEvaluation.minutes} minutes · $${CATALOG.swingEvaluation.amount}`,
-  juniors: `From $${CATALOG.juniors.amount}/mo`,
-};
-
-const imageFor = {
-  membership: photos.green,
-  lessons: photos.iron,
-  "swing-evaluation": photos.swing,
-  juniors: photos.swing,
-} as const;
+const TILES = [
+  { id: "bay", title: "Bay", price: `$${CATALOG.bay.amount}/hour`, image: photos.bays, href: null },
+  { id: "membership", title: "Membership", price: `$${CATALOG.membership.amount}/mo`, image: photos.lounge, href: "/book/membership" },
+  { id: "lessons", title: "Lessons", price: `From $${CATALOG.lessons.amount}`, image: photos.coach, href: "/book/lessons" },
+  { id: "swing-evaluation", title: "Swing eval", price: `$${CATALOG.swingEvaluation.amount}`, image: photos.launch, href: "/book/swing-evaluation" },
+  { id: "juniors", title: "Juniors", price: `From $${CATALOG.juniors.amount}/mo`, image: photos.juniors, href: "/book/juniors" },
+] as const;
 
 export default function BookHubScreen() {
   const router = useRouter();
+  const { state } = useApp();
   return (
     <Screen
       title="Book"
-      subtitle="Earn and redeem points when you reserve."
+      subtitle="Every dollar you pay earns a point."
       hideBack
-      belowTitle={<BookTabs active="hub" />}
+      headerRight={<PointsWallet points={state.member?.points ?? 0} />}
       edgeFooter
       footer={
         <BottomNav
-          active="match"
+          active="book"
           onHome={() => router.replace("/home")}
-          onMatch={() => undefined}
+          onBook={() => undefined}
           onSettings={() => router.push("/settings")}
         />
       }
     >
-      <Card image={photos.green}>
-        <Text kind="caption" tone="muted">
-          Somerset
-        </Text>
-        <Text kind="heading" accessibilityRole="header" aria-level={2}>
-          What are you booking?
-        </Text>
-        <Text kind="body" tone="muted">
-          {VENUE_LINE}
-        </Text>
-      </Card>
-      {BOOK_TABS.map((tab) => (
-        <Card key={tab.id} image={imageFor[tab.id]} chips={[blurb[tab.id]]}>
-          <Text kind="heading" accessibilityRole="header" aria-level={2}>
-            {tab.label}
-          </Text>
-          <Button label={`Open ${tab.label}`} variant="secondary" onPress={() => router.push(tab.href)} />
-        </Card>
-      ))}
+      <View style={styles.grid}>
+        {TILES.map((tile, index) => (
+          <Tap
+            key={tile.id}
+            accessibilityRole="button"
+            onPress={() => router.push(tile.href ?? confirmTarget("bay"))}
+            style={[styles.tile, index === 0 && styles.tileWide]}
+          >
+            <Image source={tile.image} style={styles.photo} resizeMode="cover" accessibilityLabel="" />
+            <LinearGradient colors={["rgba(5,8,12,0.05)", "rgba(5,8,12,0.9)"]} locations={[0.2, 1]} style={StyleSheet.absoluteFill} />
+            <View style={styles.arrow}>
+              <ArrowUpRight color={color.onLime} size={18} strokeWidth={2.6} />
+            </View>
+            <View style={styles.label}>
+              <Text kind={index === 0 ? "title" : "heading"}>{tile.title}</Text>
+              <Text kind="label" tone="lime">
+                {tile.price}
+              </Text>
+            </View>
+          </Tap>
+        ))}
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: space[3] },
+  tile: {
+    width: "47.5%",
+    flexGrow: 1,
+    height: 168,
+    borderRadius: radius.card,
+    overflow: "hidden",
+    backgroundColor: color.card,
+    justifyContent: "flex-end",
+  },
+  tileWide: { width: "100%", height: 200 },
+  photo: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
+  arrow: {
+    position: "absolute",
+    top: space[3],
+    right: space[3],
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: color.lime,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  label: { padding: space[4], gap: 2 },
+});

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react-native";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { impact } from "../haptics";
+import { Tap } from "./Tap";
 import { color, layout } from "./tokens";
 
 export function IconButton({
@@ -17,7 +18,7 @@ export function IconButton({
   const Icon = direction === "back" ? ArrowLeft : ArrowRight;
   const next = direction === "next";
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
@@ -26,15 +27,11 @@ export function IconButton({
         impact();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.base,
-        next ? styles.next : styles.back,
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
-      ]}
+      style={[styles.base, next ? styles.next : styles.back, disabled && styles.disabled]}
+      hoverStyle={next ? styles.nextHover : styles.backHover}
     >
       <Icon color={next && !disabled ? color.onLime : color.ink} size={22} strokeWidth={2.4} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -47,7 +44,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   next: { backgroundColor: color.lime },
+  nextHover: { backgroundColor: color.limeHover },
   back: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.line },
+  backHover: { backgroundColor: color.cardHover, borderColor: color.muted },
   disabled: { backgroundColor: color.track },
-  pressed: { opacity: 0.88 },
 });

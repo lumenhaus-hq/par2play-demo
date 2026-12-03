@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { MOCK_MEMBER } from "../src/member";
 import { useApp } from "../src/state";
-import { Button, Screen, Text } from "../src/ui";
+import { Button, ButtonRow, Card, Screen, Text } from "../src/ui";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -13,18 +13,29 @@ export default function SettingsScreen() {
       title="Settings"
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
       footer={
-        <Button
-          label="Redo onboarding"
-          variant="secondary"
-          onPress={() => {
-            redo();
-            router.replace("/you");
-          }}
-        />
+        <ButtonRow>
+          <Button label="Change plan" variant="secondary" onPress={() => router.push("/plans")} />
+          <Button
+            label="Retake questions"
+            variant="secondary"
+            onPress={() => {
+              redo();
+              router.replace("/skill");
+            }}
+          />
+        </ButtonRow>
       }
     >
-      <Text kind="body">Signed in as {name}</Text>
-      <Text kind="body">{plan}</Text>
+      <Card>
+        <Text kind="caption" tone="muted">
+          Signed in as
+        </Text>
+        <Text kind="heading">{name}</Text>
+        <Text kind="caption" tone="muted">
+          Plan
+        </Text>
+        <Text kind="body">{plan}</Text>
+      </Card>
     </Screen>
   );
 }

@@ -1,8 +1,10 @@
-import { CATALOG, PRODUCT_ORDER, type ProductId } from "./catalog";
+import { CATALOG, PRODUCT_ORDER, type Offer, type ProductId } from "./catalog";
 import { isUnder18, type Profile } from "./profile";
 
+export type RecommendationId = ProductId | "members-day";
+
 export type Recommendation = {
-  id: ProductId;
+  id: RecommendationId;
   title: string;
   reason: string;
   buttonLabel: string;
@@ -120,6 +122,30 @@ export function rankRecommendations(profile: Profile, today: Date): Recommendati
   return PRODUCT_ORDER.filter((id) => matched.has(id)).map((id) => describe(id, recurringHold));
 }
 
+export function membersDayRecommendation(): Recommendation {
+  return {
+    id: CATALOG.membersDay.id,
+    title: "Free members day",
+    reason: `One hour in a bay on us, normally $${CATALOG.membersDay.strikeAmount}. No membership needed.`,
+    buttonLabel: "Book free hour",
+    recurring: false,
+    coaches: [],
+  };
+}
+
+/** The ranked list, led by what they picked on the plans screen. */
+export function recommendationsFor(profile: Profile, today: Date, offer: Offer | null): Recommendation[] {
+  const ranked = rankRecommendations(profile, today);
+  if (offer === "members-day") return [membersDayRecommendation(), ...ranked];
+  if (offer === "unlimited") {
+    return [describe(CATALOG.membership.id, false), ...ranked];
+  }
+  if (offer === "junior" || offer === "junior-plus") {
+    return [describe(CATALOG.juniors.id, false), ...ranked.filter((item) => item.id !== CATALOG.juniors.id)];
+  }
+  return ranked;
+}
+
 export function nextRecommendationIndex(index: number, count: number): number {
   if (count <= 1) return 0;
   const safe = Number.isFinite(index) ? index : 0;
@@ -133,9 +159,9 @@ export function recommendationAt(list: readonly Recommendation[], index: number)
 }
 
 const FOCUS_LABEL: Record<Profile["focus"][number], string> = {
-  distance: "more yards off the tee",
-  "short-game": "getting up and down",
-  consistency: "striking it flush",
+  distance: "more distance",
+  "short-game": "your short game",
+  consistency: "cleaner contact",
   "break-100": "breaking 100",
   "break-90": "breaking 90",
   "break-80": "breaking 80",
@@ -144,23 +170,23 @@ const FOCUS_LABEL: Record<Profile["focus"][number], string> = {
 /** One line from answers they gave. No prices. */
 export function whyThisFits(profile: Profile, today: Date): string {
   const parts: string[] = [];
-  if (isUnder18(profile.birthDate, today)) parts.push("Juniors age");
-  if (profile.intent === "kid") parts.push("signing up a kid");
-  if (profile.intent === "fun") parts.push("here for fun");
-  if (profile.intent === "improve") parts.push("ready to get better");
-  if (profile.intent === "sharp") parts.push("staying sharp");
+  if (isUnder18(profile.birthDate, today)) parts.push("under 18");
+  if (profile.intent === "kid") parts.push("signing up a junior");
+  if (profile.intent === "fun") parts.push("playing for fun");
+  if (profile.intent === "improve") parts.push("you want to get better");
+  if (profile.intent === "sharp") parts.push("keeping your game in shape");
   if (profile.experience === "never") parts.push("new to golf");
-  if (profile.experience === "few") parts.push("a few times in");
-  if (profile.experience === "regular") parts.push("plays regularly");
-  if (profile.handicap === "unknown") parts.push("handicap unknown");
-  if (typeof profile.handicap === "number") parts.push(`handicap ${profile.handicap}`);
+  if (profile.experience === "few") parts.push("a few rounds in");
+  if (profile.experience === "regular") parts.push("you play regularly");
+  if (profile.handicap === "unknown") parts.push("no handicap yet");
+  if (typeof profile.handicap === "number") parts.push(`a ${profile.handicap} handicap`);
   if (profile.focus.length > 0) parts.push(profile.focus.map((item) => FOCUS_LABEL[item]).join(" and "));
   if (profile.company === "friends") parts.push("with friends or family");
   if (profile.company === "coworkers") parts.push("with coworkers");
-  if (profile.company === "solo") parts.push("plays solo");
-  if (profile.cadence === "same-slot") parts.push("same slot each week");
-  if (parts.length === 0) return "Why this fits you: it is the next step from what you told us.";
-  return `Why this fits you: ${parts.slice(0, 3).join(", ")}.`;
+  if (profile.company === "solo") parts.push("on your own");
+  if (profile.cadence === "same-slot") parts.push("the same time each week");
+  if (parts.length === 0) return "Picked from your answers.";
+  return `Picked because: ${parts.slice(0, 3).join(", ")}.`;
 }
 
 export function dollarAmounts(text: string): number[] {

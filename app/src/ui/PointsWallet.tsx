@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { formatPoints } from "../points";
+import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, radius, space } from "./tokens";
 
@@ -13,11 +14,13 @@ export function PointsWallet({
 }) {
   const label = `${formatPoints(points)} pts`;
   return (
-    <Pressable
+    <Tap
       accessibilityRole={onPress ? "button" : "text"}
+      accessibilityLabel={`Points wallet, ${label}`}
       onPress={onPress}
       disabled={!onPress}
-      style={({ pressed }) => [styles.shell, pressed && onPress ? styles.pressed : null]}
+      style={styles.shell}
+      hoverStyle={styles.hover}
     >
       <View style={styles.gem} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <View style={styles.gemCore} />
@@ -25,7 +28,7 @@ export function PointsWallet({
       <Text kind="label" tone="onLime">
         {label}
       </Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -44,7 +47,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: color.ink,
   },
-  pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  hover: { backgroundColor: color.limeHover },
   gem: {
     width: 28,
     height: 28,

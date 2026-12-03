@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Channel } from "./auth";
 import { commitStep, skipStep } from "./flow";
+import { offerLabel, type Offer } from "./catalog";
 import { MOCK_MEMBER } from "./member";
 import { earnPoints, priceFor } from "./points";
-import type { Profile } from "./profile";
+import type { Cadence, Profile, WindowId } from "./profile";
 import type { QuestionStep } from "./profile-steps";
 import {
   initialPersisted,
@@ -18,11 +19,13 @@ type AppState = {
   hydrated: boolean;
   state: Persisted;
   today: Date;
+  setOffer: (offer: Offer | null) => void;
   setContact: (channel: Channel, contact: string) => void;
   confirmMember: () => void;
   commit: (step: QuestionStep, patch: Partial<Profile>) => void;
   skip: (step: QuestionStep) => void;
   setNotifications: (value: NotificationChoice) => void;
+  setTimes: (windows: WindowId[], cadence: Cadence) => void;
   setMatchIndex: (index: number) => void;
   book: (booking: Booking) => void;
   finish: () => void;
@@ -58,11 +61,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       hydrated,
       state,
       today,
+      setOffer: (offer) => {
+        setState((current) => ({
+          ...current,
+          offer,
+          matchIndex: 0,
+          member: current.member ? { ...current.member, plan: offerLabel(offer) } : current.member,
+        }));
+      },
       setContact: (channel, contact) => {
         setState((current) => ({ ...current, channel, contact }));
       },
       confirmMember: () => {
-        setState((current) => ({ ...current, member: { ...MOCK_MEMBER } }));
+        setState((current) => ({ ...current, member: { name: MOCK_MEMBER.name, plan: offerLabel(current.offer), points: MOCK_MEMBER.points } }));
       },
       commit: (step, patch) => {
         setState((current) => {
@@ -78,6 +89,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       },
       setNotifications: (notifications) => {
         setState((current) => ({ ...current, notifications }));
+      },
+      setTimes: (windows, cadence) => {
+        setState((current) => ({ ...current, profile: { ...current.profile, windows, cadence } }));
       },
       setMatchIndex: (matchIndex) => {
         setState((current) => ({ ...current, matchIndex }));
@@ -106,6 +120,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           contact: current.contact,
           channel: current.channel,
           member: current.member,
+          offer: current.offer,
         }));
       },
     }),

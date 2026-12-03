@@ -1,174 +1,150 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { bookHrefFor } from "../../src/book-routes";
-import { CATALOG, VENUE_LINE, type ProductId } from "../../src/catalog";
-import { PAY_LINE } from "../../src/copy";
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { VENUE_LINE } from "../../src/catalog";
 import { success } from "../../src/haptics";
-import { earnPoints, formatPoints, maxRedeem, priceFor } from "../../src/points";
-import { rankRecommendations, recommendationAt } from "../../src/recommend";
+import { CHECKOUT_OFFERS, checkoutTotal, isCheckoutId, optionFor, type CheckoutId } from "../../src/offers";
+import { earnPoints } from "../../src/points";
+import { recommendationAt, recommendationsFor } from "../../src/recommend";
 import { WINDOW_LABEL, slotsFor } from "../../src/slots";
 import { useApp } from "../../src/state";
-import { Button, ButtonRow, Card, Chip, OptionCard, Screen, Text, Toggle } from "../../src/ui";
+import { Button, ChoiceChip, Screen, Tap, Text } from "../../src/ui";
+import { JointToggle, PriceInvoice } from "../../src/ui/PricingCard";
+import { color, radius, space } from "../../src/ui/tokens";
 
-const PRODUCTS = ["membership", "juniors", "swing-evaluation", "lessons", "bay", "events"] as const;
-
-function asProduct(value: string | string[] | undefined): ProductId | null {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw && (PRODUCTS as readonly string[]).includes(raw) ? (raw as ProductId) : null;
+function one(value: string | string[] | undefined): string | undefined {
+  return (Array.isArray(value) ? value[0] : value) || undefined;
 }
 
-function asVariant(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw || undefined;
-}
-
-function titleFor(productId: ProductId, variant?: string): string {
-  switch (productId) {
-    case "membership":
-      return variant === "year" ? "Membership · year" : "Membership · monthly";
-    case "lessons":
-      return variant === "pack" ? "10-pack lessons" : CATALOG.lessons.title;
-    case "juniors":
-      return variant === "twice" ? "Juniors · twice a week" : "Juniors · once a week";
-    case "swing-evaluation":
-      return CATALOG.swingEvaluation.title;
-    case "bay":
-      return CATALOG.bay.title;
-    case "events":
-      return CATALOG.events.title;
-    default: {
-      const exhaustive: never = productId;
-      return exhaustive;
-    }
-  }
-}
-
-export default function BookConfirmScreen() {
+export default function CheckoutScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ product?: string; variant?: string }>();
-  const { state, today, book } = useApp();
-  const paramProduct = asProduct(params.product);
-  const variant = asVariant(params.variant);
-  const current = recommendationAt(rankRecommendations(state.profile, today), state.matchIndex);
-  const productId = paramProduct ?? current?.id ?? null;
+  const { state, today, book, finish } = useApp();
+  const current = recommendationAt(recommendationsFor(state.profile, today, state.offer), state.matchIndex);
+  const fromParam = one(params.product);
+  const productId: CheckoutId | null = isCheckoutId(fromParam)
+    ? fromParam
+    : current && isCheckoutId(current.id)
+      ? current.id
+      : null;
+  const offer = productId ? CHECKOUT_OFFERS[productId] : null;
+  const [optionId, setOptionId] = useState<string | undefined>(one(params.variant));
+  const [usePoints, setUsePoints] = useState(false);
   const slots = slotsFor(state.profile.windows);
   const [slotId, setSlotId] = useState<string | null>(slots[0]?.id ?? null);
-  const [remind, setRemind] = useState(true);
-  const [redeem, setRedeem] = useState(false);
-  const windows = state.profile.windows.map((windowId) => WINDOW_LABEL[windowId]);
-  const slot = slots.find((item) => item.id === slotId) ?? null;
   const points = state.member?.points ?? 0;
 
-  const spend = useMemo(() => (productId ? priceFor(productId, variant) : 0), [productId, variant]);
-  const redeemable = maxRedeem(points, spend);
-  const redeemed = redeem ? redeemable : 0;
-  const earned = productId ? earnPoints(spend, redeemed) : 0;
-  const due = Math.max(0, spend - redeemed);
+  function leave() {
+    if (state.onboardingComplete) {
+      if (router.canGoBack()) router.back();
+      else router.replace("/book");
+      return;
+    }
+    if (state.offer !== "members-day" && productId !== "members-day") {
+      router.replace("/members-day");
+      return;
+    }
+    finish();
+    router.replace("/home");
+  }
 
-  if (!productId) {
+  if (!offer) {
     return (
-      <Screen title="Book it" onBack={() => router.replace("/book")}>
-        <Text kind="body">Pick a booking category first.</Text>
+      <Screen title="Checkout" onBack={() => router.replace("/book")}>
+        <Text kind="body">Pick something to book first.</Text>
         <Button label="Browse bookings" onPress={() => router.replace("/book")} />
       </Screen>
     );
   }
 
-  const title = current && current.id === productId && !paramProduct ? current.title : titleFor(productId, variant);
-  const reason =
-    current && current.id === productId && !paramProduct
-      ? current.reason
-      : `$${spend}${productId === "membership" || productId === "juniors" ? (variant === "year" ? "/yr" : "/mo") : ""}. Earn and redeem points on this booking.`;
-  const abortHref = state.onboardingComplete ? "/book" : "/members-day";
-  const backHref = paramProduct ? bookHrefFor(productId) : abortHref;
+  const option = optionFor(offer, optionId);
+  const { redeemed, due } = checkoutTotal(option.amount, points, usePoints);
+  const slot = slots.find((item) => item.id === slotId) ?? null;
+  const recurring = Boolean(current?.recurring && current.id === offer.id);
 
   return (
     <Screen
-      title="Book it"
-      subtitle={reason}
-      onBack={() => router.replace(backHref)}
+      title="Checkout"
+      titleKind="title"
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/book"))}
+      headerRight={
+        <Tap accessibilityRole="button" accessibilityLabel="Not now" onPress={leave} style={styles.later} hoverStyle={styles.laterHover}>
+          <Text kind="label">Not now</Text>
+        </Tap>
+      }
       footer={
-        <ButtonRow>
-          <Button
-            label="Not now"
-            variant="secondary"
-            onPress={() => router.replace(abortHref)}
-          />
-          <Button
-            label="Confirm"
-            disabled={!slot}
-            onPress={() => {
-              if (!slot) return;
-              success();
-              book({
-                productId,
-                title,
-                reason,
-                buttonLabel: current?.buttonLabel ?? "Booked",
-                slotId: slot.id,
-                slotLabel: slot.label,
-                recurring: Boolean(current?.recurring && current.id === productId),
-                windows,
-                remind,
-                variant,
-                redeemedPoints: redeemed,
-                earnedPoints: earned,
-              });
-              router.replace("/home");
-            }}
-          />
-        </ButtonRow>
+        <Button
+          label={option.amount === 0 ? "Book free hour" : due === 0 ? "Book with points" : `Pay $${due.toLocaleString("en-US")} at the desk`}
+          disabled={!slot}
+          onPress={() => {
+            if (!slot) return;
+            success();
+            book({
+              productId: offer.id,
+              title: offer.title,
+              reason: option.rows.map((row) => row.value).join(" · "),
+              buttonLabel: offer.title,
+              slotId: slot.id,
+              slotLabel: slot.label,
+              recurring,
+              windows: state.profile.windows.map((id) => WINDOW_LABEL[id]),
+              remind: true,
+              variant: option.id,
+              redeemedPoints: redeemed,
+              earnedPoints: earnPoints(option.amount, redeemed),
+            });
+            router.replace("/home");
+          }}
+        />
       }
     >
-      <Card>
-        <Text kind="label">{VENUE_LINE}</Text>
-        {windows.length > 0 ? <Chip label={windows.join(" · ")} /> : null}
-        {current?.recurring && current.id === productId ? <Chip label="Same slot every week" /> : null}
-        <Text kind="caption" tone="muted">
-          {PAY_LINE}
-        </Text>
-      </Card>
-      {slots.map((item) => (
-        <OptionCard
-          key={item.id}
-          label={item.label}
-          role="radio"
-          selected={item.id === slotId}
-          onPress={() => setSlotId(item.id)}
-        />
-      ))}
-      <Card>
-        <Text kind="caption" tone="muted">
-          Points wallet
-        </Text>
-        <Text kind="heading">{`${formatPoints(points)} pts`}</Text>
-        {redeemable > 0 ? (
-          <Toggle
-            label={`Redeem ${formatPoints(redeemable)} pts`}
-            body={`Take $${redeemable} off. You still earn ${formatPoints(earned)} pts on what you pay.`}
-            on={redeem}
-            onChange={setRedeem}
-          />
-        ) : (
-          <Text kind="body" tone="muted">
-            Book to earn points. Free visits do not spend the wallet.
+      {offer.options.length > 1 ? (
+        <JointToggle label={`${offer.title} options`} options={offer.options} value={option.id} onChange={setOptionId} />
+      ) : null}
+      <PriceInvoice
+        title={offer.title}
+        option={option}
+        points={points}
+        usePoints={usePoints}
+        onTogglePoints={setUsePoints}
+        redeemed={redeemed}
+        due={due}
+      />
+      <View style={styles.when}>
+        <View style={styles.whenHead}>
+          <Text kind="label">Pick a time</Text>
+          <Text kind="caption" tone="muted">
+            Somerset · Suite G
           </Text>
-        )}
-        <Text kind="label">{due === 0 && spend === 0 ? "FREE" : `Due $${due}`}</Text>
-      </Card>
-      <Card>
-        <Toggle
-          label="Remind me before my session?"
-          body="A note on this device. Nothing else."
-          on={remind}
-          onChange={setRemind}
-        />
-      </Card>
-      <Text kind="caption" tone="muted">
-        {productId === "lessons" && variant !== "pack"
-          ? `10-pack $${CATALOG.lessons.packAmount}`
-          : title}
-      </Text>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={`Times at ${VENUE_LINE}`}
+          contentContainerStyle={styles.slots}
+          style={styles.slotScroller}
+        >
+          {slots.map((item) => (
+            <ChoiceChip
+              key={item.id}
+              role="radio"
+              label={item.label}
+              selected={item.id === slot?.id}
+              onPress={() => setSlotId(item.id)}
+            />
+          ))}
+        </ScrollView>
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  later: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderRadius: radius.pill },
+  laterHover: { backgroundColor: color.ghostHover },
+  when: { gap: space[2] },
+  whenHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
+  slotScroller: { marginHorizontal: -20 },
+  slots: { gap: space[2], paddingHorizontal: 20 },
+});

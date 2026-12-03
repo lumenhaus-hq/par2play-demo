@@ -1,24 +1,17 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { CATALOG, VENUE_LINE } from "../src/catalog";
-import { PAY_LINE } from "../src/copy";
+import { HOURS_LABEL, VENUE_LINE } from "../src/catalog";
+import { MILESTONES, PAY_LINE } from "../src/copy";
 import { MOCK_MEMBER } from "../src/member";
-import { photos } from "../src/photos";
-import { rankRecommendations, recommendationAt } from "../src/recommend";
+import { recommendationAt, recommendationsFor } from "../src/recommend";
 import { useApp } from "../src/state";
+import { confirmTarget } from "../src/book-routes";
+import { isCheckoutId } from "../src/offers";
+import { formatPoints } from "../src/points";
 import { BottomNav, Button, Card, PointsWallet, Screen, Tabs, Text } from "../src/ui";
-import { space } from "../src/ui/tokens";
-
-const imageFor = {
-  membership: photos.green,
-  bay: photos.green,
-  lessons: photos.iron,
-  "swing-evaluation": photos.swing,
-  juniors: photos.swing,
-  events: photos.green,
-  "members-day": photos.green,
-} as const;
+import { heroFor as imageFor } from "../src/ui/RecommendationStack";
+import { color, space } from "../src/ui/tokens";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -29,13 +22,15 @@ type TabId = (typeof TABS)[number]["id"];
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { state, today } = useApp();
+  const { state, today, setMatchIndex } = useApp();
   const [tab, setTab] = useState<TabId>("overview");
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const points = state.member?.points ?? MOCK_MEMBER.points;
-  const current = recommendationAt(rankRecommendations(state.profile, today), state.matchIndex);
   const booking = state.booking;
+  const all = recommendationsFor(state.profile, today, state.offer);
+  const picks = all.filter((item) => item.id !== booking?.productId);
+  const current = booking ? (picks[0] ?? null) : recommendationAt(picks, state.matchIndex);
 
   return (
     <Screen
@@ -48,7 +43,7 @@ export default function HomeScreen() {
         <BottomNav
           active="home"
           onHome={() => undefined}
-          onMatch={() => router.push("/book")}
+          onBook={() => router.push("/book")}
           onSettings={() => router.push("/settings")}
         />
       }
@@ -68,9 +63,9 @@ export default function HomeScreen() {
           </Card>
 
           {current ? (
-            <Card image={imageFor[current.id]} chips={[current.buttonLabel]}>
+            <Card image={imageFor[current.id]}>
               <Text kind="caption" tone="muted">
-                Recommended
+                {booking ? "Next up for you" : "Top pick for you"}
               </Text>
               <Text kind="heading" accessibilityRole="header" aria-level={2}>
                 {current.title}
@@ -78,7 +73,13 @@ export default function HomeScreen() {
               <Text kind="body" tone="muted">
                 {current.reason}
               </Text>
-              <Button label={current.buttonLabel} onPress={() => router.push("/book")} />
+              <Button
+                label={current.buttonLabel}
+                onPress={() => {
+                  setMatchIndex(Math.max(0, all.findIndex((item) => item.id === current.id)));
+                  router.push(isCheckoutId(current.id) ? confirmTarget(current.id) : "/book");
+                }}
+              />
             </Card>
           ) : null}
 
@@ -94,20 +95,24 @@ export default function HomeScreen() {
                   {booking.windows.join(" · ")}
                 </Text>
               ) : null}
-              {booking.earnedPoints ? (
-                <Text kind="caption" tone="muted">
-                  {`+${booking.earnedPoints} pts earned`}
-                  {booking.redeemedPoints ? ` · −${booking.redeemedPoints} redeemed` : ""}
+              {booking.earnedPoints || booking.redeemedPoints ? (
+                <Text kind="caption" tone="lime">
+                  {[
+                    booking.earnedPoints ? `+${formatPoints(booking.earnedPoints)} pts earned` : null,
+                    booking.redeemedPoints ? `${formatPoints(booking.redeemedPoints)} pts used` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Text>
               ) : null}
-              <Text kind="label">{booking.productId === "members-day" ? "FREE" : PAY_LINE}</Text>
+              <Text kind="label">{booking.productId === "members-day" ? "Free · first visit" : PAY_LINE}</Text>
             </Card>
           ) : (
             <Card>
               <Text kind="body" tone="muted">
-                Nothing booked yet. Grab a bay or a lesson when you're ready.
+                No sessions booked.
               </Text>
-              <Button label={CATALOG.bay.buttonLabel} variant="secondary" onPress={() => router.push("/book")} />
+              <Button label="See recommendations" variant="secondary" onPress={() => router.push("/match")} />
             </Card>
           )}
         </>
@@ -117,11 +122,9 @@ export default function HomeScreen() {
             <Text kind="caption" tone="muted">
               Points wallet
             </Text>
-            <Text kind="heading" accessibilityRole="header" aria-level={2}>
-              {`${points.toLocaleString("en-US")} pts`}
-            </Text>
+            <Text kind="display" tone="lime">{`${formatPoints(points)} pts`}</Text>
             <Text kind="body" tone="muted">
-              Earn a point per dollar you pay. Redeem points 1:1 against the next booking.
+              Earn a point for every dollar you pay. Use them 1:1 at checkout.
             </Text>
           </Card>
           <Card>
@@ -129,21 +132,34 @@ export default function HomeScreen() {
               Activity
             </Text>
             <Text kind="heading" accessibilityRole="header" aria-level={2}>
-              This week in the bay
+              Your milestones
             </Text>
+            <View style={styles.milestones}>
+              {MILESTONES.map((label, index) => {
+                const done = index === 0 && booking !== null;
+                return (
+                  <View key={label} style={styles.milestone}>
+                    <View style={[styles.dot, done && styles.dotOn]} />
+                    <Text kind="body" tone={done ? "ink" : "muted"}>
+                      {label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
             <Text kind="body" tone="muted">
               {booking
-                ? `${booking.title} · ${booking.slotLabel}${booking.remind ? " · reminder on" : ""}`
-                : "No session on the board yet."}
+                ? `Booked: ${booking.title}, ${booking.slotLabel}${booking.remind ? ". Reminder on." : "."}`
+                : "Book your first session to tick off your first swing."}
             </Text>
           </Card>
           <Card>
             <Text kind="heading">Somerset</Text>
             <Text kind="body" tone="muted">
-              {VENUE_LINE}
+              {`${VENUE_LINE}. Open ${HOURS_LABEL}.`}
             </Text>
             <View style={styles.row}>
-              <Button label="Redo onboarding" variant="secondary" onPress={() => router.push("/settings")} />
+              <Button label="See membership plans" variant="secondary" onPress={() => router.push("/plans")} />
             </View>
           </Card>
         </>
@@ -154,4 +170,8 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   row: { marginTop: space[2] },
+  milestones: { gap: space[2], marginTop: space[1] },
+  milestone: { flexDirection: "row", alignItems: "center", gap: space[3] },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: color.muted },
+  dotOn: { backgroundColor: color.lime, borderColor: color.lime },
 });

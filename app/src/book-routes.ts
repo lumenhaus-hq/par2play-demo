@@ -27,7 +27,7 @@ export function bookHrefFor(productId: ProductId | "members-day"): `/${string}` 
   }
 }
 
-export function confirmTarget(product: BookTabId | ProductId, variant?: string): ConfirmTarget {
+export function confirmTarget(product: BookTabId | ProductId | "members-day", variant?: string): ConfirmTarget {
   return {
     pathname: "/book/confirm",
     params: variant ? { product, variant } : { product },

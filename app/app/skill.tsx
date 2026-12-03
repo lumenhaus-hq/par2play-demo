@@ -1,12 +1,24 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { EXPERIENCE_OPTIONS } from "../src/copy";
 import { clearedProfile, hrefFor, nextStep } from "../src/flow";
 import { clampHandicap, type Experience, type Handicap } from "../src/profile";
 import { useApp } from "../src/state";
 import { Button, ButtonRow, OptionCard, Screen, TextField } from "../src/ui";
+import { color, layout, radius } from "../src/ui/tokens";
 
-export default function ExperienceScreen() {
+function LevelMeter({ level }: { level: 1 | 2 | 3 }) {
+  return (
+    <View style={styles.meter}>
+      {[1, 2, 3].map((bar) => (
+        <View key={bar} style={[styles.bar, { height: 8 + bar * 7 }, bar <= level && styles.barOn]} />
+      ))}
+    </View>
+  );
+}
+
+export default function SkillScreen() {
   const router = useRouter();
   const { state, commit, skip } = useApp();
   const [draft, setDraft] = useState<Experience | null>(state.profile.experience);
@@ -14,7 +26,7 @@ export default function ExperienceScreen() {
   const [digits, setDigits] = useState(typeof state.profile.handicap === "number" ? String(state.profile.handicap) : "");
 
   function go(profile = state.profile) {
-    const next = nextStep("experience", profile);
+    const next = nextStep("skill", profile);
     if (next) router.push(hrefFor(next));
   }
 
@@ -23,16 +35,18 @@ export default function ExperienceScreen() {
 
   return (
     <Screen
-      step="experience"
-      title="Experience with golf"
+      step="skill"
+      title="Your skill level"
+      subtitle="So we start you in the right place."
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/plans"))}
       footer={
         <ButtonRow>
           <Button
             label="Skip"
             variant="ghost"
             onPress={() => {
-              skip("experience");
-              go(clearedProfile(state.profile, "experience"));
+              skip("skill");
+              go(clearedProfile(state.profile, "skill"));
             }}
           />
           <Button
@@ -41,7 +55,7 @@ export default function ExperienceScreen() {
             onPress={() => {
               if (!draft) return;
               const handicap: Handicap | null = draft !== "regular" ? null : unknown ? "unknown" : number;
-              commit("experience", { experience: draft, handicap });
+              commit("skill", { experience: draft, handicap });
               go({ ...state.profile, experience: draft, handicap });
             }}
           />
@@ -53,7 +67,7 @@ export default function ExperienceScreen() {
           key={option.id}
           label={option.label}
           detail={option.detail}
-          icon={option.icon}
+          art={<LevelMeter level={option.level} />}
           role="radio"
           selected={draft === option.id}
           onPress={() => setDraft(option.id)}
@@ -73,9 +87,9 @@ export default function ExperienceScreen() {
             }}
           />
           <OptionCard
-            label="I don't know it yet"
-            detail="We'll start with a swing evaluation"
-            role="radio"
+            label="I don't have one"
+            detail="A swing evaluation gives you a starting point"
+            role="checkbox"
             selected={unknown}
             onPress={() => setUnknown((value) => !value)}
           />
@@ -84,3 +98,19 @@ export default function ExperienceScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  meter: {
+    width: layout.icon - 8,
+    height: layout.icon - 8,
+    borderRadius: radius.control - 4,
+    backgroundColor: color.track,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "center",
+    gap: 4,
+    paddingBottom: 12,
+  },
+  bar: { width: 6, borderRadius: 2, backgroundColor: "rgba(245,247,250,0.22)" },
+  barOn: { backgroundColor: color.lime },
+});

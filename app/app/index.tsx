@@ -4,7 +4,7 @@ import { hrefFor, resumeStep } from "../src/flow";
 import { useApp } from "../src/state";
 import { Screen } from "../src/ui";
 
-const SPLASH_MS = 1000;
+const SPLASH_MS = 600;
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function SplashScreen() {
     answered: state.answered,
     onboardingComplete: state.onboardingComplete,
   });
-  const destination = resume === "sign-in" ? "/welcome" : hrefFor(resume);
+  const destination = hrefFor(resume);
 
   useEffect(() => {
     if (!hydrated) return;

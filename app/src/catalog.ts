@@ -5,6 +5,10 @@
 
 export const VENUE_LINE = "Par2Play Somerset, 695 Hamilton Street, Suite G";
 
+export const HOURS_LABEL = "10am–10pm daily";
+export const BAY_COUNT = 4;
+export const COURSE_COUNT = 100;
+
 export const COACHES = ["Nick Schiavo", "Nick Monticello"] as const;
 
 export const CATALOG = {
@@ -78,6 +82,56 @@ export const PRODUCT_ORDER = [
   CATALOG.events.id,
 ] as const satisfies readonly ProductId[];
 
+export type PlanId = "unlimited" | "junior" | "junior-plus";
+
+export type Plan = {
+  id: PlanId;
+  name: string;
+  monthly: number;
+  popular: boolean;
+  lines: readonly string[];
+  note?: string;
+};
+
+/** Same plans and prices as the website membership page. Prices include tax. */
+export const PLANS: readonly Plan[] = [
+  {
+    id: "unlimited",
+    name: "Unlimited practice",
+    monthly: CATALOG.membership.amount,
+    popular: true,
+    lines: ["Up to 1 hour a day in a Full Swing bay", "Putting green and lounge", "No minimum term"],
+    note: "Pays for itself by your third visit.",
+  },
+  {
+    id: "junior",
+    name: "Junior",
+    monthly: CATALOG.juniors.amount,
+    popular: false,
+    lines: ["One 1:1 lesson each week", "Unlimited facility access"],
+  },
+  {
+    id: "junior-plus",
+    name: "Junior twice a week",
+    monthly: CATALOG.juniors.twiceAmount,
+    popular: false,
+    lines: ["Two lessons each week", "Unlimited facility access"],
+  },
+];
+
+export function planById(id: PlanId): Plan {
+  return PLANS.find((plan) => plan.id === id) ?? PLANS[0]!;
+}
+
+/** What they picked on the plans screen. */
+export type Offer = PlanId | "members-day";
+
+export function offerLabel(offer: Offer | null): string {
+  if (offer === null) return "Pay as you go";
+  if (offer === "members-day") return "Free members day";
+  return planById(offer).name;
+}
+
 export const ALLOWED_AMOUNTS = [
   CATALOG.membership.amount,
   CATALOG.membership.yearAmount,
@@ -87,4 +141,5 @@ export const ALLOWED_AMOUNTS = [
   CATALOG.lessons.amount,
   CATALOG.lessons.packAmount,
   CATALOG.bay.amount,
+  ...PLANS.map((plan) => plan.monthly),
 ] as const;

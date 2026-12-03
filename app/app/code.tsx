@@ -14,13 +14,12 @@ export default function CodeScreen() {
   return (
     <Screen
       requireMember={false}
-      bar={{ now: 2, max: 8 }}
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/sign-in"))}
-      title="What's the code?"
+      title="Enter your code"
       subtitle={state.contact ? `Sent to ${state.contact}` : "Sent just now."}
       footer={
         <Button
-          label="Confirm"
+          label="Verify"
           disabled={code.length !== 6}
           onPress={() => {
             const problem = validateCode(code);
@@ -29,7 +28,7 @@ export default function CodeScreen() {
               return;
             }
             confirmMember();
-            router.push("/you");
+            router.push("/skill");
           }}
         />
       }

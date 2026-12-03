@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { createElement } from "react";
 import { StyleSheet, View } from "react-native";
+import { Energy } from "./Energy";
 import { color } from "./tokens";
 
 const PAPER = ["#05080C", "#071428", "#0A1F3D", "#0B1610"] as const;
@@ -17,7 +18,7 @@ export function GrainBackdrop({ canvas = "paper" }: { canvas?: "paper" | "ink" }
   const deep = canvas === "ink";
   const url = grainUrl();
   return (
-    <View pointerEvents="none" style={styles.root} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View pointerEvents="none" style={styles.root} testID="backdrop" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[styles.fill, { backgroundColor: deep ? color.sheet : color.bg }]} />
       <LinearGradient
         colors={deep ? [...INK] : [...PAPER]}
@@ -33,6 +34,7 @@ export function GrainBackdrop({ canvas = "paper" }: { canvas?: "paper" | "ink" }
         end={{ x: 1, y: 0.95 }}
         style={StyleSheet.absoluteFill}
       />
+      <Energy strong={deep} />
       <LinearGradient
         colors={["transparent", "rgba(5,8,12,0.35)"]}
         locations={[0.55, 1]}
