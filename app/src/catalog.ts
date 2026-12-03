@@ -12,10 +12,19 @@ export const COURSE_COUNT = 100;
 export const COACHES = ["Nick Schiavo", "Nick Monticello"] as const;
 
 export const CATALOG = {
+  membership: {
+    id: "membership",
+    title: "Membership",
+    amount: 200,
+    yearAmount: 2400,
+    access: "Up to 1 hour a day",
+    buttonLabel: "Book membership",
+  },
   juniors: {
     id: "juniors",
     title: "Juniors",
     amount: 249,
+    twiceAmount: 399,
     buttonLabel: "See Juniors",
   },
   swingEvaluation: {
@@ -58,6 +67,7 @@ export const CATALOG = {
 } as const;
 
 export type ProductId =
+  | typeof CATALOG.membership.id
   | typeof CATALOG.juniors.id
   | typeof CATALOG.swingEvaluation.id
   | typeof CATALOG.lessons.id
@@ -88,7 +98,7 @@ export const PLANS: readonly Plan[] = [
   {
     id: "unlimited",
     name: "Unlimited practice",
-    monthly: 200,
+    monthly: CATALOG.membership.amount,
     popular: true,
     lines: ["Up to 1 hour a day in a Full Swing bay", "Putting green and lounge", "No minimum term"],
     note: "Pays for itself by your third visit.",
@@ -96,14 +106,14 @@ export const PLANS: readonly Plan[] = [
   {
     id: "junior",
     name: "Junior",
-    monthly: 249,
+    monthly: CATALOG.juniors.amount,
     popular: false,
     lines: ["One 1:1 lesson each week", "Unlimited facility access"],
   },
   {
     id: "junior-plus",
     name: "Junior twice a week",
-    monthly: 399,
+    monthly: CATALOG.juniors.twiceAmount,
     popular: false,
     lines: ["Two lessons each week", "Unlimited facility access"],
   },
@@ -123,7 +133,10 @@ export function offerLabel(offer: Offer | null): string {
 }
 
 export const ALLOWED_AMOUNTS = [
+  CATALOG.membership.amount,
+  CATALOG.membership.yearAmount,
   CATALOG.juniors.amount,
+  CATALOG.juniors.twiceAmount,
   CATALOG.swingEvaluation.amount,
   CATALOG.lessons.amount,
   CATALOG.lessons.packAmount,

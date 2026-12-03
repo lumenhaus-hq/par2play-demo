@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
+import { confirmTarget } from "../src/book-routes";
 import { hrefFor } from "../src/flow";
+import { isCheckoutId } from "../src/offers";
 import { nextRecommendationIndex, recommendationAt, recommendationsFor, whyThisFits } from "../src/recommend";
 import { useApp } from "../src/state";
 import { StyleSheet } from "react-native";
@@ -12,6 +14,7 @@ export default function MatchScreen() {
   const matches = recommendationsFor(state.profile, today, state.offer);
   const current = recommendationAt(matches, state.matchIndex);
   const why = whyThisFits(state.profile, today);
+  const checkout = () => router.push(current && isCheckoutId(current.id) ? confirmTarget(current.id) : "/book");
   const showNext = () => setMatchIndex(nextRecommendationIndex(state.matchIndex, matches.length));
 
   return (
@@ -37,7 +40,7 @@ export default function MatchScreen() {
         current ? (
           <ButtonRow>
             <Button label="Next option" variant="secondary" disabled={matches.length < 2} onPress={showNext} />
-            <Button label={current.buttonLabel} onPress={() => router.push("/book")} />
+            <Button label={current.buttonLabel} onPress={checkout} />
           </ButtonRow>
         ) : (
           <Button label="Back to goals" onPress={() => router.push("/goals")} />
@@ -50,7 +53,7 @@ export default function MatchScreen() {
           index={state.matchIndex}
           why={why}
           onSwipeNext={showNext}
-          onSwipeBook={() => router.push("/book")}
+          onSwipeBook={checkout}
         />
       ) : (
         <Text kind="body" tone="muted">

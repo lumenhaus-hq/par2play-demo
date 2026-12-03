@@ -13,6 +13,7 @@ import { Text } from "./Text";
 import { color, elevation, radius, space } from "./tokens";
 
 export const heroFor: Record<RecommendationId, number> = {
+  membership: photos.lounge,
   bay: photos.bays,
   lessons: photos.coach,
   "swing-evaluation": photos.launch,
@@ -23,6 +24,8 @@ export const heroFor: Record<RecommendationId, number> = {
 
 function chipsFor(item: Recommendation): string[] {
   switch (item.id) {
+    case "membership":
+      return [`$${CATALOG.membership.amount}/mo`, CATALOG.membership.access];
     case "bay":
       return [`$${CATALOG.bay.amount}/hour`, item.recurring ? "Weekly hold" : "1 hour"];
     case "lessons":
@@ -102,8 +105,8 @@ export function RecommendationStack({
 
   return (
     <View style={styles.stack} accessibilityHint="Swipe right to book. Swipe left for another. The buttons below do the same.">
-      {after ? <Peek image={heroFor[after.id]} inset={4} rotate="-4deg" /> : null}
-      {next ? <Peek image={heroFor[next.id]} inset={16} rotate="3deg" /> : null}
+      {after ? <Peek image={heroFor[after.id]} inset={24} rotate="-2.5deg" /> : null}
+      {next ? <Peek image={heroFor[next.id]} inset={14} rotate="2deg" /> : null}
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.card, front]}>
           <Image source={heroFor[current.id]} style={styles.hero} accessibilityLabel="" />

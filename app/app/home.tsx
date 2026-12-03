@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { UserRound } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { HOURS_LABEL, VENUE_LINE } from "../src/catalog";
@@ -7,7 +6,10 @@ import { MILESTONES, PAY_LINE } from "../src/copy";
 import { MOCK_MEMBER } from "../src/member";
 import { recommendationAt, recommendationsFor } from "../src/recommend";
 import { useApp } from "../src/state";
-import { BottomNav, Button, Card, Screen, Tabs, Tap, Text } from "../src/ui";
+import { confirmTarget } from "../src/book-routes";
+import { isCheckoutId } from "../src/offers";
+import { formatPoints } from "../src/points";
+import { BottomNav, Button, Card, PointsWallet, Screen, Tabs, Text } from "../src/ui";
 import { heroFor as imageFor } from "../src/ui/RecommendationStack";
 import { color, space } from "../src/ui/tokens";
 
@@ -24,6 +26,7 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<TabId>("overview");
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
+  const points = state.member?.points ?? MOCK_MEMBER.points;
   const booking = state.booking;
   const all = recommendationsFor(state.profile, today, state.offer);
   const picks = all.filter((item) => item.id !== booking?.productId);
@@ -33,24 +36,14 @@ export default function HomeScreen() {
     <Screen
       title={`Hello ${name}`}
       hideBack
-      headerRight={
-        <Tap
-          accessibilityRole="button"
-          accessibilityLabel="Open settings"
-          onPress={() => router.push("/settings")}
-          style={styles.avatar}
-          hoverStyle={styles.avatarHover}
-        >
-          <UserRound color={color.onLime} size={22} strokeWidth={2.4} />
-        </Tap>
-      }
+      headerRight={<PointsWallet points={points} onPress={() => setTab("activity")} />}
       belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
       edgeFooter
       footer={
         <BottomNav
           active="home"
           onHome={() => undefined}
-          onBook={() => router.push("/match")}
+          onBook={() => router.push("/book")}
           onSettings={() => router.push("/settings")}
         />
       }
@@ -84,7 +77,7 @@ export default function HomeScreen() {
                 label={current.buttonLabel}
                 onPress={() => {
                   setMatchIndex(Math.max(0, all.findIndex((item) => item.id === current.id)));
-                  router.push("/book");
+                  router.push(isCheckoutId(current.id) ? confirmTarget(current.id) : "/book");
                 }}
               />
             </Card>
@@ -102,6 +95,16 @@ export default function HomeScreen() {
                   {booking.windows.join(" · ")}
                 </Text>
               ) : null}
+              {booking.earnedPoints || booking.redeemedPoints ? (
+                <Text kind="caption" tone="lime">
+                  {[
+                    booking.earnedPoints ? `+${formatPoints(booking.earnedPoints)} pts earned` : null,
+                    booking.redeemedPoints ? `${formatPoints(booking.redeemedPoints)} pts used` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Text>
+              ) : null}
               <Text kind="label">{booking.productId === "members-day" ? "Free · first visit" : PAY_LINE}</Text>
             </Card>
           ) : (
@@ -115,6 +118,15 @@ export default function HomeScreen() {
         </>
       ) : (
         <>
+          <Card>
+            <Text kind="caption" tone="muted">
+              Points wallet
+            </Text>
+            <Text kind="display" tone="lime">{`${formatPoints(points)} pts`}</Text>
+            <Text kind="body" tone="muted">
+              Earn a point for every dollar you pay. Use them 1:1 at checkout.
+            </Text>
+          </Card>
           <Card>
             <Text kind="caption" tone="muted">
               Activity
@@ -157,15 +169,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 999,
-    backgroundColor: color.lime,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarHover: { backgroundColor: color.limeHover },
   row: { marginTop: space[2] },
   milestones: { gap: space[2], marginTop: space[1] },
   milestone: { flexDirection: "row", alignItems: "center", gap: space[3] },

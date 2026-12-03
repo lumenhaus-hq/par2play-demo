@@ -32,6 +32,15 @@ function bayReason(recurring: boolean): string {
 function describe(id: ProductId, recurringHold: boolean): Recommendation {
   const recurring = recurringHold && (id === CATALOG.lessons.id || id === CATALOG.bay.id);
   switch (id) {
+    case "membership":
+      return {
+        id,
+        title: CATALOG.membership.title,
+        reason: `Unlimited Practice is $${CATALOG.membership.amount} a month, ${CATALOG.membership.access.toLowerCase()}.`,
+        buttonLabel: CATALOG.membership.buttonLabel,
+        recurring: false,
+        coaches: [],
+      };
     case "juniors":
       return {
         id,
@@ -128,6 +137,9 @@ export function membersDayRecommendation(): Recommendation {
 export function recommendationsFor(profile: Profile, today: Date, offer: Offer | null): Recommendation[] {
   const ranked = rankRecommendations(profile, today);
   if (offer === "members-day") return [membersDayRecommendation(), ...ranked];
+  if (offer === "unlimited") {
+    return [describe(CATALOG.membership.id, false), ...ranked];
+  }
   if (offer === "junior" || offer === "junior-plus") {
     return [describe(CATALOG.juniors.id, false), ...ranked.filter((item) => item.id !== CATALOG.juniors.id)];
   }

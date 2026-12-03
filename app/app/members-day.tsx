@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Check } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
+import { confirmTarget } from "../src/book-routes";
 import { CATALOG, COURSE_COUNT } from "../src/catalog";
 import { photos } from "../src/photos";
 import { useApp } from "../src/state";
@@ -31,7 +32,7 @@ export default function MembersDayScreen() {
             label="Book free hour"
             onPress={() => {
               setOffer("members-day");
-              router.replace("/book");
+              router.replace(confirmTarget("members-day"));
             }}
           />
         </ButtonRow>

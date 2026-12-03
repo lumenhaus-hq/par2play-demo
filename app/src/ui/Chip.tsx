@@ -35,10 +35,20 @@ const styles = StyleSheet.create({
   choiceOnHover: { backgroundColor: color.limeHover },
 });
 
-export function ChoiceChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function ChoiceChip({
+  label,
+  selected,
+  onPress,
+  role = "checkbox",
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  role?: "checkbox" | "radio";
+}) {
   return (
     <Tap
-      accessibilityRole="checkbox"
+      accessibilityRole={role}
       aria-checked={selected}
       accessibilityState={{ checked: selected }}
       accessibilityLabel={label}

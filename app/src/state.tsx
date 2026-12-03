@@ -3,6 +3,7 @@ import type { Channel } from "./auth";
 import { commitStep, skipStep } from "./flow";
 import { offerLabel, type Offer } from "./catalog";
 import { MOCK_MEMBER } from "./member";
+import { earnPoints, priceFor } from "./points";
 import type { Cadence, Profile, WindowId } from "./profile";
 import type { QuestionStep } from "./profile-steps";
 import {
@@ -72,7 +73,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setState((current) => ({ ...current, channel, contact }));
       },
       confirmMember: () => {
-        setState((current) => ({ ...current, member: { name: MOCK_MEMBER.name, plan: offerLabel(current.offer) } }));
+        setState((current) => ({ ...current, member: { name: MOCK_MEMBER.name, plan: offerLabel(current.offer), points: MOCK_MEMBER.points } }));
       },
       commit: (step, patch) => {
         setState((current) => {
@@ -96,7 +97,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setState((current) => ({ ...current, matchIndex }));
       },
       book: (booking) => {
-        setState((current) => ({ ...current, booking, onboardingComplete: true }));
+        setState((current) => {
+          const spend = priceFor(booking.productId, booking.variant);
+          const redeemed = Math.min(booking.redeemedPoints ?? 0, current.member?.points ?? 0, spend);
+          const earned = booking.earnedPoints ?? earnPoints(spend, redeemed);
+          const points = Math.max(0, (current.member?.points ?? 0) - redeemed + earned);
+          const member = current.member ? { ...current.member, points } : current.member;
+          return {
+            ...current,
+            member,
+            booking: { ...booking, redeemedPoints: redeemed || undefined, earnedPoints: earned || undefined },
+            onboardingComplete: true,
+          };
+        });
       },
       finish: () => {
         setState((current) => ({ ...current, onboardingComplete: true }));

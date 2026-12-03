@@ -63,9 +63,11 @@ npm run test:e2e
 
 `test:e2e` drives the onboarding flow at 390px and 360px, checks WCAG AA contrast, and fails on console or hydration errors and horizontal overflow.
 
-Prices and products live only in `src/catalog.ts`. Recommendation order lives in `src/recommend.ts`.
+Prices and products live only in `src/catalog.ts`. Recommendation order lives in `src/recommend.ts`. Points earn/redeem live in `src/points.ts` (members app only).
 
-Questions sit on warm paper with a lime arrow, so the photography can carry the dark golf mood. Fraunces is the display face. Outfit is the sans.
+Booking opens Membership, Lessons, Swing eval, and Juniors as subpages with copy ported from the website offers. Confirm is where the slot and points wallet meet.
+
+Screens sit on a grainy Signal gradient with ink/muted text held at WCAG AAA. Syne is the display face. Outfit is the sans.
 
 ## Photos
 

@@ -21,14 +21,23 @@ async function expectNoOverflow(page: Page) {
       .flatMap((node) => {
         const rect = node.getBoundingClientRect();
         if (rect.width < 1 || rect.height < 1) return [];
+        if (node.closest('[data-testid="backdrop"]')) return [];
+        for (let up = node.parentElement; up; up = up.parentElement) {
+          if (/(auto|scroll)/.test(getComputedStyle(up).overflowX)) {
+            const box = up.getBoundingClientRect();
+            if (box.left >= -1 && box.right <= width + 1) return [];
+          }
+        }
         if (rect.right <= width + 1 && rect.left >= -1) return [];
         const el = node as HTMLElement;
         const text = (el.innerText || "").replace(/\s+/g, " ").slice(0, 48);
-        return [`${el.tagName} ${text} left=${rect.left.toFixed(0)} right=${rect.right.toFixed(0)}`];
+        return [`${el.tagName} ${text} left=${rect.left.toFixed(0)} right=${rect.right.toFixed(0)} ${el.outerHTML.slice(0, 160)}`];
       })
       .slice(0, 8);
   });
   expect(offenders, offenders.join("\n")).toEqual([]);
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(sideways).toBeLessThanOrEqual(0);
 }
 
 async function expectContrast(page: Page) {
@@ -48,6 +57,20 @@ async function settle(page: Page, info: TestInfo, name: string, heading: string)
   await expectContrast(page);
   mkdirSync(shots, { recursive: true });
   await page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: false });
+}
+
+/** The checkout must fit one view: nothing on the page scrolls vertically. */
+async function expectOneView(page: Page) {
+  const scrollers = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("body *"))
+      .filter((node) => {
+        const el = node as HTMLElement;
+        const style = getComputedStyle(el);
+        return /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0;
+      })
+      .map((node) => `${(node as HTMLElement).scrollHeight} > ${(node as HTMLElement).clientHeight}`),
+  );
+  expect(scrollers, scrollers.join("\n")).toEqual([]);
 }
 
 function visibleButton(page: Page, name: string) {
@@ -114,24 +137,27 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await settle(page, info, "09-match", "Recommended for you");
   await expect(page.getByText("Top pick")).toBeVisible();
   await expect(page.getByText(/^Picked because: /)).toBeVisible();
-  await expect(page.getByText(/30-minute lesson is \$100/)).toBeVisible();
+  await expect(page.getByText(/Unlimited Practice is \$200 a month/)).toBeVisible();
   await visibleButton(page, "Next option").click();
   await expect(page.getByText("Option 2")).toBeVisible();
-  await visibleButton(page, "Next option").click();
+  await expect(page.getByText(/30-minute lesson is \$100/)).toBeVisible();
   await visibleButton(page, "Book lessons").click();
 
-  await settle(page, info, "10-book", "Book a lesson");
-  await expect(page.getByText("Par2Play Somerset, 695 Hamilton Street, Suite G")).toBeVisible();
-  await page.getByRole("checkbox", { name: "Weekday evenings" }).click();
-  await expect(page.getByRole("radio", { name: "Tue · 6:00pm" })).toBeChecked();
-  await page.getByRole("switch", { name: "Same time every week" }).click();
-  await expect(page.getByRole("switch", { name: "Same time every week" })).toBeChecked();
-  await expect(page.getByRole("switch", { name: "Remind me before my session" })).toBeChecked();
-  await visibleButton(page, "Confirm booking").click();
+  await settle(page, info, "10-checkout", "Checkout");
+  await expectOneView(page);
+  await expect(page.getByRole("radio", { name: /10 Pack, \$750/ })).toBeChecked();
+  await expect(page.getByText("You pay")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Pay with points" }).click();
+  await expect(page.getByRole("checkbox", { name: "Pay with points" })).toBeChecked();
+  await expect(page.getByText("$270", { exact: true })).toBeVisible();
+  await expectOneView(page);
+  if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "10b-checkout-points.png") });
+  await visibleButton(page, "Pay $270 at the desk").click();
 
   await settle(page, info, "11-home", "Hello Mason");
   await expect(page.getByRole("heading", { level: 2, name: "Unlimited practice" })).toBeVisible();
-  await expect(page.getByText("Tue · 6:00pm").filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByText("Tue · 9:00am").filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Points wallet, 270 pts" })).toBeVisible();
   await page.getByRole("tab", { name: "Activity" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Your milestones" })).toBeVisible();
   await visibleButton(page, "Settings").click();
@@ -153,7 +179,8 @@ test("backing out of booking offers a free first hour", async ({ page }, info) =
   await page.getByRole("radio", { name: /On my own/ }).click();
   await visibleButton(page, "See recommendations").click();
   await visibleButton(page, "Book a Bay").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Book a bay" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Checkout" })).toBeVisible();
+  await expect(page.getByText("$70", { exact: true }).filter({ visible: true })).toBeVisible();
   await visibleButton(page, "Not now").click();
 
   await settle(page, info, "13-members-day", "Your first hour is free");
@@ -162,8 +189,11 @@ test("backing out of booking offers a free first hour", async ({ page }, info) =
   await expect(struck).toHaveCSS("text-decoration-line", /line-through/);
   await visibleButton(page, "Book free hour").click();
 
-  await settle(page, info, "14-book-free", "Book your free hour");
-  await visibleButton(page, "Confirm booking").click();
+  await settle(page, info, "14-checkout-free", "Checkout");
+  await expectOneView(page);
+  await expect(page.getByText("FREE", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Pay with points" })).toBeDisabled();
+  await visibleButton(page, "Book free hour").click();
   await expect(page.getByRole("heading", { level: 1, name: "Hello Mason" })).toBeVisible();
   await expect(page.getByText("Free · first visit").filter({ visible: true })).toHaveCount(1);
 });
@@ -182,6 +212,29 @@ test("choosing a junior plan leads with Juniors", async ({ page }, info) => {
   await settle(page, info, "15-junior", "Recommended for you");
   await expect(page.getByText("Juniors is $249 a month.")).toBeVisible();
   await expect(visibleButton(page, "See Juniors")).toBeVisible();
+});
+
+test("booking hub opens a subpage and checks out in one view", async ({ page }, info) => {
+  await page.goto("app/sign-in/");
+  await signIn(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Your skill level" })).toBeVisible();
+  await visibleButton(page, "Skip").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your goals" })).toBeVisible();
+  await visibleButton(page, "Skip").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Recommended for you" })).toBeVisible();
+  await visibleButton(page, "Skip").click();
+  await settle(page, info, "17-home-empty", "Hello Mason");
+  await visibleButton(page, "Book").click();
+  await settle(page, info, "18-book-hub", "Book");
+  await page.getByRole("button", { name: /^Lessons/ }).click();
+  await settle(page, info, "19-lessons", "Lessons");
+  await page.getByRole("radio", { name: /1 Lesson, \$100/ }).click();
+  await visibleButton(page, "Check out").click();
+  await settle(page, info, "20-checkout-lesson", "Checkout");
+  await expectOneView(page);
+  await expect(page.getByRole("radio", { name: /1 Lesson, \$100/ })).toBeChecked();
+  await page.getByRole("checkbox", { name: "Pay with points" }).click();
+  await expect(visibleButton(page, "Book with points")).toBeVisible();
 });
 
 test("styleguide renders the shared components", async ({ page }, info) => {
