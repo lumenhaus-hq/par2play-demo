@@ -28,6 +28,7 @@ type AppState = {
   setTimes: (windows: WindowId[], cadence: Cadence) => void;
   setMatchIndex: (index: number) => void;
   book: (booking: Booking) => void;
+  cancelBooking: () => void;
   finish: () => void;
   redo: () => void;
 };
@@ -109,6 +110,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             booking: { ...booking, redeemedPoints: redeemed || undefined, earnedPoints: earned || undefined },
             onboardingComplete: true,
           };
+        });
+      },
+      cancelBooking: () => {
+        setState((current) => {
+          const booking = current.booking;
+          if (!booking) return current;
+          const refund = (booking.redeemedPoints ?? 0) - (booking.earnedPoints ?? 0);
+          const member = current.member
+            ? { ...current.member, points: Math.max(0, current.member.points + refund) }
+            : current.member;
+          return { ...current, member, booking: null };
         });
       },
       finish: () => {

@@ -2,16 +2,18 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { HOURS_LABEL, VENUE_LINE } from "../src/catalog";
-import { MILESTONES, PAY_LINE } from "../src/copy";
+import { MILESTONES } from "../src/copy";
 import { MOCK_MEMBER } from "../src/member";
 import { recommendationAt, recommendationsFor } from "../src/recommend";
 import { useApp } from "../src/state";
 import { confirmTarget } from "../src/book-routes";
 import { isCheckoutId } from "../src/offers";
 import { formatPoints } from "../src/points";
-import { BottomNav, Button, Card, PointsWallet, Screen, Tabs, Text } from "../src/ui";
+import type { Booking } from "../src/storage";
+import { BottomNav, Button, Card, PlanCard, PointsWallet, Screen, Tabs, Tap, Text, UpNextCard } from "../src/ui";
+import { sampleLesson, upcomingFromBooking } from "../src/upcoming";
 import { heroFor as imageFor } from "../src/ui/RecommendationStack";
-import { color, space } from "../src/ui/tokens";
+import { color, radius, space } from "../src/ui/tokens";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -20,10 +22,15 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
+type Undo = { kind: "sample" } | { kind: "booking"; booking: Booking };
+
 export default function HomeScreen() {
   const router = useRouter();
-  const { state, today, setMatchIndex } = useApp();
+  const { state, today, setMatchIndex, book, cancelBooking } = useApp();
   const [tab, setTab] = useState<TabId>("overview");
+  const [sampleOn, setSampleOn] = useState(true);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const sample = sampleLesson(state.profile, today);
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const points = state.member?.points ?? MOCK_MEMBER.points;
@@ -50,17 +57,67 @@ export default function HomeScreen() {
     >
       {tab === "overview" ? (
         <>
-          <Card>
-            <Text kind="caption" tone="muted">
-              Your plan
-            </Text>
-            <Text kind="heading" accessibilityRole="header" aria-level={2}>
-              {plan}
-            </Text>
-            <Text kind="body" tone="muted">
-              {VENUE_LINE}
-            </Text>
-          </Card>
+          <PlanCard plan={plan} offer={state.offer} onBook={() => router.push(confirmTarget("bay"))} />
+
+          <Text kind="heading" accessibilityRole="header" aria-level={2}>
+            Up next
+          </Text>
+          {booking ? (
+            <UpNextCard
+              item={upcomingFromBooking(booking, today)}
+              noun={booking.productId === "lessons" ? "lesson" : "booking"}
+              note={[
+                booking.earnedPoints ? `+${formatPoints(booking.earnedPoints)} pts earned` : null,
+                booking.redeemedPoints ? `${formatPoints(booking.redeemedPoints)} pts used` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              onCancel={() => {
+                setUndo({ kind: "booking", booking });
+                cancelBooking();
+              }}
+            />
+          ) : null}
+          {sampleOn ? (
+            <UpNextCard
+              item={sample}
+              noun="lesson"
+              onCancel={() => {
+                setUndo({ kind: "sample" });
+                setSampleOn(false);
+              }}
+            />
+          ) : null}
+          {undo ? (
+            <View style={styles.undo}>
+              <Text kind="body" tone="muted">
+                {undo.kind === "sample" ? `Lesson with ${sample.coach} cancelled.` : `${undo.booking.title} cancelled.`}
+              </Text>
+              <Tap
+                accessibilityRole="button"
+                accessibilityLabel="Undo"
+                onPress={() => {
+                  if (undo.kind === "sample") setSampleOn(true);
+                  else book(undo.booking);
+                  setUndo(null);
+                }}
+                style={styles.undoButton}
+                hoverStyle={styles.undoHover}
+              >
+                <Text kind="label" tone="lime">
+                  Undo
+                </Text>
+              </Tap>
+            </View>
+          ) : null}
+          {!booking && !sampleOn && !undo ? (
+            <Card>
+              <Text kind="body" tone="muted">
+                No sessions booked.
+              </Text>
+              <Button label="See recommendations" variant="secondary" onPress={() => router.push("/match")} />
+            </Card>
+          ) : null}
 
           {current ? (
             <Card image={imageFor[current.id]}>
@@ -82,39 +139,6 @@ export default function HomeScreen() {
               />
             </Card>
           ) : null}
-
-          <Text kind="heading" accessibilityRole="header" aria-level={2}>
-            Up next
-          </Text>
-          {booking ? (
-            <Card image={imageFor[booking.productId]}>
-              <Text kind="heading">{booking.title}</Text>
-              <Text kind="body">{booking.slotLabel}</Text>
-              {booking.windows.length > 0 ? (
-                <Text kind="body" tone="muted">
-                  {booking.windows.join(" · ")}
-                </Text>
-              ) : null}
-              {booking.earnedPoints || booking.redeemedPoints ? (
-                <Text kind="caption" tone="lime">
-                  {[
-                    booking.earnedPoints ? `+${formatPoints(booking.earnedPoints)} pts earned` : null,
-                    booking.redeemedPoints ? `${formatPoints(booking.redeemedPoints)} pts used` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Text>
-              ) : null}
-              <Text kind="label">{booking.productId === "members-day" ? "Free · first visit" : PAY_LINE}</Text>
-            </Card>
-          ) : (
-            <Card>
-              <Text kind="body" tone="muted">
-                No sessions booked.
-              </Text>
-              <Button label="See recommendations" variant="secondary" onPress={() => router.push("/match")} />
-            </Card>
-          )}
         </>
       ) : (
         <>
@@ -174,4 +198,17 @@ const styles = StyleSheet.create({
   milestone: { flexDirection: "row", alignItems: "center", gap: space[3] },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: color.muted },
   dotOn: { backgroundColor: color.lime, borderColor: color.lime },
+  undo: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space[3],
+    paddingLeft: space[4],
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: color.line,
+    backgroundColor: color.card,
+  },
+  undoButton: { minHeight: 48, paddingHorizontal: space[4], justifyContent: "center", borderRadius: radius.control },
+  undoHover: { backgroundColor: color.ghostHover },
 });
