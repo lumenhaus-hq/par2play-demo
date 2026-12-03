@@ -1,0 +1,49 @@
+import type { ReactNode } from "react";
+import { Text as NativeText, type TextStyle } from "react-native";
+import { color, type as scale } from "./tokens";
+
+type Kind = keyof typeof scale;
+
+const toneColor = {
+  ink: color.ink,
+  muted: color.muted,
+  onLime: color.onLime,
+  onSheet: color.onSheet,
+  danger: color.danger,
+  lime: color.lime,
+} as const;
+
+export function Text({
+  kind = "body",
+  tone = "ink",
+  align,
+  strike = false,
+  children,
+  accessibilityRole,
+  ...aria
+}: {
+  kind?: Kind;
+  tone?: keyof typeof toneColor;
+  align?: TextStyle["textAlign"];
+  strike?: boolean;
+  children?: ReactNode;
+  accessibilityRole?: "header" | "alert" | "text";
+  "aria-level"?: number;
+}) {
+  return (
+    <NativeText
+      accessibilityRole={accessibilityRole}
+      aria-level={aria["aria-level"]}
+      style={[
+        scale[kind],
+        {
+          color: toneColor[tone],
+          textAlign: align,
+          textDecorationLine: strike ? "line-through" : "none",
+        },
+      ]}
+    >
+      {children}
+    </NativeText>
+  );
+}

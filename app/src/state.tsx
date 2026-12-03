@@ -1,0 +1,109 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Channel } from "./auth";
+import { commitStep, skipStep } from "./flow";
+import { MOCK_MEMBER } from "./member";
+import type { Profile } from "./profile";
+import type { QuestionStep } from "./profile-steps";
+import {
+  initialPersisted,
+  loadPersisted,
+  savePersisted,
+  type Booking,
+  type NotificationChoice,
+  type Persisted,
+} from "./storage";
+
+type AppState = {
+  hydrated: boolean;
+  state: Persisted;
+  today: Date;
+  setContact: (channel: Channel, contact: string) => void;
+  confirmMember: () => void;
+  commit: (step: QuestionStep, patch: Partial<Profile>) => void;
+  skip: (step: QuestionStep) => void;
+  setNotifications: (value: NotificationChoice) => void;
+  setMatchIndex: (index: number) => void;
+  book: (booking: Booking) => void;
+  finish: () => void;
+  redo: () => void;
+};
+
+const AppContext = createContext<AppState | null>(null);
+
+export function AppStateProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<Persisted>(initialPersisted);
+  const [hydrated, setHydrated] = useState(false);
+  const today = useRef(new Date()).current;
+
+  useEffect(() => {
+    let active = true;
+    void loadPersisted().then((saved) => {
+      if (!active) return;
+      if (saved) setState(saved);
+      setHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    void savePersisted(state);
+  }, [hydrated, state]);
+
+  const value = useMemo<AppState>(
+    () => ({
+      hydrated,
+      state,
+      today,
+      setContact: (channel, contact) => {
+        setState((current) => ({ ...current, channel, contact }));
+      },
+      confirmMember: () => {
+        setState((current) => ({ ...current, member: { ...MOCK_MEMBER } }));
+      },
+      commit: (step, patch) => {
+        setState((current) => {
+          const next = commitStep(current.profile, current.answered, step, patch);
+          return { ...current, ...next, matchIndex: 0 };
+        });
+      },
+      skip: (step) => {
+        setState((current) => {
+          const next = skipStep(current.profile, current.answered, step);
+          return { ...current, ...next, matchIndex: 0 };
+        });
+      },
+      setNotifications: (notifications) => {
+        setState((current) => ({ ...current, notifications }));
+      },
+      setMatchIndex: (matchIndex) => {
+        setState((current) => ({ ...current, matchIndex }));
+      },
+      book: (booking) => {
+        setState((current) => ({ ...current, booking, onboardingComplete: true }));
+      },
+      finish: () => {
+        setState((current) => ({ ...current, onboardingComplete: true }));
+      },
+      redo: () => {
+        setState((current) => ({
+          ...initialPersisted(),
+          contact: current.contact,
+          channel: current.channel,
+          member: current.member,
+        }));
+      },
+    }),
+    [hydrated, state, today],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppState {
+  const value = useContext(AppContext);
+  if (!value) throw new Error("useApp must be used inside AppStateProvider");
+  return value;
+}

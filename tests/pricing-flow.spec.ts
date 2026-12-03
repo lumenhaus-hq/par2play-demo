@@ -31,10 +31,14 @@ async function expectEqualChoice(section: Locator) {
   for (const width of widths.slice(1)) expect(Math.abs(width - widths[0]!)).toBeLessThanOrEqual(2);
 }
 
+function futureStartDate(): string {
+  return new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 async function openPurchase(panel: Locator, mode: "start" | "time") {
   const trigger = panel.getByRole("button", { name: "Reserve time & day", exact: true });
   if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
-  if (mode === "start") await panel.getByLabel("Start date").fill("2026-12-01");
+  if (mode === "start") await panel.getByLabel("Start date").fill(futureStartDate());
   if (mode === "time") await panel.getByRole("radio", { name: "10:00 AM", exact: true }).click();
   await panel.getByLabel("First name").fill("Ada");
   await panel.getByLabel("Last name").fill("Lovelace");
