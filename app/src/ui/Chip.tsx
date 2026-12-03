@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, radius } from "./tokens";
 
@@ -21,4 +22,34 @@ const styles = StyleSheet.create({
   },
   light: { backgroundColor: color.track, borderWidth: 1, borderColor: color.line },
   dark: { backgroundColor: color.lime },
+  choice: {
+    minHeight: 44,
+    borderRadius: radius.pill,
+    paddingHorizontal: 16,
+    justifyContent: "center",
+    borderWidth: 1,
+  },
+  choiceOff: { backgroundColor: color.card, borderColor: color.line },
+  choiceOffHover: { backgroundColor: color.cardHover },
+  choiceOn: { backgroundColor: color.lime, borderColor: color.lime },
+  choiceOnHover: { backgroundColor: color.limeHover },
 });
+
+export function ChoiceChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Tap
+      accessibilityRole="checkbox"
+      aria-checked={selected}
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      lift={0}
+      style={[styles.choice, selected ? styles.choiceOn : styles.choiceOff]}
+      hoverStyle={selected ? styles.choiceOnHover : styles.choiceOffHover}
+    >
+      <Text kind="label" tone={selected ? "onLime" : "ink"}>
+        {label}
+      </Text>
+    </Tap>
+  );
+}

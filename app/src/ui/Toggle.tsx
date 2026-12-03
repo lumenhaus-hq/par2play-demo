@@ -1,7 +1,16 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { selection } from "../haptics";
+import { usePrefersReducedMotion } from "../motion";
+import { enterEase } from "./Rise";
+import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, radius } from "./tokens";
+
+const TRACK = 52;
+const KNOB = 26;
+const INSET = 3;
 
 export function Toggle({
   label,
@@ -14,6 +23,17 @@ export function Toggle({
   on: boolean;
   onChange: (on: boolean) => void;
 }) {
+  const reduce = usePrefersReducedMotion();
+  const progress = useSharedValue(on ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(on ? 1 : 0, { duration: reduce ? 0 : 180, easing: enterEase });
+  }, [on, progress, reduce]);
+
+  const knob = useAnimatedStyle(() => ({
+    transform: [{ translateX: progress.value * (TRACK - KNOB - INSET * 2) }],
+  }));
+
   return (
     <View style={styles.row}>
       <View style={styles.copy}>
@@ -24,19 +44,20 @@ export function Toggle({
           </Text>
         ) : null}
       </View>
-      <Pressable
+      <Tap
         accessibilityRole="switch"
         accessibilityLabel={label}
         aria-checked={on}
         accessibilityState={{ checked: on }}
+        lift={0}
         onPress={() => {
           selection();
           onChange(!on);
         }}
         style={[styles.track, on && styles.trackOn]}
       >
-        <View style={[styles.knob, on && styles.knobOn]} />
-      </Pressable>
+        <Animated.View style={[styles.knob, on && styles.knobOn, knob]} />
+      </Tap>
     </View>
   );
 }
@@ -45,14 +66,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   copy: { flex: 1, minWidth: 0, gap: 4 },
   track: {
-    width: 52,
+    width: TRACK,
     height: 32,
     borderRadius: radius.pill,
     backgroundColor: color.track,
     justifyContent: "center",
-    paddingHorizontal: 3,
+    paddingHorizontal: INSET,
   },
   trackOn: { backgroundColor: color.lime },
-  knob: { width: 26, height: 26, borderRadius: 999, backgroundColor: color.ink },
-  knobOn: { alignSelf: "flex-end", backgroundColor: color.onLime },
+  knob: { width: KNOB, height: KNOB, borderRadius: 999, backgroundColor: color.ink },
+  knobOn: { backgroundColor: color.onLime },
 });

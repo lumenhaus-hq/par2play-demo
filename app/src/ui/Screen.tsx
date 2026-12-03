@@ -7,6 +7,7 @@ import { useApp } from "../state";
 import { GrainBackdrop } from "./GrainBackdrop";
 import { IconButton } from "./IconButton";
 import { ProgressBar } from "./ProgressBar";
+import { Rise } from "./Rise";
 import { Text } from "./Text";
 import { color, layout, space } from "./tokens";
 
@@ -80,7 +81,9 @@ export function Screen({
         <GrainBackdrop canvas={canvas} />
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={[styles.header, { paddingTop: Math.max(insets.top, space[3]) }]}>
-            {progress ? <ProgressBar now={progress.now} max={progress.max} /> : null}
+            {progress ? (
+              <ProgressBar now={progress.now} max={progress.max} label={`Step ${progress.now} of ${progress.max}`} />
+            ) : null}
             {back || headerRight ? (
               <View style={styles.headerRow}>
                 {back ? <IconButton label="Back" direction="back" onPress={back} /> : <View style={styles.spacer} />}
@@ -94,18 +97,26 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             tabIndex={0}
           >
-            <Text kind={titleKind} tone={titleTone} accessibilityRole="header" aria-level={1} align={center ? "center" : "left"}>
-              {title}
-            </Text>
-            {subtitle ? (
-              <View style={styles.subtitle}>
-                <Text kind="body" tone="muted">
-                  {subtitle}
-                </Text>
-              </View>
+            <Rise>
+              <Text kind={titleKind} tone={titleTone} accessibilityRole="header" aria-level={1} align={center ? "center" : "left"}>
+                {title}
+              </Text>
+              {subtitle ? (
+                <View style={styles.subtitle}>
+                  <Text kind="body" tone="muted">
+                    {subtitle}
+                  </Text>
+                </View>
+              ) : null}
+            </Rise>
+            {belowTitle ? (
+              <Rise delay={60} style={styles.below}>
+                {belowTitle}
+              </Rise>
             ) : null}
-            {belowTitle ? <View style={styles.below}>{belowTitle}</View> : null}
-            <View style={styles.body}>{children}</View>
+            <Rise delay={80} style={styles.body}>
+              {children}
+            </Rise>
           </ScrollView>
           {footer ? (
             <View
@@ -115,7 +126,7 @@ export function Screen({
                   : [styles.footer, { paddingBottom: Math.max(insets.bottom, space[4]) }]
               }
             >
-              {footer}
+              <Rise delay={160}>{footer}</Rise>
             </View>
           ) : null}
         </KeyboardAvoidingView>

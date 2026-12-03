@@ -1,52 +1,53 @@
 import { Children, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { impact } from "../haptics";
+import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, layout, radius } from "./tokens";
 
-type Variant = "primary" | "secondary" | "ghost" | "ink";
+type Variant = "primary" | "secondary" | "ghost";
 
 export function Button({
   label,
   onPress,
   variant = "primary",
   disabled = false,
+  icon,
 }: {
   label: string;
   onPress: () => void;
   variant?: Variant;
   disabled?: boolean;
+  icon?: ReactNode;
 }) {
-  const onLime = (variant === "primary" || variant === "ink") && !disabled;
+  const onLime = variant === "primary" && !disabled;
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityState={{ disabled }}
+      accessibilityLabel={label}
       disabled={disabled}
       onPress={() => {
         impact();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.base,
-        variant === "primary" && styles.primary,
-        variant === "secondary" && styles.secondary,
-        variant === "ghost" && styles.ghost,
-        variant === "ink" && styles.ink,
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
-      ]}
+      style={[styles.base, styles[variant], disabled && styles.disabled]}
+      hoverStyle={hover[variant]}
+      pressedStyle={pressed[variant]}
     >
-      <Text kind="label" tone={onLime ? "onLime" : "ink"} align="center">
-        {label}
-      </Text>
-    </Pressable>
+      <View style={styles.row}>
+        <Text kind="label" tone={onLime ? "onLime" : disabled ? "muted" : "ink"} align="center">
+          {label}
+        </Text>
+        {icon}
+      </View>
+    </Tap>
   );
 }
 
 export function ButtonRow({ children }: { children: ReactNode }) {
   return (
-    <View style={styles.row}>
+    <View style={styles.buttonRow}>
       {Children.map(children, (child, index) => (
         <View key={index} style={styles.slot}>
           {child}
@@ -65,12 +66,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 16,
   },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
   primary: { backgroundColor: color.lime },
   secondary: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.ink },
-  ink: { backgroundColor: color.lime },
   ghost: { backgroundColor: "transparent" },
   disabled: { backgroundColor: color.track, borderColor: color.track },
-  pressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },
-  row: { flexDirection: "row", alignItems: "stretch", gap: 8 },
+  buttonRow: { flexDirection: "row", alignItems: "stretch", gap: 8 },
   slot: { flex: 1, minWidth: 0 },
+});
+
+const hover = StyleSheet.create({
+  primary: { backgroundColor: color.limeHover },
+  secondary: { backgroundColor: color.cardHover },
+  ghost: { backgroundColor: color.ghostHover },
+});
+
+const pressed = StyleSheet.create({
+  primary: { backgroundColor: color.limePressed },
+  secondary: { backgroundColor: color.cardHover },
+  ghost: { backgroundColor: color.ghostHover },
 });

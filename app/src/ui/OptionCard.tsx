@@ -1,18 +1,11 @@
 import {
   Activity,
   Briefcase,
-  Calendar,
+  Check,
   Crosshair,
   Flag,
-  Footprints,
   Gauge,
-  Moon,
-  Pin,
-  Repeat,
-  Shuffle,
   Smile,
-  Sprout,
-  Sunrise,
   Target,
   Trophy,
   User,
@@ -21,9 +14,14 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react-native";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, type ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import type { IconKey } from "../copy";
 import { selection } from "../haptics";
+import { usePrefersReducedMotion } from "../motion";
+import { enterEase } from "./Rise";
+import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, layout, radius, space } from "./tokens";
 
@@ -32,9 +30,6 @@ const ICONS: Record<IconKey, LucideIcon> = {
   flag: Flag,
   zap: Zap,
   smile: Smile,
-  sprout: Sprout,
-  footprints: Footprints,
-  repeat: Repeat,
   crosshair: Crosshair,
   target: Target,
   activity: Activity,
@@ -43,17 +38,13 @@ const ICONS: Record<IconKey, LucideIcon> = {
   user: User,
   "users-round": UsersRound,
   briefcase: Briefcase,
-  sunrise: Sunrise,
-  moon: Moon,
-  calendar: Calendar,
-  shuffle: Shuffle,
-  pin: Pin,
 };
 
 export function OptionCard({
   label,
   detail,
   icon,
+  art,
   selected,
   role,
   disabled = false,
@@ -62,6 +53,8 @@ export function OptionCard({
   label: string;
   detail?: string;
   icon?: IconKey;
+  /** Replaces the icon tile, e.g. a skill-level meter. */
+  art?: ReactNode;
   selected: boolean;
   role: "radio" | "checkbox";
   disabled?: boolean;
@@ -69,7 +62,7 @@ export function OptionCard({
 }) {
   const Icon = icon ? ICONS[icon] : null;
   return (
-    <Pressable
+    <Tap
       accessibilityRole={role}
       aria-checked={selected}
       accessibilityState={role === "checkbox" ? { checked: selected, disabled } : { selected, disabled }}
@@ -79,9 +72,12 @@ export function OptionCard({
         selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.card, selected ? styles.on : styles.off, pressed && !disabled && styles.pressed]}
+      style={[styles.card, selected ? styles.on : styles.off, disabled && styles.disabled]}
+      hoverStyle={selected ? null : styles.hover}
     >
-      {Icon ? (
+      {art ? (
+        <View style={styles.art}>{art}</View>
+      ) : Icon ? (
         <View style={[styles.icon, selected && styles.iconOn]}>
           <Icon color={selected ? color.onLime : color.ink} size={20} strokeWidth={2.2} />
         </View>
@@ -94,8 +90,30 @@ export function OptionCard({
           </Text>
         ) : null}
       </View>
-      <View style={[styles.mark, selected && styles.markOn]} />
-    </Pressable>
+      <Mark on={selected} square={role === "checkbox"} />
+    </Tap>
+  );
+}
+
+function Mark({ on, square }: { on: boolean; square: boolean }) {
+  const reduce = usePrefersReducedMotion();
+  const progress = useSharedValue(on ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(on ? 1 : 0, { duration: reduce ? 0 : 180, easing: enterEase });
+  }, [on, progress, reduce]);
+
+  const tick = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: 0.6 + progress.value * 0.4 }],
+  }));
+
+  return (
+    <View style={[styles.mark, square && styles.markSquare, on && styles.markOn]}>
+      <Animated.View style={tick}>
+        <Check color={color.onLime} size={14} strokeWidth={3.2} />
+      </Animated.View>
+    </View>
   );
 }
 
@@ -112,7 +130,8 @@ const styles = StyleSheet.create({
   },
   off: { backgroundColor: color.card, borderColor: color.line },
   on: { backgroundColor: color.selected, borderColor: color.lime },
-  pressed: { opacity: 0.92 },
+  hover: { borderColor: color.muted, backgroundColor: color.cardHover },
+  disabled: { opacity: 0.55 },
   icon: {
     width: 40,
     height: 40,
@@ -122,13 +141,17 @@ const styles = StyleSheet.create({
     backgroundColor: color.track,
   },
   iconOn: { backgroundColor: color.lime },
+  art: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   mark: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: color.line,
+    borderColor: color.muted,
+    alignItems: "center",
+    justifyContent: "center",
   },
+  markSquare: { borderRadius: 7 },
   markOn: { borderColor: color.lime, backgroundColor: color.lime },
 });
