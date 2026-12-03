@@ -251,7 +251,7 @@ test("events offers 2, 3, and 6 hours at price on request", async ({ page }) => 
   const booking = panel.getByRole("button", { name: "Reserve time & day", exact: true });
   await expect(booking).toHaveAttribute("aria-expanded", "false");
   await booking.click();
-  await panel.getByLabel("Start date").fill("2026-12-01");
+  await panel.getByLabel("Start date").fill(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
   await panel.getByLabel("First name").fill("Ada");
   await panel.getByLabel("Last name").fill("Lovelace");
   const purchase = panel.getByRole("link", { name: "Complete Purchase", exact: true });
