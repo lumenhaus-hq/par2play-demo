@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BASE_STAGES, bookingFor, journeyFor, starterIsLesson } from "./journey";
+import { BASE_STAGES, bookingFor, etaFor, journeyFor, starterIsLesson } from "./journey";
 import { STARTER_VARIANT } from "./points";
 import { emptyProfile, type Profile } from "./profile";
 
@@ -18,6 +18,9 @@ describe("hero journey", () => {
       variant: STARTER_VARIANT,
       label: "Book your free swing evaluation",
       detail: "Free · 50 min",
+      price: "Free",
+      per: ["swing evaluation", "50 min"],
+      was: 100,
     });
     assert.equal(bookingFor(0, profile({ experience: "regular", handicap: 14 })).product, "lessons");
   });
@@ -57,5 +60,26 @@ describe("hero journey", () => {
     assert.equal(bookingFor(2, profile({ intent: "fun", company: "friends" })).label, "Book a bay with your friends");
     assert.equal(bookingFor(1, profile({ intent: "improve" })).product, "lessons");
     assert.equal(bookingFor(2, profile({ intent: "improve" })).product, "bay");
+  });
+
+  it("prices the next stage and lists what it gives", () => {
+    const fresh = journeyFor("Mason", profile({ experience: "regular", handicap: 12, intent: "improve", focus: ["short-game"] }), 0);
+    assert.equal(fresh.nextBooking.price, "Free");
+    assert.equal(fresh.nextBooking.was, 100);
+    assert.deepEqual(fresh.nextPerks.map((perk) => perk.icon), ["learn", "coach", "data", "gear"]);
+    assert.equal(fresh.nextPerks[3]!.text, "Unlocks the starter iron");
+    const rookie = journeyFor("Mason", profile({ intent: "improve", focus: ["short-game"] }), 1);
+    assert.equal(rookie.nextBooking.price, "$100");
+    assert.equal(rookie.nextPerks[0]!.text, "Chips and pitches inside 50 yards");
+    assert.equal(rookie.nextPerks[2]!.text, "Earn 100 pts");
+  });
+
+  it("says how far away each milestone is at their rhythm", () => {
+    assert.equal(etaFor(0, 1, "weekly"), null);
+    assert.equal(etaFor(1, 1, "weekly"), "Next session");
+    assert.equal(etaFor(2, 1, "weekly"), "1 wk away");
+    assert.equal(etaFor(8, 1, null), "7 wks away");
+    assert.equal(etaFor(4, 1, "twice-month"), "6 wks away");
+    assert.equal(etaFor(8, 0, "monthly"), "7 mo away");
   });
 });

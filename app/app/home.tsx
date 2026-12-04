@@ -126,6 +126,7 @@ export default function HomeScreen() {
         journey={journey}
         look={state.profile.look ?? "him"}
         skin={state.profile.skin}
+        rhythm={state.profile.rhythm}
         onBook={() => router.push(confirmTarget(journey.nextBooking.product, journey.nextBooking.variant))}
       />
 
