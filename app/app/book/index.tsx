@@ -80,12 +80,7 @@ export default function BookHubScreen() {
       headerRight={<PointsWallet points={points} />}
       edgeFooter
       footer={
-        <BottomNav
-          active="book"
-          onHome={() => router.replace("/home")}
-          onBook={() => undefined}
-          onSettings={() => router.push("/settings")}
-        />
+<BottomNav active="book" />
       }
     >
       <View style={styles.list}>

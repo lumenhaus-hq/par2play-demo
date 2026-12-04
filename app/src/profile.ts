@@ -23,6 +23,19 @@ export type WindowId = (typeof WINDOWS)[number];
 export const CADENCES = ["flexible", "same-slot"] as const;
 export type Cadence = (typeof CADENCES)[number];
 
+/** How often they expect to come in; sets the journey's pace. */
+export const RHYTHMS = ["weekly", "twice-month", "monthly"] as const;
+export type Rhythm = (typeof RHYTHMS)[number];
+
+/** The hero avatar they play as. */
+export const LOOKS = ["her", "him"] as const;
+export type Look = (typeof LOOKS)[number];
+export const SKIN_COUNT = 4;
+
+/** The moment the journey builds toward; names the final stage. */
+export const DREAMS = ["first-birdie", "break-100", "long-drive", "beat-friends", "hole-in-one"] as const;
+export type Dream = (typeof DREAMS)[number];
+
 export type Handicap = number | "unknown";
 
 export type Profile = {
@@ -34,6 +47,11 @@ export type Profile = {
   company: Company | null;
   windows: WindowId[];
   cadence: Cadence | null;
+  rhythm: Rhythm | null;
+  look: Look | null;
+  /** Index into the avatar skin tones, 0 to SKIN_COUNT - 1. */
+  skin: number;
+  dream: Dream | null;
 };
 
 export const HANDICAP_MIN = 0;
@@ -50,6 +68,10 @@ export function emptyProfile(): Profile {
     company: null,
     windows: [],
     cadence: null,
+    rhythm: null,
+    look: null,
+    skin: 1,
+    dream: null,
   };
 }
 

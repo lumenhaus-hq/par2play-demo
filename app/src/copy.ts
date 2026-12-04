@@ -1,4 +1,4 @@
-import type { Company, Experience, Focus, Intent, WindowId } from "./profile";
+import type { Company, Dream, Experience, Focus, Intent, Look, Rhythm, WindowId } from "./profile";
 
 export type IconKey =
   | "users"
@@ -60,4 +60,23 @@ export const WINDOW_OPTIONS: readonly { id: WindowId; label: string }[] = [
   { id: "weekday-mornings", label: "Weekday mornings" },
   { id: "weekday-evenings", label: "Weekday evenings" },
   { id: "weekends", label: "Weekends" },
+];
+
+export const RHYTHM_OPTIONS: readonly Option<Rhythm>[] = [
+  { id: "weekly", label: "Every week", detail: "The fastest way up the journey", icon: "zap" },
+  { id: "twice-month", label: "Twice a month", detail: "Steady progress, room for life", icon: "activity" },
+  { id: "monthly", label: "About once a month", detail: "A treat on the calendar", icon: "flag" },
+];
+
+export const LOOK_OPTIONS: readonly { id: Look; label: string }[] = [
+  { id: "her", label: "Her" },
+  { id: "him", label: "Him" },
+];
+
+export const DREAM_OPTIONS: readonly Option<Dream>[] = [
+  { id: "first-birdie", label: "My first birdie", detail: "One under on a hole, on the card", icon: "flag" },
+  { id: "break-100", label: "Break 100", detail: "A full round in double digits", icon: "gauge" },
+  { id: "long-drive", label: "Win the long drive", detail: "Biggest ball speed in the group", icon: "crosshair" },
+  { id: "beat-friends", label: "Beat my friends", detail: "Bragging rights at the next outing", icon: "users-round" },
+  { id: "hole-in-one", label: "Hole in one", detail: "Dream big. The sim keeps the proof", icon: "trophy" },
 ];

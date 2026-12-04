@@ -29,6 +29,8 @@ type AppState = {
   setMatchIndex: (index: number) => void;
   book: (booking: Booking) => void;
   cancelBooking: () => void;
+  /** Marks a session attended: the booking (if it was the booking) clears and the journey moves on a stage. */
+  checkIn: (which: "booking" | "sample") => void;
   finish: () => void;
   redo: () => void;
 };
@@ -124,6 +126,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           return { ...current, member, booking: null };
         });
       },
+      checkIn: (which) => {
+        setState((current) => ({
+          ...current,
+          booking: which === "booking" && current.booking ? { ...current.booking, attended: true } : current.booking,
+          attended: current.attended + 1,
+        }));
+      },
       finish: () => {
         setState((current) => ({ ...current, onboardingComplete: true }));
       },
@@ -134,6 +143,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           channel: current.channel,
           member: current.member,
           offer: current.offer,
+          attended: current.attended,
         }));
       },
     }),

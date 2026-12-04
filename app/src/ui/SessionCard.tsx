@@ -84,6 +84,7 @@ export function SessionCard({
   note,
   features,
   onCancel,
+  onCheckIn,
 }: {
   item: Upcoming;
   image: number;
@@ -91,6 +92,8 @@ export function SessionCard({
   note?: string;
   features: readonly Feature[];
   onCancel: () => void;
+  /** Marks the session attended, which moves the hero journey on a stage. */
+  onCheckIn?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const meta = [item.coach ? `with ${item.coach}` : null, `${item.minutes} min`, item.place].filter(Boolean).join(" · ");
@@ -121,6 +124,11 @@ export function SessionCard({
             </View>
           </View>
         </Rise>
+      ) : onCheckIn ? (
+        <View style={styles.actions}>
+          <Pill label="Check in" strong onPress={onCheckIn} />
+          <Pill label={`Cancel ${noun}`} onPress={() => setConfirming(true)} />
+        </View>
       ) : (
         <Pill label={`Cancel ${noun}`} onPress={() => setConfirming(true)} />
       )}

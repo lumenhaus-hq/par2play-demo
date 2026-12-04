@@ -5,11 +5,15 @@ import { MOCK_MEMBER, type Member } from "./member";
 import {
   CADENCES,
   COMPANIES,
+  DREAMS,
   EXPERIENCES,
   FOCUSES,
   HANDICAP_MAX,
   HANDICAP_MIN,
   INTENTS,
+  LOOKS,
+  RHYTHMS,
+  SKIN_COUNT,
   WINDOWS,
   emptyProfile,
   type Cadence,
@@ -42,6 +46,8 @@ export type Booking = {
   /** Points earned from this booking. */
   earnedPoints?: number;
   variant?: string;
+  /** Checked in: it counted toward the hero journey and leaves the upcoming list, but its points stay on the ledger. */
+  attended?: boolean;
 };
 
 export type Persisted = {
@@ -56,6 +62,8 @@ export type Persisted = {
   booking: Booking | null;
   offer: Offer | null;
   onboardingComplete: boolean;
+  /** Sessions checked in at the desk; each one unlocks a journey stage. */
+  attended: number;
 };
 
 export function initialPersisted(): Persisted {
@@ -71,6 +79,7 @@ export function initialPersisted(): Persisted {
     booking: null,
     offer: null,
     onboardingComplete: false,
+    attended: 0,
   };
 }
 
@@ -96,6 +105,10 @@ function sanitizeProfile(value: unknown): Profile {
     company: oneOf(COMPANIES, raw.company),
     windows,
     cadence: oneOf(CADENCES, raw.cadence),
+    rhythm: oneOf(RHYTHMS, raw.rhythm),
+    look: oneOf(LOOKS, raw.look),
+    skin: typeof raw.skin === "number" && raw.skin >= 0 && raw.skin < SKIN_COUNT ? Math.floor(raw.skin) : emptyProfile().skin,
+    dream: oneOf(DREAMS, raw.dream),
   };
 }
 
@@ -132,6 +145,7 @@ function sanitizeBooking(value: unknown): Booking | null {
     redeemedPoints: typeof raw.redeemedPoints === "number" && raw.redeemedPoints > 0 ? Math.floor(raw.redeemedPoints) : undefined,
     earnedPoints: typeof raw.earnedPoints === "number" && raw.earnedPoints > 0 ? Math.floor(raw.earnedPoints) : undefined,
     variant: typeof raw.variant === "string" ? raw.variant : undefined,
+    attended: raw.attended === true ? true : undefined,
   };
 }
 
@@ -170,6 +184,7 @@ export function sanitizePersisted(value: unknown): Persisted | null {
     booking: sanitizeBooking(raw.booking),
     offer: sanitizeOffer(raw.offer),
     onboardingComplete: raw.onboardingComplete === true,
+    attended: typeof raw.attended === "number" && raw.attended >= 0 ? Math.floor(raw.attended) : 0,
   };
 }
 
