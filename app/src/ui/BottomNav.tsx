@@ -4,6 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { selection } from "../haptics";
 import { usePrefersReducedMotion } from "../motion";
+import { CutoutIcon } from "./CutoutIcon";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, space } from "./tokens";
@@ -27,9 +28,9 @@ export function BottomNav({
   const reduce = usePrefersReducedMotion();
   const [width, setWidth] = useState(0);
   const items = [
-    { id: "home" as const, label: "Home", onPress: onHome },
-    { id: "book" as const, label: "Book", onPress: onBook },
-    { id: "settings" as const, label: "Settings", onPress: onSettings },
+    { id: "home" as const, label: "Home", cutout: "flag" as const, onPress: onHome },
+    { id: "book" as const, label: "Book", cutout: "tee" as const, onPress: onBook },
+    { id: "settings" as const, label: "Settings", cutout: "glove" as const, onPress: onSettings },
   ];
   const index = items.findIndex((item) => item.id === active);
   const slot = width > 0 ? (width - PAD_X * 2) / items.length : 0;
@@ -66,7 +67,8 @@ export function BottomNav({
             style={styles.item}
             hoverStyle={styles.hover}
           >
-            <Text kind="label" tone={on ? "lime" : "muted"}>
+            <CutoutIcon name={item.cutout} size={24} dim={!on} />
+            <Text kind="caption" tone={on ? "ink" : "muted"}>
               {item.label}
             </Text>
           </Tap>
@@ -95,6 +97,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 3,
     backgroundColor: color.lime,
   },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 14, minHeight: 48 },
+  item: { flex: 1, alignItems: "center", gap: 4, paddingVertical: space[1], borderRadius: 14, minHeight: 48 },
   hover: { backgroundColor: color.ghostHover },
 });

@@ -8,7 +8,6 @@ export const photos = {
   group: require("../assets/photos/group-wave.jpg"),
   lounge: require("../assets/photos/lounge.jpg"),
   storefront: require("../assets/photos/storefront.jpg"),
-  party: require("../assets/photos/party.jpg"),
 } as const;
 
 /** Golf object cutouts on transparent ground, in place of icons. */
