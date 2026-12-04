@@ -9,7 +9,6 @@ import {
   homeStats,
   kindLine,
   minutesByDay,
-  pointsLedger,
   priceLine,
   sameDay,
   sortSessions,
@@ -23,11 +22,11 @@ import { recommendationAt, recommendationsFor, type Recommendation } from "../sr
 import { useApp } from "../src/state";
 import type { Booking } from "../src/storage";
 import {
+  BayHourBar,
   BottomNav,
   Button,
   Card,
   ForYouRail,
-  LoyaltyCard,
   PhotoCard,
   PointsWallet,
   Screen,
@@ -96,7 +95,6 @@ export default function HomeScreen() {
   const day = picked ?? defaultDay(items, today);
   const onDay = sessions.find((session) => sameDay(session.item.date, day));
   const stats = homeStats(items, booking, today);
-  const ledger = pointsLedger(booking);
 
   const open = (item: Recommendation) => {
     setMatchIndex(Math.max(0, all.findIndex((entry) => entry.id === item.id)));
@@ -108,8 +106,7 @@ export default function HomeScreen() {
       kicker={`${greetingFor(today)}, ${name}`}
       title="Ready for today's session?"
       hideBack
-      headerRight={<PointsWallet points={points} />}
-      belowTitle={<WeekStrip days={weekStrip(today, 14)} value={day} booked={items.map((item) => item.date)} onChange={setPicked} />}
+      headerRight={<PointsWallet points={points} onPress={() => router.push("/settings")} />}
       edgeFooter
       footer={
         <BottomNav
@@ -120,6 +117,17 @@ export default function HomeScreen() {
         />
       }
     >
+      <View style={styles.top}>
+        <SectionHeader title="My statistics" />
+        <StatsPanel days={minutesByDay(items, today)} stats={stats} daysToNext={daysToNext(items, today)} />
+        <BayHourBar points={points} />
+        <StatRow stats={stats} />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Your sessions" />
+        <WeekStrip days={weekStrip(today, 14)} value={day} booked={items.map((item) => item.date)} onChange={setPicked} />
+      </View>
       {onDay ? (
         <SessionCard item={onDay.item} image={onDay.image} noun={onDay.noun} note={onDay.note} onCancel={onDay.onCancel} />
       ) : items.length === 0 && top ? (
@@ -161,29 +169,18 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      <StatRow stats={stats} />
-
       {picks.length > 0 ? (
         <View style={styles.section}>
           <SectionHeader title="For you" action="See all" onAction={() => router.push("/match")} />
           <ForYouRail items={picks} onOpen={open} />
         </View>
       ) : null}
-
-      <View style={styles.section}>
-        <SectionHeader title="My statistics" />
-        <StatsPanel days={minutesByDay(items, today)} stats={stats} daysToNext={daysToNext(items, today)} />
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="Loyalty card" />
-        <LoyaltyCard name={name} plan={plan} points={points} earned={ledger.earned} spent={ledger.spent} />
-      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  top: { gap: space[3] },
   section: { marginTop: space[5], gap: space[3] },
   undo: {
     flexDirection: "row",
