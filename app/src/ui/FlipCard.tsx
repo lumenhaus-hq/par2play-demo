@@ -37,6 +37,7 @@ export function FlipCard({
   radius = radii.card,
   tint = [color.lime, color.limePressed],
   toggle = "inset",
+  flipped: shared,
   style,
 }: {
   /** Names the flip button, e.g. "Bay details". */
@@ -50,12 +51,14 @@ export function FlipCard({
   tint?: readonly [string, string];
   /** "inset" sits over a photo corner; "edge" straddles the top edge so it never covers content. */
   toggle?: "inset" | "edge";
+  /** Set by a parent that flips a group of cards together; the card then has no button of its own. */
+  flipped?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const reduce = usePrefersReducedMotion();
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const flipped = pinned || hovered;
+  const flipped = (shared ?? pinned) || hovered;
   /** The back mounts on demand so hidden faces add nothing to the page or its text. */
   const [mounted, setMounted] = useState(false);
   const turn = useSharedValue(0);
@@ -88,12 +91,22 @@ export function FlipCard({
     zIndex: turn.value > 0 ? 2 : 0,
   }));
   const frontFace = useAnimatedStyle(() =>
-    reduce ? { opacity: 1 - turn.value } : { transform: [{ perspective: 1400 }, { rotateY: `${turn.value * 180}deg` }] },
+    reduce
+      ? { opacity: 1 - turn.value }
+      : {
+          transform: [{ perspective: 1400 }, { rotateY: `${turn.value * 180}deg` }],
+        },
   );
   const backFace = useAnimatedStyle(() =>
-    reduce ? { opacity: turn.value } : { transform: [{ perspective: 1400 }, { rotateY: `${turn.value * 180 - 180}deg` }] },
+    reduce
+      ? { opacity: turn.value }
+      : {
+          transform: [{ perspective: 1400 }, { rotateY: `${turn.value * 180 - 180}deg` }],
+        },
   );
-  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 180}deg` }] }));
+  const spin = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${turn.value * 180}deg` }],
+  }));
 
   function hoverIn(event: PointerEventLike) {
     if (event.nativeEvent.pointerType !== "mouse") return;
@@ -120,10 +133,7 @@ export function FlipCard({
           {front}
         </View>
       </Animated.View>
-      <Animated.View
-        style={[styles.face, styles.back, { borderRadius: radius }, backFace]}
-        pointerEvents={flipped ? "auto" : "none"}
-      >
+      <Animated.View style={[styles.face, styles.back, { borderRadius: radius }, backFace]} pointerEvents={flipped ? "auto" : "none"}>
         <View ref={backRef} style={styles.fill}>
           {onPressBack ? (
             <Tap accessibilityRole="button" onPress={onPressBack} lift={0} style={styles.fill}>
@@ -134,27 +144,29 @@ export function FlipCard({
           )}
         </View>
       </Animated.View>
-      <Tap
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        aria-pressed={flipped}
-        accessibilityState={{ selected: flipped }}
-        hitSlop={6}
-        onPress={(event: GestureResponderEvent) => {
-          event.stopPropagation?.();
-          selection();
-          if (timer.current) clearTimeout(timer.current);
-          setPinned(!flipped);
-          setHovered(false);
-        }}
-        lift={1}
-        style={[styles.toggle, toggle === "inset" ? styles.toggleInset : styles.toggleEdge, flipped ? styles.toggleOn : styles.toggleOff]}
-        hoverStyle={flipped ? styles.toggleOnHover : styles.toggleOffHover}
-      >
-        <Animated.View style={spin}>
-          <RefreshCw color={flipped ? color.lime : color.onLime} size={16} strokeWidth={2.6} />
-        </Animated.View>
-      </Tap>
+      {shared === undefined ? (
+        <Tap
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          aria-pressed={flipped}
+          accessibilityState={{ selected: flipped }}
+          hitSlop={6}
+          onPress={(event: GestureResponderEvent) => {
+            event.stopPropagation?.();
+            selection();
+            if (timer.current) clearTimeout(timer.current);
+            setPinned(!flipped);
+            setHovered(false);
+          }}
+          lift={1}
+          style={[styles.toggle, toggle === "inset" ? styles.toggleInset : styles.toggleEdge, flipped ? styles.toggleOn : styles.toggleOff]}
+          hoverStyle={flipped ? styles.toggleOnHover : styles.toggleOffHover}
+        >
+          <Animated.View style={spin}>
+            <RefreshCw color={flipped ? color.lime : color.onLime} size={16} strokeWidth={2.6} />
+          </Animated.View>
+        </Tap>
+      ) : null}
     </Animated.View>
   );
 }
@@ -198,7 +210,16 @@ export function FeatureGrid({
         <View key={rowIndex} style={styles.gridRow}>
           {row.map((feature, index) => {
             const order = rowIndex * columns + index;
-            return <FeatureTile key={`${feature.value}-${feature.label}`} feature={feature} order={order} headline={order === 0} size={size} accent={accent} />;
+            return (
+              <FeatureTile
+                key={`${feature.value}-${feature.label}`}
+                feature={feature}
+                order={order}
+                headline={order === 0}
+                size={size}
+                accent={accent}
+              />
+            );
           })}
         </View>
       ))}
@@ -226,7 +247,9 @@ function FeatureTile({
   useEffect(() => {
     pop.value = reduce ? 1 : withDelay(260 + order * 70, withTiming(1, { duration: 420, easing: enterEase }));
   }, [order, pop, reduce]);
-  const motion = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(pop.value, [0, 1], [0.72, 1]) }] }));
+  const motion = useAnimatedStyle(() => ({
+    transform: [{ scale: interpolate(pop.value, [0, 1], [0.72, 1]) }],
+  }));
   const valueSize = VALUE_SIZE[size];
   return (
     <View style={[styles.tile, headline ? styles.tileHeadline : styles.tilePlain]}>
@@ -237,7 +260,15 @@ function FeatureTile({
       ) : null}
       <Animated.Text
         numberOfLines={1}
-        style={[styles.value, { fontSize: valueSize, lineHeight: valueSize + 2, color: headline ? accent : color.onLime }, motion]}
+        style={[
+          styles.value,
+          {
+            fontSize: valueSize,
+            lineHeight: valueSize + 2,
+            color: headline ? accent : color.onLime,
+          },
+          motion,
+        ]}
       >
         {feature.value}
       </Animated.Text>
@@ -251,7 +282,11 @@ function FeatureTile({
 const styles = StyleSheet.create({
   host: { position: "relative" },
   face: { flexGrow: 1, backfaceVisibility: "hidden" },
-  back: { ...StyleSheet.absoluteFill, overflow: "hidden", boxShadow: "0 22px 50px -16px rgba(198,255,26,0.6)" },
+  back: {
+    ...StyleSheet.absoluteFill,
+    overflow: "hidden",
+    boxShadow: "0 22px 50px -16px rgba(198,255,26,0.6)",
+  },
   fill: { flex: 1, alignSelf: "stretch" },
   backFill: { flex: 1, padding: space[3], overflow: "hidden" },
   toggle: {
@@ -264,15 +299,33 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   toggleInset: { top: space[2], right: space[2] },
-  toggleEdge: { top: -14, right: space[4], borderWidth: 2, borderColor: color.bg },
+  toggleEdge: {
+    top: -14,
+    right: space[4],
+    borderWidth: 2,
+    borderColor: color.bg,
+  },
   toggleOff: { backgroundColor: color.lime },
   toggleOffHover: { backgroundColor: color.limeHover },
   toggleOn: { backgroundColor: color.onLime },
   toggleOnHover: { backgroundColor: "#0D2240" },
   grid: { flex: 1, gap: space[2] },
-  gridTitle: { flexDirection: "row", alignItems: "center", gap: space[1], paddingRight: TOGGLE + space[2], minHeight: TOGGLE - space[1] },
+  gridTitle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space[1],
+    paddingRight: TOGGLE + space[2],
+    minHeight: TOGGLE - space[1],
+  },
   gridRow: { flex: 1, flexDirection: "row", gap: space[2] },
-  tile: { flex: 1, minWidth: 0, borderRadius: radii.control - 4, paddingHorizontal: space[3], paddingVertical: space[2], justifyContent: "center" },
+  tile: {
+    flex: 1,
+    minWidth: 0,
+    borderRadius: radii.control - 4,
+    paddingHorizontal: space[3],
+    paddingVertical: space[2],
+    justifyContent: "center",
+  },
   tileHeadline: { backgroundColor: color.onLime },
   tilePlain: { backgroundColor: "rgba(7,20,40,0.09)" },
   value: { fontFamily: font.display, letterSpacing: -1.2 },

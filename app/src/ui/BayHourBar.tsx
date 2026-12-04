@@ -8,7 +8,7 @@ import { Text } from "./Text";
 import { color, radius, space } from "./tokens";
 
 /** Points progress toward the next bay hour paid in points; the back shows the wallet in big numbers. */
-export function BayHourBar({ points }: { points: number }) {
+export function BayHourBar({ points, flipped }: { points: number; flipped?: boolean }) {
   const hour = bayHourProgress(points);
   const into = hour.cost - hour.toNext;
   const back = [
@@ -20,6 +20,7 @@ export function BayHourBar({ points }: { points: number }) {
     <FlipCard
       label="Show points in numbers"
       toggle="edge"
+      flipped={flipped}
       back={<FeatureGrid features={back} columns={3} size="small" />}
       front={
         <View style={styles.panel}>

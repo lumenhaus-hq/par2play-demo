@@ -11,7 +11,7 @@ import { color, radius, space } from "./tokens";
 const BAR_HEIGHT = 120;
 
 /** Three headline numbers; the back adds hours, session length and the wallet. */
-export function StatRow({ stats, points }: { stats: HomeStats; points: number }) {
+export function StatRow({ stats, points, flipped }: { stats: HomeStats; points: number; flipped?: boolean }) {
   const items = [
     { value: `${stats.sessions}`, label: "Sessions booked" },
     { value: `${stats.minutes}`, label: "Minutes booked" },
@@ -26,6 +26,7 @@ export function StatRow({ stats, points }: { stats: HomeStats; points: number })
     <FlipCard
       label="Show more statistics"
       toggle="edge"
+      flipped={flipped}
       back={<FeatureGrid features={back} columns={3} size="small" />}
       front={
         <View style={styles.statRow}>
@@ -56,11 +57,13 @@ export function StatsPanel({
   stats,
   daysToNext,
   next,
+  flipped,
 }: {
   days: readonly DayMinutes[];
   stats: HomeStats;
   daysToNext: number | null;
   next?: Upcoming;
+  flipped?: boolean;
 }) {
   const total = days.reduce((sum, day) => sum + day.minutes, 0);
   const top = Math.max(60, ...days.map((day) => day.minutes));
@@ -80,6 +83,7 @@ export function StatsPanel({
       <FlipCard
         label="Show week in numbers"
         toggle="edge"
+        flipped={flipped}
         back={<FeatureGrid title="Your week in numbers" features={weekBack} size="medium" />}
         front={
           <View style={styles.panel}>
@@ -118,6 +122,7 @@ export function StatsPanel({
           label="Active streak"
           value={`${weeks} ${weeks === 1 ? "week" : "weeks"}`}
           note="Weeks in a row with a session"
+          flipped={flipped}
           back={{ tag: "Active streak", value: `${weeks}`, label: weeks > 0 ? "Book next week to make it longer" : "Book this week to start one" }}
         />
         <Tile
@@ -125,6 +130,7 @@ export function StatsPanel({
           label="Next session"
           value={nextSessionLabel(daysToNext)}
           note={daysToNext === null ? "Nothing booked yet" : "Counting from today"}
+          flipped={flipped}
           back={
             next
               ? { tag: next.kind, value: `${weekdayShort(next.date)} ${next.date.getDate()}`, label: `${next.time} · ${next.place}` }
@@ -136,11 +142,26 @@ export function StatsPanel({
   );
 }
 
-function Tile({ icon, label, value, note, back }: { icon: CutoutName; label: string; value: string; note: string; back: Feature }) {
+function Tile({
+  icon,
+  label,
+  value,
+  note,
+  back,
+  flipped,
+}: {
+  icon: CutoutName;
+  label: string;
+  value: string;
+  note: string;
+  back: Feature;
+  flipped?: boolean;
+}) {
   return (
     <FlipCard
       label={`Show ${label.toLowerCase()} details`}
       toggle="edge"
+      flipped={flipped}
       style={styles.tileHost}
       back={<FeatureGrid features={[back]} columns={1} size="medium" />}
       front={

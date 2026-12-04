@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -9,29 +10,23 @@ import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, space } from "./tokens";
 
-type Tab = "home" | "book" | "settings";
+export type Tab = "home" | "book" | "members" | "settings";
 const PAD_X = space[4];
 const DOT = 28;
 
-export function BottomNav({
-  active,
-  onHome,
-  onBook,
-  onSettings,
-}: {
-  active: Tab;
-  onHome: () => void;
-  onBook: () => void;
-  onSettings: () => void;
-}) {
+const ITEMS = [
+  { id: "home", label: "Home", cutout: "flag", href: "/home" },
+  { id: "book", label: "Book", cutout: "tee", href: "/book" },
+  { id: "members", label: "Members", cutout: "club", href: "/members" },
+  { id: "settings", label: "Settings", cutout: "glove", href: "/settings" },
+] as const;
+
+export function BottomNav({ active }: { active: Tab }) {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const reduce = usePrefersReducedMotion();
   const [width, setWidth] = useState(0);
-  const items = [
-    { id: "home" as const, label: "Home", cutout: "flag" as const, onPress: onHome },
-    { id: "book" as const, label: "Book", cutout: "tee" as const, onPress: onBook },
-    { id: "settings" as const, label: "Settings", cutout: "glove" as const, onPress: onSettings },
-  ];
+  const items = ITEMS;
   const index = items.findIndex((item) => item.id === active);
   const slot = width > 0 ? (width - PAD_X * 2) / items.length : 0;
   const x = useSharedValue(0);
@@ -61,8 +56,10 @@ export function BottomNav({
             accessibilityState={{ selected: on }}
             lift={0}
             onPress={() => {
+              if (on) return;
               selection();
-              item.onPress();
+              if (item.id === "settings") router.push(item.href);
+              else router.replace(item.href);
             }}
             style={styles.item}
             hoverStyle={styles.hover}
