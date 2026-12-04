@@ -42,6 +42,7 @@ export function BottomNav({ active }: { active: Tab }) {
 
   return (
     <View
+      testID="bottom-nav"
       style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space[3]) }]}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
