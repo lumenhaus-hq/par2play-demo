@@ -18,12 +18,6 @@ function daysBetween(from: Date, to: Date): number {
   return Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY_MS);
 }
 
-/** Whole days from today to the first session, or null when nothing is booked. */
-export function daysToNext(sessions: readonly Upcoming[], today: Date): number | null {
-  const next = sortSessions(sessions)[0];
-  return next ? daysBetween(today, next.date) : null;
-}
-
 export function greetingFor(now: Date): string {
   const hour = now.getHours();
   if (hour < 12) return "Good morning";

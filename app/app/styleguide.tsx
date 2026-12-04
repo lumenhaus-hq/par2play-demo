@@ -10,7 +10,9 @@ import {
   ChoiceChip,
   Chip,
   IconButton,
+  GLOW_NEXT,
   OptionCard,
+  PaperCard,
   ProgressBar,
   Screen,
   Tabs,
@@ -76,6 +78,17 @@ export default function StyleGuideScreen() {
           Content box
         </Text>
       </Card>
+      <PaperCard
+        title="PaperCard"
+        glow={GLOW_NEXT}
+        value="$100"
+        lines={["per lesson · 30 min", "Earn 100 pts"]}
+        cta={{ label: "Get started", onPress: () => undefined }}
+        items={[
+          { icon: "coach", text: "1:1 with a PGA coach" },
+          { icon: "gear", text: "Unlocks the tour cap" },
+        ]}
+      />
       <ChoiceChip label="Weekends" selected={on} onPress={() => setOn((value) => !value)} />
       <Chip label="Chip" />
       <Chip label="Active" tone="dark" />
