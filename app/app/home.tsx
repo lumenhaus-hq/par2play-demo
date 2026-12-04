@@ -3,12 +3,9 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { confirmTarget } from "../src/book-routes";
 import {
-  daysToNext,
   defaultDay,
   greetingFor,
-  homeStats,
   kindLine,
-  minutesByDay,
   priceLine,
   sameDay,
   sortSessions,
@@ -17,6 +14,7 @@ import {
 import { CATALOG } from "../src/catalog";
 import { MOCK_MEMBER } from "../src/member";
 import { offerFeatures, sessionFeatures } from "../src/features";
+import { journeyFor } from "../src/journey";
 import { isCheckoutId } from "../src/offers";
 import { photos } from "../src/photos";
 import { formatPoints } from "../src/points";
@@ -24,7 +22,6 @@ import { recommendationAt, recommendationsFor, type Recommendation } from "../sr
 import { useApp } from "../src/state";
 import type { Booking } from "../src/storage";
 import {
-  BayHourBar,
   BottomNav,
   Button,
   Card,
@@ -34,31 +31,38 @@ import {
   Screen,
   SectionHeader,
   SessionCard,
-  StatRow,
-  StatsPanel,
   Tap,
   Text,
   WeekStrip,
 } from "../src/ui";
+import { JourneyTracker } from "../src/ui/JourneyTracker";
 import { heroFor } from "../src/ui/RecommendationStack";
 import { color, radius, space } from "../src/ui/tokens";
 import { sampleLesson, upcomingFromBooking, weekdayShort, type Upcoming } from "../src/upcoming";
 
 type Undo = { kind: "sample" } | { kind: "booking"; booking: Booking };
-type Session = { item: Upcoming; image: number; noun: string; note?: string; earned: number; onCancel: () => void };
+type Session = {
+  item: Upcoming;
+  image: number;
+  noun: string;
+  note?: string;
+  earned: number;
+  onCancel: () => void;
+  onCheckIn: () => void;
+};
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { state, today, setMatchIndex, book, cancelBooking } = useApp();
+  const { state, today, setMatchIndex, book, cancelBooking, checkIn } = useApp();
   const [sampleOn, setSampleOn] = useState(true);
   const [undo, setUndo] = useState<Undo | null>(null);
   const [picked, setPicked] = useState<Date | null>(null);
 
   const name = state.member?.name ?? MOCK_MEMBER.name;
-  const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const points = state.member?.points ?? MOCK_MEMBER.points;
   const booking = state.booking;
   const sample = sampleLesson(state.profile, today);
+  const journey = journeyFor(name, state.profile, state.attended);
 
   const all = recommendationsFor(state.profile, today, state.offer);
   const picks = all.filter((item) => item.id !== booking?.productId);
@@ -81,6 +85,7 @@ export default function HomeScreen() {
         setUndo({ kind: "booking", booking });
         cancelBooking();
       },
+      onCheckIn: () => checkIn("booking"),
     });
   }
   if (sampleOn) {
@@ -93,12 +98,15 @@ export default function HomeScreen() {
         setUndo({ kind: "sample" });
         setSampleOn(false);
       },
+      onCheckIn: () => {
+        setSampleOn(false);
+        checkIn("sample");
+      },
     });
   }
   const items = sortSessions(sessions.map((session) => session.item));
   const day = picked ?? defaultDay(items, today);
   const onDay = sessions.find((session) => sameDay(session.item.date, day));
-  const stats = homeStats(items, booking, today);
 
   const open = (item: Recommendation) => {
     setMatchIndex(Math.max(0, all.findIndex((entry) => entry.id === item.id)));
@@ -108,28 +116,21 @@ export default function HomeScreen() {
   return (
     <Screen
       kicker={`${greetingFor(today)}, ${name}`}
-      title="Ready for today's session?"
+      title="Ready for your next stage?"
       hideBack
       headerRight={<PointsWallet points={points} onPress={() => router.push("/settings")} />}
       edgeFooter
-      footer={
-        <BottomNav
-          active="home"
-          onHome={() => undefined}
-          onBook={() => router.push("/book")}
-          onSettings={() => router.push("/settings")}
-        />
-      }
+      footer={<BottomNav active="home" />}
     >
-      <View style={styles.top}>
-        <SectionHeader title="My statistics" />
-        <StatsPanel days={minutesByDay(items, today)} stats={stats} daysToNext={daysToNext(items, today)} next={items[0]} />
-        <BayHourBar points={points} />
-        <StatRow stats={stats} points={points} />
-      </View>
+      <JourneyTracker
+        journey={journey}
+        look={state.profile.look ?? "him"}
+        skin={state.profile.skin}
+        onBook={() => router.push(confirmTarget(journey.nextBooking.product, journey.nextBooking.variant))}
+      />
 
       <View style={styles.section}>
-        <SectionHeader title="Your sessions" />
+        <SectionHeader title="Upcoming lessons" />
         <WeekStrip days={weekStrip(today, 14)} value={day} booked={items.map((item) => item.date)} onChange={setPicked} />
       </View>
       {onDay ? (
@@ -140,6 +141,7 @@ export default function HomeScreen() {
           note={onDay.note}
           features={sessionFeatures(onDay.item, onDay.earned)}
           onCancel={onDay.onCancel}
+          onCheckIn={onDay.onCheckIn}
         />
       ) : items.length === 0 && top ? (
         <PhotoCard
@@ -189,7 +191,7 @@ export default function HomeScreen() {
 
       {picks.length > 0 ? (
         <View style={styles.section}>
-          <SectionHeader title="For you" action="See all" onAction={() => router.push("/match")} />
+          <SectionHeader title="Recommended for you" action="See all" onAction={() => router.push("/match")} />
           <ForYouRail items={picks} points={points} onOpen={open} />
         </View>
       ) : null}
@@ -198,7 +200,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { gap: space[4] },
   section: { marginTop: space[5], gap: space[3] },
   undo: {
     flexDirection: "row",
