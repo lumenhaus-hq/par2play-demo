@@ -22,13 +22,16 @@ export default function StyleGuideScreen() {
       <Text kind="mark" tone="lime">
         Par2Play
       </Text>
-      <Text kind="display">Display · Syne</Text>
-      <Text kind="title">Title · Syne</Text>
-      <Text kind="heading">Heading · Outfit</Text>
-      <Text kind="body">Body · Outfit</Text>
-      <Text kind="label">Label · Outfit</Text>
+      <Text kind="display">Display · Archivo 800</Text>
+      <Text kind="title">Title · Archivo 800</Text>
+      <Text kind="heading">Heading · Archivo 800</Text>
+      <Text kind="body">Body · Barlow 400</Text>
+      <Text kind="label">Label · Barlow 600</Text>
       <Text kind="caption" tone="muted">
-        Caption · Outfit
+        Caption · Barlow 600
+      </Text>
+      <Text kind="eyebrow" tone="muted">
+        Eyebrow · Chakra Petch 600
       </Text>
       <ProgressBar now={2} max={5} />
       <Tabs

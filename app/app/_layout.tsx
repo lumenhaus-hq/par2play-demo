@@ -16,13 +16,11 @@ void SystemUI.setBackgroundColorAsync(color.bg);
 export default function RootLayout() {
   const reduceMotion = usePrefersReducedMotion();
   const [fontsLoaded, fontError] = useFonts({
-    OutfitRegular: require("../assets/fonts/Outfit-Regular.ttf"),
-    OutfitMedium: require("../assets/fonts/Outfit-Medium.ttf"),
-    OutfitSemiBold: require("../assets/fonts/Outfit-SemiBold.ttf"),
-    OutfitBold: require("../assets/fonts/Outfit-Bold.ttf"),
-    SyneBold: require("../assets/fonts/SyneBold.ttf"),
-    SyneSemiBold: require("../assets/fonts/SyneSemiBold.ttf"),
-    PermanentMarker: require("../assets/fonts/PermanentMarker.ttf"),
+    ArchivoExtraBold: require("../assets/fonts/Archivo-ExtraBold.ttf"),
+    BarlowRegular: require("../assets/fonts/Barlow-Regular.ttf"),
+    BarlowSemiBold: require("../assets/fonts/Barlow-SemiBold.ttf"),
+    ChakraPetchSemiBold: require("../assets/fonts/ChakraPetch-SemiBold.ttf"),
+    PermanentMarker: require("../assets/fonts/PermanentMarker-Regular.ttf"),
   });
 
   useEffect(() => {

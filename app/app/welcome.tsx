@@ -12,7 +12,7 @@ import { films } from "../src/photos";
 import { RATING } from "../src/proof";
 import { BackgroundFilm, Button, Rise, Tap, Text } from "../src/ui";
 import { enterEase } from "../src/ui/Rise";
-import { color, layout, space, type } from "../src/ui/tokens";
+import { accentInk, color, layout, space, type } from "../src/ui/tokens";
 
 const LINE_MS = 700;
 const LINE_GAP_MS = 80;
@@ -30,7 +30,7 @@ function HeadlineLine({ text, index, reduce }: { text: string; index: number; re
   }));
   return (
     <View style={styles.lineMask}>
-      <Animated.Text style={[styles.headline, index === WELCOME_LINES.length - 1 && styles.headlineLime, style]}>{text}</Animated.Text>
+      <Animated.Text style={[styles.headline, index === WELCOME_LINES.length - 1 && styles.headlineMark, style]}>{text}</Animated.Text>
     </View>
   );
 }
@@ -152,8 +152,16 @@ const styles = StyleSheet.create({
   bottom: { paddingHorizontal: layout.pad, gap: space[5] },
   headlineBlock: { gap: 0 },
   lineMask: { overflow: "hidden" },
-  headline: { ...type.display, fontSize: 37, lineHeight: 41, color: color.ink },
-  headlineLime: { color: color.lime },
+  headline: { ...type.display, color: color.ink },
+  headlineMark: {
+    ...type.mark,
+    fontSize: 40,
+    lineHeight: 46,
+    color: accentInk,
+    textShadowColor: "#06110B",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
   trackRow: { height: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   trackLine: {
     position: "absolute",

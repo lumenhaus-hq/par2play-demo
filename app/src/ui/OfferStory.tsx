@@ -52,7 +52,7 @@ function Steps({ heading, facts }: { heading: string; facts: readonly Fact[] }) 
 
   return (
     <Card>
-      <Text kind="caption" tone="muted" accessibilityRole="header" aria-level={2}>
+      <Text kind="eyebrow" tone="muted" accessibilityRole="header" aria-level={2}>
         {heading}
       </Text>
       <View style={styles.rail}>
@@ -112,7 +112,7 @@ function Perks({ items }: { items: readonly GetItem[] }) {
   const [pops, setPops] = useState<number[]>(() => items.map(() => 0));
   return (
     <View style={styles.perks}>
-      <Text kind="caption" tone="muted" accessibilityRole="header" aria-level={2}>
+      <Text kind="eyebrow" tone="muted" accessibilityRole="header" aria-level={2}>
         What you get
       </Text>
       <View style={styles.grid}>

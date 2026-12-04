@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     color: "transparent",
-    fontFamily: font.bold,
+    fontFamily: font.display,
     fontSize: 24,
   },
 });

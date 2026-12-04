@@ -36,7 +36,7 @@ export function Button({
       pressedStyle={pressed[variant]}
     >
       <View style={styles.row}>
-        <Text kind="label" tone={onLime ? "onLime" : disabled ? "muted" : "ink"} align="center">
+        <Text kind="button" tone={onLime ? "onLime" : disabled ? "muted" : "ink"} align="center">
           {label}
         </Text>
         {icon}
