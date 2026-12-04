@@ -1,4 +1,5 @@
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet } from "react-native";
+import { cutouts } from "../photos";
 import { formatPoints } from "../points";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
@@ -22,9 +23,7 @@ export function PointsWallet({
       style={styles.shell}
       hoverStyle={styles.hover}
     >
-      <View style={styles.gem} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <View style={styles.gemCore} />
-      </View>
+      <Image source={cutouts.ball} style={styles.ball} accessibilityLabel="" aria-hidden />
       <Text kind="label" tone="onLime">
         {label}
       </Text>
@@ -48,20 +47,5 @@ const styles = StyleSheet.create({
     borderColor: color.ink,
   },
   hover: { backgroundColor: color.limeHover },
-  gem: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-    backgroundColor: color.onLime,
-    alignItems: "center",
-    justifyContent: "center",
-    transform: [{ rotate: "12deg" }],
-  },
-  gemCore: {
-    width: 12,
-    height: 12,
-    borderRadius: 3,
-    backgroundColor: color.lime,
-    transform: [{ rotate: "45deg" }],
-  },
+  ball: { width: 28, height: 28 },
 });

@@ -1,4 +1,3 @@
-import { CalendarDays, Home, Settings } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -28,9 +27,9 @@ export function BottomNav({
   const reduce = usePrefersReducedMotion();
   const [width, setWidth] = useState(0);
   const items = [
-    { id: "home" as const, label: "Home", Icon: Home, onPress: onHome },
-    { id: "book" as const, label: "Book", Icon: CalendarDays, onPress: onBook },
-    { id: "settings" as const, label: "Settings", Icon: Settings, onPress: onSettings },
+    { id: "home" as const, label: "Home", onPress: onHome },
+    { id: "book" as const, label: "Book", onPress: onBook },
+    { id: "settings" as const, label: "Settings", onPress: onSettings },
   ];
   const index = items.findIndex((item) => item.id === active);
   const slot = width > 0 ? (width - PAD_X * 2) / items.length : 0;
@@ -67,8 +66,7 @@ export function BottomNav({
             style={styles.item}
             hoverStyle={styles.hover}
           >
-            <item.Icon color={on ? color.lime : color.muted} size={22} strokeWidth={on ? 2.6 : 2.2} />
-            <Text kind="caption" tone={on ? "ink" : "muted"}>
+            <Text kind="label" tone={on ? "lime" : "muted"}>
               {item.label}
             </Text>
           </Tap>
@@ -97,6 +95,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 3,
     backgroundColor: color.lime,
   },
-  item: { flex: 1, alignItems: "center", gap: 4, paddingVertical: space[1], borderRadius: 14, minHeight: 48 },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 14, minHeight: 48 },
   hover: { backgroundColor: color.ghostHover },
 });

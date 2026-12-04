@@ -8,6 +8,16 @@ export const photos = {
   group: require("../assets/photos/group-wave.jpg"),
   lounge: require("../assets/photos/lounge.jpg"),
   storefront: require("../assets/photos/storefront.jpg"),
+  party: require("../assets/photos/party.jpg"),
+} as const;
+
+/** Golf object cutouts on transparent ground, in place of icons. */
+export const cutouts = {
+  ball: require("../assets/cutouts/ball.png"),
+  tee: require("../assets/cutouts/tee.png"),
+  flag: require("../assets/cutouts/flag.png"),
+  club: require("../assets/cutouts/club.png"),
+  glove: require("../assets/cutouts/glove.png"),
 } as const;
 
 export const films = {
