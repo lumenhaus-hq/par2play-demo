@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hrefFor, prevStep, progressFor, type FlowStep } from "../flow";
@@ -30,6 +30,7 @@ export function Screen({
   headerRight,
   belowTitle,
   edgeFooter = false,
+  scrollKey,
 }: {
   title: string;
   /** Small line above the title, e.g. a greeting. */
@@ -50,11 +51,18 @@ export function Screen({
   headerRight?: ReactNode;
   belowTitle?: ReactNode;
   edgeFooter?: boolean;
+  /** The body scrolls back to the top whenever this changes, e.g. on a tab switch. */
+  scrollKey?: string;
 }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { hydrated, state } = useApp();
   const ready = hydrated && (!requireMember || state.member !== null);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
 
   useEffect(() => {
     if (!requireMember || !hydrated || state.member) return;
@@ -99,6 +107,7 @@ export function Screen({
             ) : null}
           </View>
           <ScrollView
+            ref={scroller}
             style={styles.flex}
             contentContainerStyle={[styles.scroll, center && styles.center]}
             keyboardShouldPersistTaps="handled"

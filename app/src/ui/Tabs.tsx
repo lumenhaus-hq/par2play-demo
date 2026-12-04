@@ -42,6 +42,7 @@ export function Tabs<T extends string>({
             key={option.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
+            aria-selected={on}
             lift={0}
             onPress={() => {
               selection();

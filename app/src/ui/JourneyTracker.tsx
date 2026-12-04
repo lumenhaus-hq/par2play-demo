@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Clock, Coins, Gauge, Gift, GraduationCap, Lock, PartyPopper, Target, Trophy, Users, type LucideIcon } from "lucide-react-native";
-import { type ComponentRef, useCallback, useEffect, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Clock, Flame, Hand, Lock, PartyPopper, Snowflake, ThumbsUp, Trophy, type LucideIcon } from "lucide-react-native";
+import { type ComponentRef, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Image, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
   Easing,
   cancelAnimation,
@@ -12,30 +12,31 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 import { success } from "../haptics";
-import { BASE_STAGES, etaFor, type Journey, type Perk, type PerkIcon, type Stage } from "../journey";
+import { BASE_STAGES, etaFor, type Journey, type Stage, type Streak, type StreakTone } from "../journey";
 import { usePrefersReducedMotion } from "../motion";
 import type { Look, Rhythm } from "../profile";
 import { Confetti } from "./Confetti";
 import { HeroAvatar } from "./HeroAvatar";
+import { GLOW_NEXT, GLOW_WON, PaperCard, type CardItem } from "./PaperCard";
 import { Rise } from "./Rise";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
-import { color, layout, radius, space } from "./tokens";
+import { color, radius, space } from "./tokens";
 
-const NODE = 56;
-const NODE_GAP = 22;
-/** Secondary text on the light card; 9:1 on its white. */
-const PAPER_MUTED = "#3A4658";
+const NODE = 48;
+const NODE_GAP = 20;
+const LABEL_W = NODE + NODE_GAP - 4;
+const GOLD = "#FFD36B";
+const grain = require("../../assets/grain.png");
 
-const PERK_ICON: Record<PerkIcon, LucideIcon> = {
-  coach: GraduationCap,
-  time: Clock,
-  learn: Target,
-  data: Gauge,
-  points: Coins,
-  gear: Gift,
-  crew: Users,
+/** Badge fills are bright enough that navy type on them clears 7:1 at both ends. */
+const TONE: Record<StreakTone, { icon: LucideIcon; fill: readonly [string, string]; spot: string; label: (weeks: number) => string }> = {
+  start: { icon: Hand, fill: [color.ink, color.lime], spot: "#C6FF1A", label: () => "Day one" },
+  warm: { icon: ThumbsUp, fill: [color.lime, "#8FE04A"], spot: "#C6FF1A", label: (weeks) => `${weeks} wk streak` },
+  fire: { icon: Flame, fill: ["#FFD36B", "#FF8A3D"], spot: "#FF8A3D", label: (weeks) => `${weeks} wk streak` },
+  cold: { icon: Snowflake, fill: ["#E3F2FF", "#8FD3FF"], spot: "#8FD3FF", label: () => "Streak paused" },
 };
 
 type State = "done" | "next" | "locked";
@@ -44,6 +45,76 @@ function stageState(stage: Stage, unlocked: number): State {
   if (stage.index < unlocked) return "done";
   if (stage.index === unlocked) return "next";
   return "locked";
+}
+
+/** Navy base with soft blooms: blue behind the hero, warm on the right edge, lime where the path heads. Capped for AAA text on top. */
+function Shell() {
+  const id = useId().replace(/:/g, "");
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
+      <LinearGradient
+        colors={["#0A1F3D", "#071428", "#05080C"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Defs>
+          <RadialGradient id={`blue${id}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#245BFF" stopOpacity={0.42} />
+            <Stop offset="1" stopColor="#245BFF" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id={`warm${id}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#FF8A3D" stopOpacity={0.2} />
+            <Stop offset="1" stopColor="#FF8A3D" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id={`lime${id}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color.lime} stopOpacity={0.16} />
+            <Stop offset="1" stopColor={color.lime} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={8} cy={4} rx={60} ry={30} fill={`url(#blue${id})`} />
+        <Ellipse cx={104} cy={10} rx={34} ry={22} fill={`url(#warm${id})`} />
+        <Ellipse cx={96} cy={44} rx={50} ry={22} fill={`url(#lime${id})`} />
+      </Svg>
+      <Image source={grain} resizeMode="repeat" style={styles.grain} accessibilityLabel="" />
+      <LinearGradient
+        colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.55)", "rgba(255,255,255,0)"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.highlight}
+      />
+    </View>
+  );
+}
+
+function Spotlight({ tint }: { tint: string }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <Svg pointerEvents="none" style={styles.spot} width="100%" height="100%" viewBox="0 0 100 100" aria-hidden>
+      <Defs>
+        <RadialGradient id={`spot${id}`} cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor={tint} stopOpacity={0.55} />
+          <Stop offset="0.55" stopColor={tint} stopOpacity={0.16} />
+          <Stop offset="1" stopColor={tint} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Ellipse cx={50} cy={58} rx={50} ry={44} fill={`url(#spot${id})`} />
+    </Svg>
+  );
+}
+
+function StreakBadge({ streak }: { streak: Streak }) {
+  const tone = TONE[streak.tone];
+  const Icon = tone.icon;
+  return (
+    <LinearGradient colors={tone.fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
+      <Icon color={color.onLime} size={16} strokeWidth={2.6} />
+      <Text kind="label" tone="onLime">
+        {tone.label(streak.weeks)}
+      </Text>
+    </LinearGradient>
+  );
 }
 
 function NextRing({ reduce }: { reduce: boolean }) {
@@ -100,15 +171,21 @@ function Milestone({
           active && styles.nodeActive,
         ]}
       >
+        {state === "done" ? (
+          <>
+            <LinearGradient colors={[color.lime, "#14D45E"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.nodeFill} />
+            <View style={styles.shine} />
+          </>
+        ) : null}
         {state === "next" ? <NextRing reduce={reduce} /> : null}
         {state === "done" ? (
-          <PartyPopper color={color.onLime} size={24} strokeWidth={2.4} />
+          <PartyPopper color={color.onLime} size={20} strokeWidth={2.4} />
         ) : state === "next" ? (
           <Text kind="heading" tone="lime">{`${stage.index + 1}`}</Text>
         ) : finale ? (
-          <Trophy color={color.lime} size={22} strokeWidth={2.2} />
+          <Trophy color={GOLD} size={20} strokeWidth={2.2} />
         ) : (
-          <Lock color={color.muted} size={18} strokeWidth={2.2} />
+          <Lock color={color.muted} size={16} strokeWidth={2.2} />
         )}
       </Tap>
       {hovered && eta ? (
@@ -119,7 +196,7 @@ function Milestone({
           </Text>
         </View>
       ) : (
-        <Text kind="caption" tone={state === "locked" ? "muted" : "ink"} align="center" style={styles.nodeLabel}>
+        <Text kind="caption" tone={state === "locked" ? "muted" : "ink"} align="center" numberOfLines={2} style={styles.nodeLabel}>
           {stage.title}
         </Text>
       )}
@@ -127,115 +204,92 @@ function Milestone({
   );
 }
 
-function PerkRow({ perk }: { perk: Perk }) {
-  const Icon = PERK_ICON[perk.icon];
-  return (
-    <View style={styles.perk}>
-      <Icon color={color.onLime} size={18} strokeWidth={2.2} />
-      <Text kind="label" style={styles.paperInk}>
-        {perk.text}
-      </Text>
-    </View>
-  );
-}
-
-/** The light card under the path: price, one button and what the session gives. Done stages show what they won. */
-function StageCard({ journey, stage, state, onBook }: { journey: Journey; stage: Stage; state: State; onBook: () => void }) {
+/** The paper card under the path: price, one button and three lines. Done stages show what they won. */
+function StageCard({
+  journey,
+  stage,
+  state,
+  tight,
+  onBook,
+}: {
+  journey: Journey;
+  stage: Stage;
+  state: State;
+  tight: boolean;
+  onBook: () => void;
+}) {
   const booking = journey.nextBooking;
-  const done = state === "done";
   const gear = stage.gearLabel.toLowerCase();
-  const perks: Perk[] = done
-    ? [
-        { icon: "gear", text: `You won the ${gear}` },
-        { icon: "learn", text: stage.learn },
-      ]
-    : state === "next"
+  if (state === "done") {
+    const items: CardItem[] = [
+      { icon: "gear", text: `You won the ${gear}` },
+      { icon: "learn", text: stage.learn },
+    ];
+    return (
+      <PaperCard
+        compact
+        level={3}
+        title={stage.title}
+        titleIcon={<PartyPopper color={color.onLime} size={18} strokeWidth={2.4} />}
+        glow={GLOW_WON}
+        items={items}
+      />
+    );
+  }
+  const items: CardItem[] =
+    state === "next"
       ? journey.nextPerks
       : [
           { icon: "learn", text: stage.learn },
           { icon: "gear", text: `Unlocks the ${gear}` },
         ];
+  const shown = tight ? items.slice(0, 1) : items;
   return (
-    <View style={styles.paper}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={done ? ["#C6FF1A", "rgba(198,255,26,0.35)", "rgba(245,247,250,0)"] : ["#9DB8FF", "#C6FF1A", "rgba(255,138,61,0.55)", "rgba(245,247,250,0)"]}
-        locations={done ? [0, 0.4, 1] : [0, 0.32, 0.62, 1]}
-        style={styles.glow}
-      />
-      <View style={styles.paperHead}>
-        <Text kind="heading" tone="onLime">
-          {stage.title}
-        </Text>
-        <View style={styles.chip}>
-          {done ? <PartyPopper color={color.lime} size={13} strokeWidth={2.6} /> : null}
-          <Text kind="caption" tone="lime">
-            {done ? "Unlocked" : state === "next" ? "Up next" : `Stage ${stage.index + 1}`}
-          </Text>
-        </View>
-      </View>
-
-      {done ? null : (
-        <>
-          <View style={styles.price}>
-            <Text kind="display" tone="onLime">
-              {booking.price}
-            </Text>
-            <View>
-              {booking.was ? <Text kind="caption" strike style={styles.paperMuted}>{`$${booking.was}`}</Text> : null}
-              <Text kind="caption" style={styles.paperInk}>
-                {booking.per[0]}
-              </Text>
-              <Text kind="caption" style={styles.paperMuted}>
-                {booking.per[1]}
-              </Text>
-            </View>
-          </View>
-          <Tap
-            accessibilityRole="button"
-            accessibilityLabel={`Get started: ${booking.label}`}
-            onPress={onBook}
-            lift={2}
-            style={styles.start}
-            hoverStyle={styles.startHover}
-          >
-            <Text kind="button" align="center">
-              Get started
-            </Text>
-          </Tap>
-        </>
-      )}
-      <View style={styles.perks}>
-        {perks.map((perk) => (
-          <PerkRow key={perk.text} perk={perk} />
-        ))}
-      </View>
-    </View>
+    <PaperCard
+      compact
+      level={3}
+      title={stage.title}
+      glow={GLOW_NEXT}
+      value={booking.price}
+      lines={booking.per}
+      was={booking.was}
+      cta={{ label: "Get started", accessibilityLabel: `Get started: ${booking.label}`, onPress: onBook }}
+      items={shown}
+    />
   );
 }
 
 /**
- * Home's top card: the hero, a path of milestones and a card for the next one.
+ * Home's Progress tab: the hero and their streak, the path of milestones, and a card for the next one.
  * The next or any locked milestone opens the booking that moves the hero on; done ones replay their win.
  */
 export function JourneyTracker({
   journey,
+  streak,
   look,
   skin,
   rhythm,
+  fresh = false,
+  onCelebrated,
   onBook,
 }: {
   journey: Journey;
+  streak: Streak;
   look: Look;
   skin: number;
   rhythm: Rhythm | null;
+  /** Set when a check-in happened on another tab, so the card celebrates as it mounts. */
+  fresh?: boolean;
+  onCelebrated?: () => void;
   onBook: () => void;
 }) {
   const reduce = usePrefersReducedMotion();
+  // Below this height three perks push the card under the tab bar, so it keeps one.
+  const tight = useWindowDimensions().height < 800;
   const [picked, setPicked] = useState<number | null>(null);
   const [celebrate, setCelebrate] = useState<Stage | null>(null);
   const [burst, setBurst] = useState(0);
-  const seen = useRef(journey.unlocked);
+  const seen = useRef(fresh ? journey.unlocked - 1 : journey.unlocked);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const pop = useSharedValue(1);
@@ -255,14 +309,19 @@ export function JourneyTracker({
       setPicked(null);
       party();
       if (Platform.OS === "web" && cardRef.current) {
-        (cardRef.current as unknown as HTMLElement).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        (cardRef.current as unknown as HTMLElement).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
       }
-      const timer = setTimeout(() => setCelebrate(null), 4200);
       seen.current = journey.unlocked;
-      return () => clearTimeout(timer);
+      onCelebrated?.();
     }
     seen.current = journey.unlocked;
-  }, [journey.stages, journey.unlocked, party, reduce]);
+  }, [journey.stages, journey.unlocked, onCelebrated, party, reduce]);
+
+  useEffect(() => {
+    if (!celebrate) return;
+    const timer = setTimeout(() => setCelebrate(null), 4200);
+    return () => clearTimeout(timer);
+  }, [celebrate]);
 
   useEffect(() => {
     const x = Math.max(0, (journey.unlocked - 1) * (NODE + NODE_GAP));
@@ -270,101 +329,132 @@ export function JourneyTracker({
   }, [journey.unlocked, reduce]);
 
   const hero = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  const trailWidth = journey.unlocked * (NODE + NODE_GAP) + NODE / 2;
 
   return (
-    <View ref={cardRef} style={styles.card}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={["rgba(198,255,26,0.20)", "rgba(16,24,32,0)", "rgba(36,91,255,0.20)"]}
-        locations={[0, 0.5, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.head}>
-        <Animated.View style={hero}>
-          <HeroAvatar look={look} skin={skin} gear={journey.gear} legend={journey.legend} size={104} />
-        </Animated.View>
-        <View style={styles.headCopy}>
-          <Text kind="heading" accessibilityRole="header" aria-level={2}>
-            {journey.title}
-          </Text>
-          {celebrate ? (
-            <Rise style={styles.unlock}>
-              <PartyPopper color={color.onLime} size={16} strokeWidth={2.6} />
-              <Text kind="label" tone="onLime">{`${celebrate.title} unlocked!`}</Text>
-            </Rise>
-          ) : null}
-        </View>
-      </View>
-
-      <ScrollView ref={scroller} horizontal showsHorizontalScrollIndicator={false} style={styles.pathScroller} contentContainerStyle={styles.path}>
-        <View style={styles.trail} pointerEvents="none">
-          <View style={[styles.trailDone, { width: journey.unlocked * (NODE + NODE_GAP) + NODE / 2 }]} />
-        </View>
-        <View style={styles.nodeWrap}>
-          <View style={[styles.node, styles.nodeStart]}>
-            <Text kind="caption" tone="onLime">
-              Start
+    <LinearGradient colors={["rgba(198,255,26,0.7)", "rgba(36,91,255,0.7)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.rim}>
+      <View ref={cardRef} style={styles.card} testID="hero-card">
+        <Shell />
+        <Text kind="heading" accessibilityRole="header" aria-level={2} style={styles.srOnly}>
+          {journey.title}
+        </Text>
+        <View style={styles.head}>
+          <View style={[styles.stage, tight && styles.stageTight]}>
+            <Spotlight tint={TONE[streak.tone].spot} />
+            <Animated.View style={hero}>
+              <HeroAvatar look={look} skin={skin} gear={journey.gear} legend={journey.legend} size={tight ? 60 : 72} />
+            </Animated.View>
+          </View>
+          <View style={styles.headCopy}>
+            {celebrate ? (
+              <Rise style={styles.unlock}>
+                <PartyPopper color={color.onLime} size={16} strokeWidth={2.6} />
+                <Text kind="label" tone="onLime">{`${celebrate.title} unlocked!`}</Text>
+              </Rise>
+            ) : (
+              <StreakBadge streak={streak} />
+            )}
+            <Text kind="heading" style={tight && styles.messageTight}>
+              {streak.message}
             </Text>
           </View>
-          <Text kind="caption" tone="muted" align="center" style={styles.nodeLabel}>
-            You joined
-          </Text>
         </View>
-        {journey.stages.map((stage) => {
-          const state = stageState(stage, journey.unlocked);
-          return (
-            <Milestone
-              key={stage.index}
-              stage={stage}
-              state={state}
-              active={shown.index === stage.index}
-              eta={etaFor(stage.index, journey.unlocked, rhythm)}
-              bookLabel={journey.nextBooking.label}
-              reduce={reduce}
-              onPress={() => {
-                setPicked(stage.index);
-                if (state === "done") party();
-                else onBook();
-              }}
+
+        <ScrollView
+          ref={scroller}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.pathScroller}
+          contentContainerStyle={[styles.path, tight && styles.pathTight]}
+        >
+          <View style={styles.trail} pointerEvents="none">
+            <LinearGradient
+              colors={[color.lime, "#14D45E"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={[styles.trailDone, { width: trailWidth }]}
             />
-          );
-        })}
-      </ScrollView>
+          </View>
+          <View style={styles.nodeWrap}>
+            <View style={[styles.node, styles.nodeStart]}>
+              <Text kind="caption" tone="onLime">
+                Start
+              </Text>
+            </View>
+            <Text kind="caption" tone="muted" align="center" style={styles.nodeLabel}>
+              You joined
+            </Text>
+          </View>
+          {journey.stages.map((stage) => {
+            const state = stageState(stage, journey.unlocked);
+            return (
+              <Milestone
+                key={stage.index}
+                stage={stage}
+                state={state}
+                active={shown.index === stage.index}
+                eta={etaFor(stage.index, journey.unlocked, rhythm)}
+                bookLabel={journey.nextBooking.label}
+                reduce={reduce}
+                onPress={() => {
+                  setPicked(stage.index);
+                  if (state === "done") party();
+                  else onBook();
+                }}
+              />
+            );
+          })}
+        </ScrollView>
 
-      <StageCard journey={journey} stage={shown} state={shownState} onBook={onBook} />
+        <View style={styles.paperWrap}>
+          <StageCard journey={journey} stage={shown} state={shownState} tight={tight} onBook={onBook} />
+        </View>
 
-      {burst > 0 ? <Confetti key={burst} y={70} count={42} spread={190} /> : null}
-    </View>
+        {burst > 0 ? <Confetti key={burst} y={56} count={42} spread={190} /> : null}
+      </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  rim: { borderRadius: radius.image, padding: 1.5 },
   card: {
-    borderRadius: radius.image,
-    borderWidth: 1,
-    borderColor: "rgba(198,255,26,0.35)",
-    backgroundColor: color.card,
+    borderRadius: radius.image - 1.5,
+    backgroundColor: "#071428",
     overflow: "hidden",
-    paddingTop: space[4],
+    paddingTop: space[3],
     paddingBottom: space[3],
-    gap: space[3],
+    gap: space[2],
   },
+  grain: { ...StyleSheet.absoluteFill, width: "100%", height: "100%", opacity: 0.12 },
+  highlight: { position: "absolute", top: 0, left: space[5], right: space[5], height: 1 },
+  srOnly: { position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 },
   head: { flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[4] },
-  headCopy: { flex: 1, gap: space[2] },
+  stage: { width: 84, height: 96, alignItems: "center", justifyContent: "flex-end" },
+  stageTight: { width: 70, height: 80 },
+  messageTight: { fontSize: 18, lineHeight: 22 },
+  spot: { position: "absolute", left: -8, right: -8, top: 0, bottom: -6 },
+  headCopy: { flex: 1, gap: space[2], alignItems: "flex-start" },
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: space[3],
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+  },
   unlock: {
-    alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
     gap: space[2],
     paddingHorizontal: space[3],
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: radius.pill,
     backgroundColor: color.lime,
   },
   pathScroller: { flexGrow: 0 },
-  path: { paddingHorizontal: space[4], paddingVertical: space[2], gap: NODE_GAP, alignItems: "flex-start" },
+  path: { paddingHorizontal: space[4], paddingTop: space[2], paddingBottom: space[1], gap: NODE_GAP, alignItems: "flex-start" },
+  pathTight: { paddingTop: space[1], paddingBottom: 0 },
   trail: {
     position: "absolute",
     left: space[4] + NODE / 2,
@@ -372,61 +462,68 @@ const styles = StyleSheet.create({
     top: space[2] + NODE / 2 - 2,
     height: 4,
     borderRadius: 2,
-    backgroundColor: color.track,
+    backgroundColor: "rgba(255,255,255,0.10)",
   },
-  trailDone: { height: "100%", borderRadius: 2, backgroundColor: color.lime },
-  nodeWrap: { width: NODE, alignItems: "center", gap: space[1] },
-  node: { width: NODE, height: NODE, borderRadius: NODE / 2, alignItems: "center", justifyContent: "center", borderWidth: 2 },
+  trailDone: {
+    height: "100%",
+    borderRadius: 2,
+    shadowColor: color.lime,
+    shadowOpacity: 0.8,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  nodeWrap: { width: NODE, alignItems: "center", gap: 4 },
+  node: {
+    width: NODE,
+    height: NODE,
+    borderRadius: NODE / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    overflow: "visible",
+  },
+  nodeFill: { ...StyleSheet.absoluteFill, borderRadius: NODE / 2 },
+  shine: {
+    position: "absolute",
+    top: 6,
+    left: 10,
+    width: 14,
+    height: 7,
+    borderRadius: 7,
+    backgroundColor: "rgba(255,255,255,0.55)",
+    transform: [{ rotate: "-20deg" }],
+  },
   nodeStart: { backgroundColor: color.ink, borderColor: color.ink },
-  nodeDone: { backgroundColor: color.lime, borderColor: color.lime },
-  nodeNext: { backgroundColor: color.onLime, borderColor: color.lime },
-  nodeLocked: { backgroundColor: color.bg, borderColor: color.line },
-  nodeFinale: { backgroundColor: color.bg, borderColor: "rgba(198,255,26,0.55)", borderStyle: "dashed" },
+  nodeDone: {
+    borderColor: color.lime,
+    shadowColor: color.lime,
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  nodeNext: {
+    backgroundColor: color.onLime,
+    borderColor: color.lime,
+    shadowColor: color.lime,
+    shadowOpacity: 0.7,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  nodeLocked: { backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.16)" },
+  nodeFinale: { backgroundColor: "rgba(255,211,107,0.08)", borderColor: GOLD, borderStyle: "dashed" },
   nodeActive: { borderColor: color.ink },
   ring: { position: "absolute", width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 3, borderColor: color.lime },
-  nodeLabel: { width: NODE + NODE_GAP - 4 },
+  nodeLabel: { width: LABEL_W },
   eta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-    width: NODE + NODE_GAP - 4,
+    width: LABEL_W,
     paddingVertical: 2,
     borderRadius: radius.pill,
     backgroundColor: color.lime,
   },
   etaText: { fontSize: 11, lineHeight: 16 },
-  paper: {
-    marginHorizontal: space[3],
-    borderRadius: radius.card,
-    backgroundColor: color.ink,
-    overflow: "hidden",
-    padding: space[4],
-    gap: space[3],
-  },
-  glow: { position: "absolute", top: 0, left: 0, right: 0, height: 190 },
-  paperHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[2] },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: space[2],
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-    backgroundColor: color.onLime,
-  },
-  price: { flexDirection: "row", alignItems: "center", gap: space[3] },
-  paperInk: { color: color.onLime },
-  paperMuted: { color: PAPER_MUTED },
-  start: {
-    minHeight: layout.control,
-    borderRadius: radius.control,
-    backgroundColor: color.onLime,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: space[4],
-  },
-  startHover: { backgroundColor: "#12233D" },
-  perks: { gap: space[3], paddingTop: space[1] },
-  perk: { flexDirection: "row", alignItems: "center", gap: space[3] },
+  paperWrap: { paddingHorizontal: space[3] },
 });
