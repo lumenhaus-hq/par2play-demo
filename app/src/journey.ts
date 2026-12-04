@@ -354,7 +354,7 @@ export function perksFor(stage: Stage, booking: JourneyBooking): Perk[] {
     case "lessons":
       return [learn, { icon: "coach", text: "1:1 with a PGA coach" }, gear];
     case "bay":
-      return [learn, { icon: "crew", text: "Room for up to 6" }, gear];
+      return [learn, gear];
     case "juniors":
       return [learn, { icon: "coach", text: "A coach every week" }, gear];
     case "membership":

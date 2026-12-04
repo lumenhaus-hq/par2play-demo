@@ -2,7 +2,9 @@ import { useRouter } from "expo-router";
 import { CalendarDays, Clock, Sparkles, type LucideIcon } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { pointsLedger } from "../src/dashboard";
+import { journeyFor } from "../src/journey";
 import { MOCK_MEMBER } from "../src/member";
+import { DEFAULT_LOOK } from "../src/profile";
 import { useApp } from "../src/state";
 import { Button, ButtonRow, LoyaltyCard, Screen, SectionHeader } from "../src/ui";
 import { HeroAvatar } from "../src/ui/HeroAvatar";
@@ -15,12 +17,34 @@ function renewalOn(today: Date): string {
   return next.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** Taken from the plan lines: a daily bay hour, or the junior lesson cadence. */
-function sessionsFor(plan: string): string {
+/**
+ * Renewal and the daily hour belong to Unlimited practice.
+ * Other monthly plans keep their own cadence. Pay as you go only names itself.
+ */
+function accountFacts(plan: string, today: Date): { icon: LucideIcon; text: string }[] {
   const name = plan.toLowerCase();
-  if (name.includes("twice")) return "2 lessons a week";
-  if (name.includes("junior")) return "1 lesson a week";
-  return "1 hour a day";
+  if (name.includes("unlimited")) {
+    return [
+      { icon: Sparkles, text: plan },
+      { icon: CalendarDays, text: `Renews ${renewalOn(today)}` },
+      { icon: Clock, text: "1 hour a day" },
+    ];
+  }
+  if (name.includes("twice")) {
+    return [
+      { icon: Sparkles, text: plan },
+      { icon: CalendarDays, text: `Renews ${renewalOn(today)}` },
+      { icon: Clock, text: "2 lessons a week" },
+    ];
+  }
+  if (name.includes("junior")) {
+    return [
+      { icon: Sparkles, text: plan },
+      { icon: CalendarDays, text: `Renews ${renewalOn(today)}` },
+      { icon: Clock, text: "1 lesson a week" },
+    ];
+  }
+  return [{ icon: Sparkles, text: plan }];
 }
 
 function AccountRow({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
@@ -41,6 +65,7 @@ export default function SettingsScreen() {
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const points = state.member?.points ?? MOCK_MEMBER.points;
   const ledger = pointsLedger(state.booking);
+  const journey = journeyFor(name, state.profile, state.attended);
   return (
     <Screen
       title="Settings"
@@ -60,14 +85,21 @@ export default function SettingsScreen() {
       }
     >
       <View style={styles.account}>
-        <HeroAvatar look={state.profile.look ?? "her"} skin={state.profile.skin} gear={[]} size={64} float={false} />
+        <HeroAvatar
+          look={state.profile.look ?? DEFAULT_LOOK}
+          skin={state.profile.skin}
+          gear={journey.gear}
+          legend={journey.legend}
+          size={64}
+          float={false}
+        />
         <View style={styles.accountBody}>
           <Text kind="heading" accessibilityRole="header" aria-level={2}>
             {name}
           </Text>
-          <AccountRow icon={Sparkles} text={plan} />
-          <AccountRow icon={CalendarDays} text={`Renews ${renewalOn(today)}`} />
-          <AccountRow icon={Clock} text={sessionsFor(plan)} />
+          {accountFacts(plan, today).map((fact) => (
+            <AccountRow key={fact.text} icon={fact.icon} text={fact.text} />
+          ))}
         </View>
       </View>
       <View style={styles.section}>

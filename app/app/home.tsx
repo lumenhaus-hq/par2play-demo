@@ -9,6 +9,7 @@ import { offerFeatures, sessionFeatures } from "../src/features";
 import { journeyFor, streakFor } from "../src/journey";
 import { isCheckoutId } from "../src/offers";
 import { photos } from "../src/photos";
+import { DEFAULT_LOOK } from "../src/profile";
 import { formatPoints } from "../src/points";
 import { recommendationAt, recommendationsFor, type Recommendation } from "../src/recommend";
 import { useApp } from "../src/state";
@@ -170,7 +171,7 @@ export default function HomeScreen() {
         <JourneyTracker
           journey={journey}
           streak={streak}
-          look={state.profile.look ?? "him"}
+          look={state.profile.look ?? DEFAULT_LOOK}
           skin={state.profile.skin}
           rhythm={state.profile.rhythm}
           fresh={fresh}
