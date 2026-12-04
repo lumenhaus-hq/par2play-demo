@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BASE_STAGES, bookingFor, etaFor, journeyFor, starterIsLesson } from "./journey";
+import { BASE_STAGES, bookingFor, etaFor, journeyFor, starterIsLesson, streakFor } from "./journey";
 import { STARTER_VARIANT } from "./points";
 import { emptyProfile, type Profile } from "./profile";
 
@@ -66,12 +66,13 @@ describe("hero journey", () => {
     const fresh = journeyFor("Mason", profile({ experience: "regular", handicap: 12, intent: "improve", focus: ["short-game"] }), 0);
     assert.equal(fresh.nextBooking.price, "Free");
     assert.equal(fresh.nextBooking.was, 100);
-    assert.deepEqual(fresh.nextPerks.map((perk) => perk.icon), ["learn", "coach", "data", "gear"]);
-    assert.equal(fresh.nextPerks[3]!.text, "Unlocks the starter iron");
+    assert.deepEqual(fresh.nextPerks.map((perk) => perk.icon), ["learn", "coach", "gear"]);
+    assert.equal(fresh.nextPerks[2]!.text, "Unlocks the starter iron");
     const rookie = journeyFor("Mason", profile({ intent: "improve", focus: ["short-game"] }), 1);
     assert.equal(rookie.nextBooking.price, "$100");
     assert.equal(rookie.nextPerks[0]!.text, "Chips and pitches inside 50 yards");
-    assert.equal(rookie.nextPerks[2]!.text, "Earn 100 pts");
+    assert.equal(rookie.nextBooking.per[1], "Earn 100 pts");
+    assert.ok(rookie.nextPerks.length <= 3);
   });
 
   it("says how far away each milestone is at their rhythm", () => {
@@ -81,5 +82,13 @@ describe("hero journey", () => {
     assert.equal(etaFor(8, 1, null), "7 wks away");
     assert.equal(etaFor(4, 1, "twice-month"), "6 wks away");
     assert.equal(etaFor(8, 0, "monthly"), "7 mo away");
+  });
+
+  it("cheers the streak by how hot it is", () => {
+    assert.deepEqual(streakFor(1, 0, "Mason"), { tone: "start", weeks: 1, message: "Let's get you started, Mason" });
+    assert.equal(streakFor(2, 1, "Mason").tone, "warm");
+    assert.equal(streakFor(3, 4, "Mason").message, "You're on fire, Mason. Keep going");
+    assert.equal(streakFor(0, 2, "Mason").tone, "cold");
+    assert.equal(streakFor(-1, 2, "Mason").weeks, 0);
   });
 });

@@ -293,7 +293,7 @@ export function bookingFor(index: number, profile: Profile): JourneyBooking {
           label: "Book your free first lesson",
           detail: `Free · ${CATALOG.lessons.minutes} min, 1:1`,
           price: "Free",
-          per: ["first lesson", `${CATALOG.lessons.minutes} min, 1:1`],
+          per: [`first lesson · ${CATALOG.lessons.minutes} min`, "Every swing measured"],
           was: CATALOG.lessons.amount,
         }
       : {
@@ -312,14 +312,14 @@ export function bookingFor(index: number, profile: Profile): JourneyBooking {
     label: "Book a lesson",
     detail: `$${CATALOG.lessons.amount} · ${CATALOG.lessons.minutes} min`,
     price: `$${CATALOG.lessons.amount}`,
-    per: ["per lesson", `${CATALOG.lessons.minutes} min, 1:1`],
+    per: [`per lesson · ${CATALOG.lessons.minutes} min`, `Earn ${CATALOG.lessons.amount} pts`],
   };
   const bay: JourneyBooking = {
     product: "bay",
     label: "Book a bay",
     detail: `$${CATALOG.bay.amount} an hour`,
     price: `$${CATALOG.bay.amount}`,
-    per: ["per bay hour", "up to 6 golfers"],
+    per: ["per bay hour", `Earn ${CATALOG.bay.amount} pts`],
   };
   switch (profile.intent) {
     case "kid":
@@ -328,7 +328,7 @@ export function bookingFor(index: number, profile: Profile): JourneyBooking {
         label: "Book a junior lesson",
         detail: `$${CATALOG.juniors.amount} a month, weekly`,
         price: `$${CATALOG.juniors.amount}`,
-        per: ["per month", "weekly coaching"],
+        per: ["per month, weekly", `Earn ${CATALOG.juniors.amount} pts`],
       };
     case "fun":
       return { ...bay, label: profile.company === "friends" || profile.company === "coworkers" ? `Book a bay with ${crew(profile.company)}` : bay.label };
@@ -344,25 +344,19 @@ export function bookingFor(index: number, profile: Profile): JourneyBooking {
   }
 }
 
-/** What the next session gives them, as short list lines. */
+/** What the next session gives them: what they learn, one session fact, and the gear. Three lines, so the card fits one view. */
 export function perksFor(stage: Stage, booking: JourneyBooking): Perk[] {
   const gear: Perk = { icon: "gear", text: stage.gear ? `Unlocks the ${stage.gearLabel.toLowerCase()}` : `Unlocks ${stage.gearLabel.toLowerCase()}` };
   const learn: Perk = { icon: "learn", text: stage.learn };
-  const earn = (amount: number): Perk => ({ icon: "points", text: `Earn ${amount} pts` });
   switch (booking.product) {
     case "swing-evaluation":
-      return [learn, { icon: "data", text: "Launch data on every swing" }, { icon: "time", text: booking.per[1] }, gear];
+      return [learn, { icon: "data", text: "Launch data on every swing" }, gear];
     case "lessons":
-      return [
-        learn,
-        { icon: "coach", text: "1:1 with a PGA coach" },
-        booking.variant === STARTER_VARIANT ? { icon: "data", text: "Every swing measured" } : earn(CATALOG.lessons.amount),
-        gear,
-      ];
+      return [learn, { icon: "coach", text: "1:1 with a PGA coach" }, gear];
     case "bay":
-      return [learn, { icon: "crew", text: "Room for up to 6" }, earn(CATALOG.bay.amount), gear];
+      return [learn, { icon: "crew", text: "Room for up to 6" }, gear];
     case "juniors":
-      return [learn, { icon: "coach", text: "A coach every week" }, earn(CATALOG.juniors.amount), gear];
+      return [learn, { icon: "coach", text: "A coach every week" }, gear];
     case "membership":
     case "members-day":
       return [learn, gear];
@@ -418,4 +412,30 @@ export function journeyFor(name: string, profile: Profile, attended: number): Jo
     gear: stages.slice(0, unlocked).flatMap((stage) => (stage.gear ? [stage.gear] : [])),
     legend: Math.max(0, unlocked - BASE.length),
   };
+}
+
+export type StreakTone = "start" | "warm" | "fire" | "cold";
+export type Streak = { tone: StreakTone; weeks: number; message: string };
+
+/**
+ * The hero card's header. `weeks` is the run of weeks with a session, from this week on;
+ * `attended` is sessions checked in so far.
+ */
+export function streakFor(weeks: number, attended: number, name: string): Streak {
+  const run = Math.max(0, Math.floor(weeks));
+  const tone: StreakTone = attended <= 0 ? "start" : run >= 3 ? "fire" : run >= 1 ? "warm" : "cold";
+  switch (tone) {
+    case "start":
+      return { tone, weeks: run, message: `Let's get you started, ${name}` };
+    case "warm":
+      return { tone, weeks: run, message: "Way to go on getting started" };
+    case "fire":
+      return { tone, weeks: run, message: `You're on fire, ${name}. Keep going` };
+    case "cold":
+      return { tone, weeks: run, message: "Your bay misses you" };
+    default: {
+      const exhaustive: never = tone;
+      return exhaustive;
+    }
+  }
 }
