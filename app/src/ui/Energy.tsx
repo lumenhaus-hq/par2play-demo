@@ -8,7 +8,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, Defs, LinearGradient as SvgLinear, Path, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, G, LinearGradient as SvgLinear, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { usePrefersReducedMotion } from "../motion";
 import { color } from "./tokens";
 
@@ -55,6 +55,62 @@ function Orb({ tint, alpha, size, left, top, drift, ms, reduce }: (typeof ORBS)[
   );
 }
 
+const GREEN = { x: 80, y: 40 } as const;
+
+/** One wobbly ring around the green, like a contour on a course map. */
+function contour(radius: number, seed: number): string {
+  const points = Array.from({ length: 48 }, (_, step) => {
+    const angle = (step / 48) * Math.PI * 2;
+    const wobble = 1 + 0.09 * Math.sin(angle * 3 + seed) + 0.05 * Math.sin(angle * 5 - seed * 1.7);
+    const x = GREEN.x + Math.cos(angle) * radius * wobble;
+    const y = GREEN.y + Math.sin(angle) * radius * wobble * 1.15;
+    return `${step === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`;
+  });
+  return `${points.join(" ")} Z`;
+}
+
+const CONTOURS = [6, 11, 17, 24, 32, 41, 51, 62, 74, 87].map((radius, index) => contour(radius, index * 0.9));
+const STRIPES = Array.from({ length: 14 }, (_, index) => index);
+
+/** Mown fairway stripes and course-map contours rising to a flagged green, where the ball flight lands. */
+function Course({ strong }: { strong: boolean }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice">
+      <Defs>
+        <RadialGradient id={`green${id}`} cx={`${GREEN.x}%`} cy={`${GREEN.y / 2}%`} r="60%">
+          <Stop offset="0" stopColor={color.lime} stopOpacity={strong ? 0.2 : 0.16} />
+          <Stop offset="0.35" stopColor="#14D45E" stopOpacity={0.07} />
+          <Stop offset="1" stopColor="#14D45E" stopOpacity={0} />
+        </RadialGradient>
+        <SvgLinear id={`fade${id}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#14D45E" stopOpacity={0.07} />
+          <Stop offset="1" stopColor="#14D45E" stopOpacity={0.015} />
+        </SvgLinear>
+      </Defs>
+      <G transform="rotate(-24 50 100)">
+        {STRIPES.map((index) =>
+          index % 2 === 0 ? <Rect key={index} x={-60 + index * 16} y={-80} width={8} height={360} fill={`url(#fade${id})`} /> : null,
+        )}
+      </G>
+      <Rect x={0} y={0} width={100} height={200} fill={`url(#green${id})`} />
+      {CONTOURS.map((d, index) => (
+        <Path
+          key={index}
+          d={d}
+          fill="none"
+          stroke={index < 3 ? color.lime : "#8FB8FF"}
+          strokeOpacity={index < 3 ? 0.22 : Math.max(0.05, 0.16 - index * 0.012)}
+          strokeWidth={index < 3 ? 0.35 : 0.25}
+        />
+      ))}
+      <Circle cx={GREEN.x} cy={GREEN.y} r={1.1} fill="#020806" fillOpacity={0.9} />
+      <Path d={`M ${GREEN.x} ${GREEN.y} L ${GREEN.x} ${GREEN.y - 11}`} stroke={color.ink} strokeOpacity={0.55} strokeWidth={0.35} />
+      <Path d={`M ${GREEN.x} ${GREEN.y - 11} L ${GREEN.x + 5.5} ${GREEN.y - 9.2} L ${GREEN.x} ${GREEN.y - 7.4} Z`} fill={color.lime} fillOpacity={0.75} />
+    </Svg>
+  );
+}
+
 /** Ball flight across the screen, drawn once per mount. */
 function Flight({ reduce, strong }: { reduce: boolean; strong: boolean }) {
   const id = useId().replace(/:/g, "");
@@ -73,7 +129,7 @@ function Flight({ reduce, strong }: { reduce: boolean; strong: boolean }) {
             <Stop offset="1" stopColor={color.lime} stopOpacity={strong ? 0.85 : 0.6} />
           </SvgLinear>
         </Defs>
-        <Path d="M -8 196 C 20 96, 58 28, 112 46" stroke={`url(#trail${id})`} strokeWidth={0.7} fill="none" strokeLinecap="round" />
+        <Path d="M -8 196 C 14 96, 50 22, 80 38" stroke={`url(#trail${id})`} strokeWidth={0.8} fill="none" strokeLinecap="round" />
         <Path
           d="M -8 206 C 26 120, 66 60, 112 78"
           stroke={color.lime}
@@ -83,17 +139,18 @@ function Flight({ reduce, strong }: { reduce: boolean; strong: boolean }) {
           fill="none"
           strokeLinecap="round"
         />
-        <Circle cx="93" cy="41" r="1.6" fill={color.lime} fillOpacity={strong ? 0.9 : 0.7} />
+        <Circle cx="77.5" cy="38.6" r="1.4" fill={color.ink} fillOpacity={strong ? 0.95 : 0.8} />
       </Svg>
     </Animated.View>
   );
 }
 
-/** The lively layer behind every screen: drifting glow plus a ball-flight arc. */
+/** The lively layer behind every screen: a course map, drifting glow and a ball flight onto the green. */
 export function Energy({ strong = false }: { strong?: boolean }) {
   const reduce = usePrefersReducedMotion();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Course strong={strong} />
       {ORBS.map((orb) => (
         <Orb key={orb.tint} {...orb} reduce={reduce} />
       ))}

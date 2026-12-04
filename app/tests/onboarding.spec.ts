@@ -99,7 +99,7 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await settle(page, info, "02-welcome", "Work your way to your first birdie, then hole in one!");
   await expect(page.getByText("First birdie", { exact: true })).toBeVisible();
   await expect(page.getByText("4.9 on Google · 152 reviews")).toBeVisible();
-  await visibleButton(page, "Watch the tour").click();
+  await visibleButton(page, "Get Swinging!").click();
 
   await settle(page, info, "03-tour", "Inside Par2Play Somerset");
   await expect(page.locator("video")).toHaveCount(1);

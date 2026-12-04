@@ -121,7 +121,7 @@ export default function WelcomeScreen() {
           </Rise>
 
           <Rise delay={TRACK_START_MS + 120} style={styles.actions}>
-            <Button label="Watch the tour" onPress={() => router.push("/tour")} />
+            <Button label="Get Swinging!" onPress={() => router.push("/tour")} />
             <Button label="Sign in" variant="secondary" onPress={() => router.push("/sign-in")} />
           </Rise>
         </View>
