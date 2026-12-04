@@ -31,6 +31,7 @@ export function Screen({
   belowTitle,
   edgeFooter = false,
   scrollKey,
+  showTitle = true,
 }: {
   title: string;
   /** Small line above the title, e.g. a greeting. */
@@ -53,6 +54,8 @@ export function Screen({
   edgeFooter?: boolean;
   /** The body scrolls back to the top whenever this changes, e.g. on a tab switch. */
   scrollKey?: string;
+  /** Home draws its own title row. The `title` string is unused on screen. */
+  showTitle?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -113,6 +116,7 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             tabIndex={0}
           >
+            {showTitle ? (
             <Rise>
               {kicker ? (
                 <View style={styles.kicker}>
@@ -130,12 +134,13 @@ export function Screen({
                 </View>
               ) : null}
             </Rise>
+            ) : null}
             {belowTitle ? (
               <Rise delay={60} style={styles.below}>
                 {belowTitle}
               </Rise>
             ) : null}
-            <Rise delay={80} style={styles.body}>
+            <Rise delay={80} style={[styles.body, !showTitle && styles.bodyTight]}>
               {children}
             </Rise>
           </ScrollView>
@@ -169,6 +174,7 @@ const styles = StyleSheet.create({
   below: { marginTop: space[4] },
   center: { flexGrow: 1, justifyContent: "center" },
   body: { marginTop: space[5], gap: space[3] },
+  bodyTight: { marginTop: space[2] },
   footer: { paddingHorizontal: layout.pad, paddingTop: space[2] },
   edgeFooter: { paddingTop: 0 },
 });

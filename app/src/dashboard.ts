@@ -25,6 +25,14 @@ export function greetingFor(now: Date): string {
   return "Good evening";
 }
 
+/** Monday through Sunday of the week that contains `today`. */
+export function calendarWeek(today: Date): Date[] {
+  const start = startOfDay(today);
+  const mondayOffset = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - mondayOffset);
+  return Array.from({ length: 7 }, (_, index) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + index));
+}
+
 /** Today and the next `count - 1` days. */
 export function weekStrip(today: Date, count = 5): Date[] {
   const start = startOfDay(today);

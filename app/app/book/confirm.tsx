@@ -16,7 +16,7 @@ function one(value: string | string[] | undefined): string | undefined {
   return (Array.isArray(value) ? value[0] : value) || undefined;
 }
 
-/** "Tue · 9:00am" keeps the clock; the day comes from the day picker. */
+/** "Tue · 6:00pm" keeps the clock; the day comes from the day picker. */
 function clockOf(label: string): string {
   const parts = label.split("·");
   return (parts[1] ?? label).trim();

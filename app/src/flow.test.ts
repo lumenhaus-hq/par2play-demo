@@ -11,7 +11,7 @@ import {
   stepsFor,
 } from "./flow";
 import { ageOn, emptyProfile, isUnder18, type Profile } from "./profile";
-import { slotsFor } from "./slots";
+import { SLOTS, slotsFor, slotWithinHours } from "./slots";
 
 const today = new Date(2026, 11, 3);
 
@@ -98,12 +98,19 @@ describe("onboarding steps", () => {
 });
 
 describe("slots", () => {
-  it("uses the windows they picked", () => {
+  it("uses the windows they picked, inside 10am to 10pm, and opens the demo on 6:00pm", () => {
     assert.deepEqual(
       slotsFor(["weekday-evenings"]).map((slot) => slot.label),
       ["Tue · 6:00pm", "Wed · 7:00pm", "Thu · 5:30pm"],
     );
-    assert.equal(slotsFor([]).length, 3);
+    const open = slotsFor([]);
+    assert.equal(open.length, 3);
+    assert.equal(open[0]?.label, "Tue · 6:00pm");
+    const every = Object.values(SLOTS).flat();
+    assert.ok(every.every((slot) => slotWithinHours(slot.label)));
+    assert.equal(slotWithinHours("Fri · 9:00am"), false);
+    assert.equal(slotWithinHours("Thu · 8:30am"), false);
+    assert.equal(slotWithinHours("Fri · 6:00pm"), true);
   });
 });
 

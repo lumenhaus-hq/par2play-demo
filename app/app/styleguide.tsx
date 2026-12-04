@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { journeyFor } from "../src/journey";
-import { emptyProfile } from "../src/profile";
 import { HeroAvatar } from "../src/ui/HeroAvatar";
+import { SkillBadge } from "../src/ui/SkillBadge";
 import {
   Button,
   ButtonRow,
@@ -86,7 +85,7 @@ export default function StyleGuideScreen() {
         cta={{ label: "Get started", onPress: () => undefined }}
         items={[
           { icon: "coach", text: "1:1 with a PGA coach" },
-          { icon: "gear", text: "Unlocks the tour cap" },
+          { icon: "learn", text: "Earn the Shape Shifter badge" },
         ]}
       />
       <ChoiceChip label="Weekends" selected={on} onPress={() => setOn((value) => !value)} />
@@ -94,16 +93,16 @@ export default function StyleGuideScreen() {
       <Chip label="Active" tone="dark" />
       <Toggle label="Remind me" body="A note on this device." on={on} onChange={setOn} />
       <Text kind="heading">Hero avatars</Text>
-      {(["her", "him"] as const).map((look) => (
-        <View key={look} style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11].map((attended) => {
-            const journey = journeyFor("Ava", emptyProfile(), attended);
-            return (
-              <HeroAvatar key={attended} look={look} skin={attended % 4} gear={journey.gear} legend={journey.legend} size={70} float={false} />
-            );
-          })}
-        </View>
-      ))}
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <HeroAvatar look="her" skin={2} size={88} float={false} />
+        <HeroAvatar look="him" skin={1} size={88} float={false} />
+      </View>
+      <Text kind="heading">Skill badges</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {Array.from({ length: 9 }, (_, index) => (
+          <SkillBadge key={index} stage={index + 1} state={index < 4 ? "earned" : index === 4 ? "next" : "locked"} width={56} />
+        ))}
+      </View>
     </Screen>
   );
 }

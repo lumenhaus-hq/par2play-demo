@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { CalendarDays, Clock, Sparkles, type LucideIcon } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { pointsLedger } from "../src/dashboard";
-import { journeyFor } from "../src/journey";
 import { MOCK_MEMBER } from "../src/member";
 import { DEFAULT_LOOK } from "../src/profile";
 import { useApp } from "../src/state";
@@ -65,7 +64,6 @@ export default function SettingsScreen() {
   const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const points = state.member?.points ?? MOCK_MEMBER.points;
   const ledger = pointsLedger(state.booking);
-  const journey = journeyFor(name, state.profile, state.attended);
   return (
     <Screen
       title="Settings"
@@ -85,14 +83,7 @@ export default function SettingsScreen() {
       }
     >
       <View style={styles.account}>
-        <HeroAvatar
-          look={state.profile.look ?? DEFAULT_LOOK}
-          skin={state.profile.skin}
-          gear={journey.gear}
-          legend={journey.legend}
-          size={64}
-          float={false}
-        />
+        <HeroAvatar look={state.profile.look ?? DEFAULT_LOOK} skin={state.profile.skin} size={64} float={false} />
         <View style={styles.accountBody}>
           <Text kind="heading" accessibilityRole="header" aria-level={2}>
             {name}
