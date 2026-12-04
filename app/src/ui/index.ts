@@ -6,6 +6,7 @@ export { Card } from "./Card";
 export { DisplayTitle } from "./DisplayTitle";
 export { ChoiceChip, Chip } from "./Chip";
 export { BackgroundFilm, TourFilm } from "./Film";
+export { FeatureGrid, FlipCard } from "./FlipCard";
 export { ForYouRail } from "./ForYouRail";
 export { GrainBackdrop } from "./GrainBackdrop";
 export { IconButton } from "./IconButton";

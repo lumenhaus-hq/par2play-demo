@@ -22,6 +22,7 @@ export function Text({
   children,
   accessibilityRole,
   accessibilityLabel,
+  numberOfLines,
   ...aria
 }: {
   kind?: Kind;
@@ -32,6 +33,7 @@ export function Text({
   children?: ReactNode;
   accessibilityRole?: "header" | "alert" | "text";
   accessibilityLabel?: string;
+  numberOfLines?: number;
   "aria-level"?: number;
 }) {
   return (
@@ -39,6 +41,7 @@ export function Text({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       aria-level={aria["aria-level"]}
+      numberOfLines={numberOfLines}
       style={[
         scale[kind],
         {

@@ -168,6 +168,17 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await expect(page.getByRole("progressbar", { name: "Points toward the next bay hour" })).toBeVisible();
   await expect(page.getByText("170 / 210 pts")).toBeVisible();
   await expect(page.getByText("590 points", { exact: true })).toHaveCount(0);
+  const weekFlip = page.getByRole("button", { name: "Show week in numbers" });
+  await weekFlip.click();
+  await expect(weekFlip).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Your week in numbers")).toBeVisible();
+  await expect(page.getByText("minutes booked", { exact: true })).toBeVisible();
+  if (info.project.name === "phone") {
+    await expectContrast(page);
+    await page.screenshot({ path: path.join(shots, "11b-home-flipped.png") });
+  }
+  await weekFlip.click();
+  await expect(page.getByText("Your week in numbers")).toHaveCount(0);
   await visibleButton(page, "Settings").click();
   await settle(page, info, "12-settings", "Settings");
   await expect(page.getByText("590 points", { exact: true })).toBeVisible();
@@ -250,6 +261,19 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await expect(page.getByText("with Nick Schiavo", { exact: false })).toBeVisible();
   await visibleButton(page, "Book").click();
   await settle(page, info, "18-book-hub", "Book");
+  const lessonsFlip = page.getByRole("button", { name: "Show Lessons details" });
+  await lessonsFlip.scrollIntoViewIfNeeded();
+  await lessonsFlip.click();
+  await expect(page.getByText("on the 10 pack")).toBeVisible();
+  await expect(page.getByText("$250", { exact: true })).toBeVisible();
+  await expect(page.getByText("pts on the pack")).toBeVisible();
+  await expect(page.locator("[inert]").filter({ hasText: "1:1 with a PGA coach" })).toHaveCount(1);
+  if (info.project.name === "phone") {
+    await expectContrast(page);
+    await page.screenshot({ path: path.join(shots, "18b-book-flipped.png") });
+  }
+  await lessonsFlip.click();
+  await expect(page.getByText("on the 10 pack")).toHaveCount(0);
   await page.getByRole("button", { name: /^Lessons/ }).click();
   await settle(page, info, "19-lessons", "Lessons");
   const warmUp = page.getByRole("button", { name: /^2\s*Ease into it/ });
