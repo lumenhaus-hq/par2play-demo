@@ -228,6 +228,7 @@ function StageCard({
     return (
       <PaperCard
         compact
+        level={3}
         title={stage.title}
         titleIcon={<PartyPopper color={color.onLime} size={18} strokeWidth={2.4} />}
         glow={GLOW_WON}
@@ -246,6 +247,7 @@ function StageCard({
   return (
     <PaperCard
       compact
+      level={3}
       title={stage.title}
       glow={GLOW_NEXT}
       value={booking.price}

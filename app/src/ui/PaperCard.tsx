@@ -66,6 +66,7 @@ export function PaperCard({
   items,
   glow = GLOW_NEXT,
   compact = false,
+  level = 2,
   children,
   style,
 }: {
@@ -80,6 +81,8 @@ export function PaperCard({
   items?: readonly CardItem[];
   glow?: readonly string[];
   compact?: boolean;
+  /** Heading level of the title, so cards nest under the screen's outline. */
+  level?: 2 | 3;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -93,7 +96,7 @@ export function PaperCard({
         style={[styles.glow, compact && styles.glowCompact]}
       />
       <View style={styles.head}>
-        <Text kind="heading" tone="onLime" style={styles.flex}>
+        <Text kind="heading" tone="onLime" accessibilityRole="header" aria-level={level} style={styles.flex}>
           {title}
         </Text>
         {titleIcon}
