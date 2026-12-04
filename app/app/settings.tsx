@@ -1,11 +1,13 @@
 import { useRouter } from "expo-router";
+import { CalendarDays, Clock, Sparkles, type LucideIcon } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { pointsLedger } from "../src/dashboard";
 import { MOCK_MEMBER } from "../src/member";
 import { useApp } from "../src/state";
-import { Button, ButtonRow, LoyaltyCard, PaperCard, Screen, SectionHeader } from "../src/ui";
+import { Button, ButtonRow, LoyaltyCard, Screen, SectionHeader } from "../src/ui";
 import { HeroAvatar } from "../src/ui/HeroAvatar";
-import { space } from "../src/ui/tokens";
+import { Text } from "../src/ui/Text";
+import { color, radius, space } from "../src/ui/tokens";
 
 /** Membership bills monthly, so the renewal is one month from today. */
 function renewalOn(today: Date): string {
@@ -19,6 +21,17 @@ function sessionsFor(plan: string): string {
   if (name.includes("twice")) return "2 lessons a week";
   if (name.includes("junior")) return "1 lesson a week";
   return "1 hour a day";
+}
+
+function AccountRow({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
+  return (
+    <View style={styles.row}>
+      <Icon color={color.lime} size={16} strokeWidth={2.4} />
+      <Text kind="label" style={styles.rowText}>
+        {text}
+      </Text>
+    </View>
+  );
 }
 
 export default function SettingsScreen() {
@@ -46,18 +59,16 @@ export default function SettingsScreen() {
         </ButtonRow>
       }
     >
-      <View style={styles.identity}>
-        <HeroAvatar look={state.profile.look ?? "her"} skin={state.profile.skin} gear={[]} size={72} float={false} />
-        <PaperCard
-          compact
-          title={name}
-          style={styles.who}
-          items={[
-            { icon: "star", text: plan },
-            { icon: "calendar", text: `Renews ${renewalOn(today)}` },
-            { icon: "time", text: sessionsFor(plan) },
-          ]}
-        />
+      <View style={styles.account}>
+        <HeroAvatar look={state.profile.look ?? "her"} skin={state.profile.skin} gear={[]} size={64} float={false} />
+        <View style={styles.accountBody}>
+          <Text kind="heading" accessibilityRole="header" aria-level={2}>
+            {name}
+          </Text>
+          <AccountRow icon={Sparkles} text={plan} />
+          <AccountRow icon={CalendarDays} text={`Renews ${renewalOn(today)}`} />
+          <AccountRow icon={Clock} text={sessionsFor(plan)} />
+        </View>
       </View>
       <View style={styles.section}>
         <SectionHeader title="Loyalty card" />
@@ -68,7 +79,18 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  identity: { flexDirection: "row", alignItems: "center", gap: space[3] },
-  who: { flex: 1 },
+  account: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space[4],
+    backgroundColor: color.card,
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: radius.card,
+    padding: space[4],
+  },
+  accountBody: { flex: 1, gap: space[2] },
+  row: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  rowText: { flex: 1 },
   section: { marginTop: space[3], gap: space[3] },
 });

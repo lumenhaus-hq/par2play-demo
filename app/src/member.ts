@@ -1,7 +1,7 @@
 import { STARTING_POINTS } from "./points";
 
 export const MOCK_MEMBER = {
-  name: "Mason",
+  name: "Atul",
   plan: "Unlimited Practice",
   points: STARTING_POINTS,
 } as const;

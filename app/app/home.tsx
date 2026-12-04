@@ -149,8 +149,8 @@ export default function HomeScreen() {
 
   return (
     <Screen
-      kicker={`${greetingFor(today)}, ${name}`}
-      title="Ready for your next stage?"
+      title={`${greetingFor(today)}, ${name}`}
+      accent={name}
       hideBack
       headerRight={<PointsWallet points={points} onPress={() => router.push("/settings")} />}
       edgeFooter

@@ -79,7 +79,8 @@ export function initialPersisted(): Persisted {
     booking: null,
     offer: null,
     onboardingComplete: false,
-    attended: 0,
+    // The demo member has already finished four stages, so Home opens on the fire streak.
+    attended: 4,
   };
 }
 

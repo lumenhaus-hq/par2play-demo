@@ -7,7 +7,6 @@ import Animated, {
   cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
   withSequence,
   withSpring,
   withTiming,
@@ -32,10 +31,15 @@ const GOLD = "#FFD36B";
 const grain = require("../../assets/grain.png");
 
 /** Badge fills are bright enough that navy type on them clears 7:1 at both ends. */
-const TONE: Record<StreakTone, { icon: LucideIcon; fill: readonly [string, string]; spot: string; label: (weeks: number) => string }> = {
+const TONE: Record<StreakTone, { icon: LucideIcon; fill: readonly [string, string]; spot: string; label: (streak: Streak) => string }> = {
   start: { icon: Hand, fill: [color.ink, color.lime], spot: "#C6FF1A", label: () => "Day one" },
-  warm: { icon: ThumbsUp, fill: [color.lime, "#8FE04A"], spot: "#C6FF1A", label: (weeks) => `${weeks} wk streak` },
-  fire: { icon: Flame, fill: ["#FFD36B", "#FF8A3D"], spot: "#FF8A3D", label: (weeks) => `${weeks} wk streak` },
+  warm: { icon: ThumbsUp, fill: [color.lime, "#8FE04A"], spot: "#C6FF1A", label: (streak) => `${streak.weeks} wk streak` },
+  fire: {
+    icon: Flame,
+    fill: ["#FFD36B", "#FF8A3D"],
+    spot: "#FF8A3D",
+    label: (streak) => `🔥 ${streak.lessons} ${streak.lessons === 1 ? "lesson" : "lessons"}`,
+  },
   cold: { icon: Snowflake, fill: ["#E3F2FF", "#8FD3FF"], spot: "#8FD3FF", label: () => "Streak paused" },
 };
 
@@ -109,9 +113,9 @@ function StreakBadge({ streak }: { streak: Streak }) {
   const Icon = tone.icon;
   return (
     <LinearGradient colors={tone.fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
-      <Icon color={color.onLime} size={16} strokeWidth={2.6} />
+      {streak.tone === "fire" ? null : <Icon color={color.onLime} size={16} strokeWidth={2.6} />}
       <Text kind="label" tone="onLime">
-        {tone.label(streak.weeks)}
+        {tone.label(streak)}
       </Text>
     </LinearGradient>
   );
@@ -125,7 +129,10 @@ function NextRing({ reduce }: { reduce: boolean }) {
       pulse.value = 0;
       return;
     }
-    pulse.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1, false);
+    pulse.value = withSequence(
+      withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }),
+      withTiming(0.35, { duration: 500, easing: Easing.out(Easing.cubic) }),
+    );
     return () => cancelAnimation(pulse);
   }, [pulse, reduce]);
   const ring = useAnimatedStyle(() => ({ opacity: 0.7 * (1 - pulse.value), transform: [{ scale: 1 + pulse.value * 0.45 }] }));

@@ -415,24 +415,25 @@ export function journeyFor(name: string, profile: Profile, attended: number): Jo
 }
 
 export type StreakTone = "start" | "warm" | "fire" | "cold";
-export type Streak = { tone: StreakTone; weeks: number; message: string };
+export type Streak = { tone: StreakTone; weeks: number; lessons: number; message: string };
 
 /**
  * The hero card's header. `weeks` is the run of weeks with a session, from this week on;
- * `attended` is sessions checked in so far.
+ * `attended` is sessions checked in so far. Four finished lessons is already on fire.
  */
 export function streakFor(weeks: number, attended: number, name: string): Streak {
   const run = Math.max(0, Math.floor(weeks));
-  const tone: StreakTone = attended <= 0 ? "start" : run >= 3 ? "fire" : run >= 1 ? "warm" : "cold";
+  const lessons = Math.max(0, Math.floor(attended));
+  const tone: StreakTone = lessons <= 0 ? "start" : run >= 3 || lessons >= 4 ? "fire" : run >= 1 ? "warm" : "cold";
   switch (tone) {
     case "start":
-      return { tone, weeks: run, message: `Let's get you started, ${name}` };
+      return { tone, weeks: run, lessons, message: `Let's get you started, ${name}` };
     case "warm":
-      return { tone, weeks: run, message: "Way to go on getting started" };
+      return { tone, weeks: run, lessons, message: "Way to go on getting started" };
     case "fire":
-      return { tone, weeks: run, message: `You're on fire, ${name}. Keep going` };
+      return { tone, weeks: run, lessons, message: `You're on fire, ${name}. Keep going` };
     case "cold":
-      return { tone, weeks: run, message: "Your bay misses you" };
+      return { tone, weeks: run, lessons, message: "Your bay misses you" };
     default: {
       const exhaustive: never = tone;
       return exhaustive;
