@@ -85,10 +85,12 @@ describe("hero journey", () => {
   });
 
   it("cheers the streak by how hot it is", () => {
-    assert.deepEqual(streakFor(1, 0, "Mason"), { tone: "start", weeks: 1, message: "Let's get you started, Mason" });
-    assert.equal(streakFor(2, 1, "Mason").tone, "warm");
-    assert.equal(streakFor(3, 4, "Mason").message, "You're on fire, Mason. Keep going");
-    assert.equal(streakFor(0, 2, "Mason").tone, "cold");
-    assert.equal(streakFor(-1, 2, "Mason").weeks, 0);
+    assert.deepEqual(streakFor(1, 0, "Atul"), { tone: "start", weeks: 1, lessons: 0, message: "Let's get you started, Atul" });
+    assert.equal(streakFor(2, 1, "Atul").tone, "warm");
+    assert.equal(streakFor(1, 4, "Atul").tone, "fire");
+    assert.equal(streakFor(1, 4, "Atul").message, "You're on fire, Atul. Keep going");
+    assert.equal(streakFor(3, 4, "Atul").message, "You're on fire, Atul. Keep going");
+    assert.equal(streakFor(0, 2, "Atul").tone, "cold");
+    assert.equal(streakFor(-1, 2, "Atul").weeks, 0);
   });
 });

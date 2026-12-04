@@ -37,6 +37,7 @@ export function HeroAvatar({
   legend = 0,
   size = 160,
   float = true,
+  crop = false,
   style,
 }: {
   look: Look;
@@ -45,6 +46,8 @@ export function HeroAvatar({
   legend?: number;
   size?: number;
   float?: boolean;
+  /** Drops the glow and ground shadow so the figure reads as a cutout. */
+  crop?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const id = useId().replace(/:/g, "");
@@ -80,7 +83,7 @@ export function HeroAvatar({
               <Stop offset="1" stopColor={auraTint(stage, legend)} stopOpacity={0} />
             </RadialGradient>
           </Defs>
-          <Circle cx={60} cy={84} r={60} fill={`url(#aura${id})`} />
+          {crop ? null : <Circle cx={60} cy={84} r={60} fill={`url(#aura${id})`} />}
           {Array.from({ length: stars }, (_, index) => {
             const x = 60 + (index - (stars - 1) / 2) * 13;
             const y = 10 + Math.abs(index - (stars - 1) / 2) * 3;
@@ -92,7 +95,7 @@ export function HeroAvatar({
               />
             );
           })}
-          <Ellipse cx={60} cy={151} rx={32} ry={5} fill="#000000" opacity={0.35} />
+          {crop ? null : <Ellipse cx={60} cy={151} rx={32} ry={5} fill="#000000" opacity={0.35} />}
 
           {has("bag") ? (
             <G>

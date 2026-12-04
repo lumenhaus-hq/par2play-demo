@@ -30,6 +30,8 @@ export type Rhythm = (typeof RHYTHMS)[number];
 /** The hero avatar they play as. */
 export const LOOKS = ["her", "him"] as const;
 export type Look = (typeof LOOKS)[number];
+/** Used until they pick one, so Home and Settings show the same golfer. */
+export const DEFAULT_LOOK: Look = "him";
 export const SKIN_COUNT = 4;
 
 /** The moment the journey builds toward; names the final stage. */

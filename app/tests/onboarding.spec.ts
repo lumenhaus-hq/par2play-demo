@@ -48,7 +48,9 @@ async function expectContrast(page: Page) {
   expect(summary, summary.join("\n")).toEqual([]);
 }
 
-async function settle(page: Page, info: TestInfo, name: string, heading: string) {
+const HOME = /^Good (morning|afternoon|evening), Atul$/;
+
+async function settle(page: Page, info: TestInfo, name: string, heading: string | RegExp) {
   await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
   await expectNoOverflow(page);
   if (info.project.name !== "phone") return;
@@ -83,6 +85,23 @@ async function expectInView(page: Page) {
 async function openTab(page: Page, name: "Progress" | "Upcoming") {
   await page.getByRole("tab", { name, exact: true }).click();
   await expect(page.getByRole("tab", { name, exact: true, selected: true })).toBeVisible();
+}
+
+/** The hero action is a single-line control, tall enough to tap. */
+async function expectHeroCta(page: Page, name: string) {
+  const button = page.getByRole("button", { name, exact: true });
+  await expect(button).toBeVisible();
+  const lines = await button.evaluate((el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const node = walker.nextNode();
+    if (!node) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+  const box = await button.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(52);
 }
 
 function visibleButton(page: Page, name: string) {
@@ -176,23 +195,18 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "10b-reserve.png") });
   await visibleButton(page, "Reserve").click();
 
-  await settle(page, info, "11-home", "Ready for your next stage?");
-  await expect(
-    page.getByText("Good morning, Mason", { exact: false }).or(page.getByText(/^Good (afternoon|evening), Mason$/)),
-  ).toBeVisible();
+  await settle(page, info, "11-home", HOME);
   await expect(page.getByRole("tab", { name: "Progress", selected: true })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Mason's road to breaking 100" })).toBeAttached();
-  await expect(page.getByText("Day one", { exact: true })).toBeVisible();
-  await expect(page.getByText("Let's get you started, Mason")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Stage 1, First Swing, next\./ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Stage 3, Range Regular, locked, 2 wks away\./ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Atul's road to breaking 100" })).toBeAttached();
+  await expect(page.getByText("🔥 4 lessons", { exact: true })).toBeVisible();
+  await expect(page.getByText("You're on fire, Atul. Keep going")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 3, name: "Iron Will" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Stage 5, Iron Will, next\./ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Stage 7, Eagle Eye, locked, 2 wks away\./ })).toBeVisible();
   await expect(page.getByText(/^Reserved for /)).toBeVisible();
-  // Short screens keep one perk so the card still fits above the tab bar.
-  if (info.project.name === "phone") {
-    await expect(page.getByText("1:1 with a PGA coach")).toBeVisible();
-    await expect(page.getByText("Unlocks the starter iron")).toBeVisible();
-  }
-  await expect(page.getByRole("button", { name: "Get started with your first lesson" })).toBeVisible();
+  await expect(page.getByText("Crisp iron contact")).toBeVisible();
+  await expect(page.getByText("Room for up to 6")).toHaveCount(0);
+  await expectHeroCta(page, "Reserve my slot");
   await expectInView(page);
   await expect(page.getByRole("heading", { level: 2, name: "Recommended for you" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Upcoming lessons" })).toHaveCount(0);
@@ -224,14 +238,14 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await expect(visibleButton(page, "Claim members day")).toBeVisible();
 
   await visibleButton(page, "Home").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ready for your next stage?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
   await openTab(page, "Upcoming");
   await visibleButton(page, "Check in").click();
   await expect(page.getByRole("tab", { name: "Progress", selected: true })).toBeVisible();
-  await expect(page.getByText("First Swing unlocked!")).toBeVisible();
-  await expect(page.getByText("Way to go on getting started")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Stage 1, First Swing, unlocked$/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Reserve your preferred member timing" })).toBeVisible();
+  await expect(page.getByText("Iron Will unlocked!")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "Birdie Hunter" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Stage 5, Iron Will, unlocked$/ })).toBeVisible();
+  await expectHeroCta(page, "Reserve my slot");
   if (info.project.name === "phone") {
     await expectContrast(page);
     await page.screenshot({ path: path.join(shots, "11d-home-unlocked.png") });
@@ -277,7 +291,7 @@ test("backing out of booking offers a free first hour", async ({ page }, info) =
   await expect(page.getByRole("heading", { level: 2, name: "Free members day" })).toBeVisible();
   await visibleButton(page, "Reserve").click();
   await expect(page.getByText(/^Reserved for /)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "Ready for your next stage?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
   await openTab(page, "Upcoming");
   await page.getByRole("radio", { name: /Fri .*booked/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Free members day" })).toBeVisible();
@@ -311,16 +325,22 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await skipRhythmAndHero(page);
   await expect(page.getByRole("heading", { level: 1, name: "Recommended for you" })).toBeVisible();
   await visibleButton(page, "Skip").click();
-  await settle(page, info, "17-home-empty", "Ready for your next stage?");
+  await settle(page, info, "17-home-empty", HOME);
   await expectInView(page);
-  await expect(page.getByRole("button", { name: "Get started with your first lesson" })).toBeVisible();
-  if (info.project.name === "phone") await expect(page.getByText("Launch data on every swing")).toBeVisible();
-  await page.getByRole("button", { name: /^Stage 2, Rookie, locked, 1 wk away\./ }).click();
+  await expectHeroCta(page, "Reserve my slot");
+  await visibleButton(page, "Settings").click();
+  await expect(page.getByText("Pay as you go", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Renews /)).toHaveCount(0);
+  await expect(page.getByText("1 hour a day")).toHaveCount(0);
+  await visibleButton(page, "Back").click();
+  await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
+  if (info.project.name === "phone") await expect(page.getByText("Crisp iron contact")).toBeVisible();
+  await page.getByRole("button", { name: /^Stage 6, Birdie Hunter, locked, 1 wk away\./ }).click();
   await settle(page, info, "17a-reserve-starter", "Reserve");
   await expect(page.getByRole("radiogroup", { name: "Time" })).toBeVisible();
   await expect(visibleButton(page, "Reserve")).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Ready for your next stage?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
   await openTab(page, "Upcoming");
   await expect(page.getByText("Nick Schiavo", { exact: false })).toBeVisible();
   await page.getByRole("heading", { level: 2, name: "Upcoming lessons" }).scrollIntoViewIfNeeded();
