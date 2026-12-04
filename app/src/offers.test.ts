@@ -29,9 +29,10 @@ describe("checkout offers", () => {
   });
 
   it("takes points off up to the balance and the price", () => {
-    assert.deepEqual(checkoutTotal(750, 480, true), { redeemed: 480, due: 270 });
-    assert.deepEqual(checkoutTotal(70, 480, true), { redeemed: 70, due: 0 });
-    assert.deepEqual(checkoutTotal(70, 480, false), { redeemed: 0, due: 70 });
-    assert.deepEqual(checkoutTotal(0, 480, true), { redeemed: 0, due: 0 });
+    assert.deepEqual(checkoutTotal(750, 480, true), { redeemed: 480, off: 160, due: 590 });
+    assert.deepEqual(checkoutTotal(70, 480, true), { redeemed: 210, off: 70, due: 0 });
+    assert.deepEqual(checkoutTotal(100, 10, true), { redeemed: 9, off: 3, due: 97 });
+    assert.deepEqual(checkoutTotal(70, 480, false), { redeemed: 0, off: 0, due: 70 });
+    assert.deepEqual(checkoutTotal(0, 480, true), { redeemed: 0, off: 0, due: 0 });
   });
 });

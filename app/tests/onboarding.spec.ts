@@ -149,17 +149,17 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await expect(page.getByText("You pay")).toBeVisible();
   await page.getByRole("checkbox", { name: "Pay with points" }).click();
   await expect(page.getByRole("checkbox", { name: "Pay with points" })).toBeChecked();
-  await expect(page.getByText("$270", { exact: true })).toBeVisible();
+  await expect(page.getByText("$590", { exact: true })).toBeVisible();
   await expectOneView(page);
   if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "10b-checkout-points.png") });
-  await visibleButton(page, "Pay $270 at the desk").click();
+  await visibleButton(page, "Pay $590 at the desk").click();
 
   await settle(page, info, "11-home", "Hello Mason");
   await expect(page.getByRole("heading", { level: 2, name: "Unlimited practice" })).toBeVisible();
   await expect(page.getByText("9:00am", { exact: true })).toBeVisible();
-  await expect(page.getByText("+270 pts earned · 480 pts used")).toBeVisible();
+  await expect(page.getByText("+590 pts earned · 480 pts used")).toBeVisible();
   await expect(page.getByRole("button", { name: "Book a bay" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Points wallet, 270 pts" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Points wallet, 590 pts" })).toBeVisible();
   await page.getByRole("tab", { name: "Activity" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Your milestones" })).toBeVisible();
   await visibleButton(page, "Settings").click();

@@ -58,7 +58,7 @@ export default function CheckoutScreen() {
   }
 
   const option = optionFor(offer, optionId);
-  const { redeemed, due } = checkoutTotal(option.amount, points, usePoints);
+  const { redeemed, off, due } = checkoutTotal(option.amount, points, usePoints);
   const slot = slots.find((item) => item.id === slotId) ?? null;
   const recurring = Boolean(current?.recurring && current.id === offer.id);
 
@@ -91,7 +91,7 @@ export default function CheckoutScreen() {
               remind: true,
               variant: option.id,
               redeemedPoints: redeemed,
-              earnedPoints: earnPoints(option.amount, redeemed),
+              earnedPoints: earnPoints(option.amount, off),
             });
             router.replace("/home");
           }}
