@@ -59,6 +59,30 @@ async function settle(page: Page, info: TestInfo, name: string, heading: string)
   await page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: false });
 }
 
+/** The hero's two actions sit side by side at equal width, above the fold. */
+async function expectHeroButtons(page: Page, primary: string, secondary: string) {
+  const viewport = page.viewportSize();
+  const boxes = await Promise.all([visibleButton(page, primary), visibleButton(page, secondary)].map((button) => button.boundingBox()));
+  const [first, second] = boxes;
+  expect(first && second).toBeTruthy();
+  if (!first || !second || !viewport) return;
+  expect(Math.abs(first.width - second.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+  expect(first.y + first.height).toBeLessThanOrEqual(viewport.height);
+}
+
+/** Home at the current viewport: the fold, then the sections below it. */
+async function homeShots(page: Page, info: TestInfo, name: string) {
+  mkdirSync(shots, { recursive: true });
+  const size = info.project.name === "phone" ? "390" : "360";
+  await page.screenshot({ path: path.join(shots, `${name}-${size}.png`) });
+  await page.getByRole("heading", { level: 2, name: "Your progress" }).evaluate((node) => node.scrollIntoView({ block: "start" }));
+  await page.screenshot({ path: path.join(shots, `${name}-${size}-below.png`) });
+  await page.getByRole("heading", { level: 2, name: "Leaderboard" }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(shots, `${name}-${size}-end.png`) });
+  await page.getByTestId("home-hero").scrollIntoViewIfNeeded();
+}
+
 /** The checkout must fit one view: nothing on the page scrolls vertically. */
 async function expectOneView(page: Page) {
   const scrollers = await page.evaluate(() =>
@@ -154,14 +178,22 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "10b-checkout-points.png") });
   await visibleButton(page, "Pay $590 at the desk").click();
 
-  await settle(page, info, "11-home", "Hello Mason");
-  await expect(page.getByRole("heading", { level: 2, name: "Unlimited practice" })).toBeVisible();
-  await expect(page.getByText("9:00am", { exact: true })).toBeVisible();
+  await settle(page, info, "11-home", "Hey Mason");
+  await expect(page.getByText("UP NEXT · LESSONS · 30 MIN")).toBeVisible();
+  await expect(page.getByText("9:00am · Bay 1")).toBeVisible();
+  await expect(page.getByText("Nick Schiavo, PGA coach")).toBeVisible();
   await expect(page.getByText("+590 pts earned · 480 pts used")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Book a bay" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Points wallet, 590 pts" })).toBeVisible();
-  await page.getByRole("tab", { name: "Activity" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Your milestones" })).toBeVisible();
+  await expect(page.getByLabel("Points wallet, 590 pts")).toBeVisible();
+  await expectHeroButtons(page, "Add to calendar", "Cancel");
+  await homeShots(page, info, "home-booked");
+  await expect(page.getByLabel("First swing, done")).toBeAttached();
+  await expect(page.getByText("Unlimited Practice", { exact: true })).toBeVisible();
+  await visibleButton(page, "Cancel").click();
+  await visibleButton(page, "Yes, cancel").click();
+  await expect(page.getByText("Lessons cancelled.")).toBeVisible();
+  await expect(page.getByText("YOUR NEXT MOVE")).toBeVisible();
+  await visibleButton(page, "Undo").click();
+  await expect(page.getByText("9:00am · Bay 1")).toBeVisible();
   await visibleButton(page, "Settings").click();
   await settle(page, info, "12-settings", "Settings");
   await visibleButton(page, "Retake questions").click();
@@ -196,9 +228,9 @@ test("backing out of booking offers a free first hour", async ({ page }, info) =
   await expect(page.getByText("FREE", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "Pay with points" })).toBeDisabled();
   await visibleButton(page, "Book free hour").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Hello Mason" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3, name: "Free members day" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cancel booking" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Hey Mason" })).toBeVisible();
+  await expect(page.getByText(/^UP NEXT · FREE MEMBERS DAY/)).toBeVisible();
+  await expectHeroButtons(page, "Add to calendar", "Cancel");
 });
 
 test("choosing a junior plan leads with Juniors", async ({ page }, info) => {
@@ -226,16 +258,10 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await visibleButton(page, "Skip").click();
   await expect(page.getByRole("heading", { level: 1, name: "Recommended for you" })).toBeVisible();
   await visibleButton(page, "Skip").click();
-  await settle(page, info, "17-home-empty", "Hello Mason");
-  await expect(page.getByRole("heading", { level: 2, name: "Pay as you go" })).toBeVisible();
-  await expect(page.getByText("Nick Schiavo")).toBeVisible();
-  await page.getByRole("button", { name: "Cancel lesson" }).scrollIntoViewIfNeeded();
-  if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "17b-home-up-next.png") });
-  await page.getByRole("button", { name: "Cancel lesson" }).click();
-  await page.getByRole("button", { name: "Yes, cancel" }).click();
-  await expect(page.getByText("Lesson with Nick Schiavo cancelled.")).toBeVisible();
-  await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("Nick Schiavo")).toBeVisible();
+  await settle(page, info, "17-home-new", "Hey Mason");
+  await expect(page.getByRole("heading", { level: 2, name: /Nothing booked. Your clubs are filing a complaint./ })).toBeVisible();
+  await expectHeroButtons(page, "Book a Bay", "Find my level");
+  await homeShots(page, info, "home-new-member");
   await visibleButton(page, "Book").click();
   await settle(page, info, "18-book-hub", "Book");
   await page.getByRole("button", { name: /^Lessons/ }).click();
@@ -254,6 +280,45 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await expect(page.getByRole("radio", { name: /1 Lesson, \$100/ })).toBeChecked();
   await page.getByRole("checkbox", { name: "Pay with points" }).click();
   await expect(visibleButton(page, "Book with points")).toBeVisible();
+});
+
+test("home leads with the best next move when nothing is booked", async ({ page }, info) => {
+  await page.goto("app/sign-in/");
+  await signIn(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Your skill level" })).toBeVisible();
+  await page.getByRole("radio", { name: /I play regularly/ }).click();
+  await page.getByRole("textbox", { name: "Handicap index" }).fill("18");
+  await visibleButton(page, "Continue").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your goals" })).toBeVisible();
+  await page.getByRole("radio", { name: /Get better/ }).click();
+  await page.getByRole("checkbox", { name: /Short game/ }).click();
+  await page.getByRole("radio", { name: /On my own/ }).click();
+  await visibleButton(page, "See recommendations").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Recommended for you" })).toBeVisible();
+  await visibleButton(page, "Skip").click();
+  await settle(page, info, "home-next-move", "Hey Mason");
+  await expect(page.getByText("YOUR NEXT MOVE")).toBeVisible();
+  await expect(page.getByText(/with Nick Schiavo or Nick Monticello/)).toBeVisible();
+  await expectHeroButtons(page, "Book lessons", "Other options");
+  await homeShots(page, info, "home-nothing-booked");
+  await expect(page.getByText("weeks in a row", { exact: true })).toBeAttached();
+  await expect(page.getByText("150 pts to the next.", { exact: false })).toBeAttached();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Hey Mason" })).toBeVisible();
+  const shift = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!entry.hadRecentInput) total += entry.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+        setTimeout(() => resolve(total), 1500);
+      }),
+  );
+  expect(shift).toBeLessThan(0.1);
 });
 
 test("styleguide renders the shared components", async ({ page }, info) => {

@@ -1,50 +1,125 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { HOURS_LABEL, VENUE_LINE } from "../src/catalog";
-import { MILESTONES } from "../src/copy";
-import { MOCK_MEMBER } from "../src/member";
-import { recommendationAt, recommendationsFor } from "../src/recommend";
-import { useApp } from "../src/state";
+import { Linking, Platform, StyleSheet, View } from "react-native";
 import { confirmTarget } from "../src/book-routes";
+import { addToCalendar } from "../src/calendar";
+import { MILESTONES } from "../src/copy";
+import {
+  bookedBanter,
+  EMPTY_HERO,
+  FREE_HOUR_POINTS,
+  LEADERBOARD,
+  MILESTONE_CUTOUT,
+  moveBanter,
+  planFacts,
+  priceFact,
+  tipFor,
+  WHATS_ON,
+} from "../src/home-content";
+import { MOCK_MEMBER } from "../src/member";
 import { isCheckoutId } from "../src/offers";
-import { formatPoints } from "../src/points";
+import { photos } from "../src/photos";
+import { formatPoints, pointsToDollars } from "../src/points";
+import type { Profile } from "../src/profile";
+import { recommendationsFor } from "../src/recommend";
+import { useApp } from "../src/state";
 import type { Booking } from "../src/storage";
-import { BottomNav, Button, Card, PlanCard, PointsWallet, Screen, Tabs, Tap, Text, UpNextCard } from "../src/ui";
-import { sampleLesson, upcomingFromBooking } from "../src/upcoming";
-import { heroFor as imageFor } from "../src/ui/RecommendationStack";
+import { BottomNav, PointsWallet, Rise, Screen, Tap, Text } from "../src/ui";
+import { BookedHero, EmptyHero, MoveHero } from "../src/ui/HomeHero";
+import { CoachTip, LeaderboardTeaser, PlanRow, Progress, WhatsOn } from "../src/ui/HomeSections";
+import { heroFor } from "../src/ui/RecommendationStack";
 import { color, radius, space } from "../src/ui/tokens";
+import { upcomingFromBooking } from "../src/upcoming";
 
-const TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "activity", label: "Activity" },
-] as const;
+const EVENT_PHOTOS: Record<(typeof WHATS_ON)[number]["id"], number> = {
+  league: photos.launch,
+  parties: photos.party,
+};
 
-type TabId = (typeof TABS)[number]["id"];
+/** Nothing answered during onboarding: every question was skipped. */
+function isFresh(profile: Profile): boolean {
+  return (
+    profile.intent === null &&
+    profile.experience === null &&
+    profile.handicap === null &&
+    profile.focus.length === 0 &&
+    profile.company === null
+  );
+}
 
-type Undo = { kind: "sample" } | { kind: "booking"; booking: Booking };
+function openSitePage(path: string) {
+  if (Platform.OS !== "web" || typeof window === "undefined") return;
+  const root = window.location.href.split("/app/")[0];
+  void Linking.openURL(`${root}/${path}`);
+}
 
 export default function HomeScreen() {
   const router = useRouter();
   const { state, today, setMatchIndex, book, cancelBooking } = useApp();
-  const [tab, setTab] = useState<TabId>("overview");
-  const [sampleOn, setSampleOn] = useState(true);
-  const [undo, setUndo] = useState<Undo | null>(null);
-  const sample = sampleLesson(state.profile, today);
+  const [undo, setUndo] = useState<Booking | null>(null);
   const name = state.member?.name ?? MOCK_MEMBER.name;
-  const plan = state.member?.plan ?? MOCK_MEMBER.plan;
   const points = state.member?.points ?? MOCK_MEMBER.points;
   const booking = state.booking;
-  const all = recommendationsFor(state.profile, today, state.offer);
-  const picks = all.filter((item) => item.id !== booking?.productId);
-  const current = booking ? (picks[0] ?? null) : recommendationAt(picks, state.matchIndex);
+  const picks = recommendationsFor(state.profile, today, state.offer);
+  const next = picks[0] ?? null;
+  const plan = planFacts(state.offer);
+  const tip = tipFor(today);
+
+  function hero() {
+    if (booking) {
+      const item = upcomingFromBooking(booking, today);
+      const note = [
+        booking.earnedPoints ? `+${formatPoints(booking.earnedPoints)} pts earned` : null,
+        booking.redeemedPoints ? `${formatPoints(booking.redeemedPoints)} pts used` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return (
+        <BookedHero
+          item={item}
+          banter={bookedBanter(booking.productId)}
+          note={note || undefined}
+          onCalendar={() => addToCalendar(item)}
+          onCancel={() => {
+            setUndo(booking);
+            cancelBooking();
+          }}
+        />
+      );
+    }
+    if (isFresh(state.profile) || !next) {
+      return (
+        <EmptyHero
+          headline={EMPTY_HERO.headline}
+          line={EMPTY_HERO.line}
+          onBook={() => router.push(confirmTarget("bay"))}
+          onLevel={() => router.push("/skill")}
+        />
+      );
+    }
+    return (
+      <MoveHero
+        title={next.title}
+        price={priceFact(next.id)}
+        reason={next.reason}
+        banter={moveBanter(next.id)}
+        image={heroFor[next.id]}
+        primary={next.buttonLabel}
+        onPrimary={() => {
+          setMatchIndex(0);
+          router.push(isCheckoutId(next.id) ? confirmTarget(next.id) : "/book");
+        }}
+        onMore={() => router.push("/match")}
+      />
+    );
+  }
 
   return (
     <Screen
-      title={`Hello ${name}`}
+      title={`Hey ${name}`}
+      titleKind="title"
       hideBack
-      headerRight={<PointsWallet points={points} onPress={() => setTab("activity")} />}
-      belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
+      headerRight={<PointsWallet points={points} />}
       edgeFooter
       footer={
         <BottomNav
@@ -55,149 +130,60 @@ export default function HomeScreen() {
         />
       }
     >
-      {tab === "overview" ? (
-        <>
-          <PlanCard plan={plan} offer={state.offer} onBook={() => router.push(confirmTarget("bay"))} />
+      <Rise key={booking ? "booked" : "open"} distance={16}>
+        {hero()}
+      </Rise>
 
-          <Text kind="heading" accessibilityRole="header" aria-level={2}>
-            Up next
-          </Text>
-          {booking ? (
-            <UpNextCard
-              item={upcomingFromBooking(booking, today)}
-              noun={booking.productId === "lessons" ? "lesson" : "booking"}
-              note={[
-                booking.earnedPoints ? `+${formatPoints(booking.earnedPoints)} pts earned` : null,
-                booking.redeemedPoints ? `${formatPoints(booking.redeemedPoints)} pts used` : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              onCancel={() => {
-                setUndo({ kind: "booking", booking });
-                cancelBooking();
-              }}
-            />
-          ) : null}
-          {sampleOn ? (
-            <UpNextCard
-              item={sample}
-              noun="lesson"
-              onCancel={() => {
-                setUndo({ kind: "sample" });
-                setSampleOn(false);
-              }}
-            />
-          ) : null}
-          {undo ? (
-            <View style={styles.undo}>
-              <Text kind="body" tone="muted">
-                {undo.kind === "sample" ? `Lesson with ${sample.coach} cancelled.` : `${undo.booking.title} cancelled.`}
-              </Text>
-              <Tap
-                accessibilityRole="button"
-                accessibilityLabel="Undo"
-                onPress={() => {
-                  if (undo.kind === "sample") setSampleOn(true);
-                  else book(undo.booking);
-                  setUndo(null);
-                }}
-                style={styles.undoButton}
-                hoverStyle={styles.undoHover}
-              >
-                <Text kind="label" tone="lime">
-                  Undo
-                </Text>
-              </Tap>
-            </View>
-          ) : null}
-          {!booking && !sampleOn && !undo ? (
-            <Card>
-              <Text kind="body" tone="muted">
-                No sessions booked.
-              </Text>
-              <Button label="See recommendations" variant="secondary" onPress={() => router.push("/match")} />
-            </Card>
-          ) : null}
+      {undo ? (
+        <View style={styles.undo}>
+          <Text kind="body" tone="muted">{`${undo.title} cancelled.`}</Text>
+          <Tap
+            accessibilityRole="button"
+            accessibilityLabel="Undo"
+            onPress={() => {
+              book(undo);
+              setUndo(null);
+            }}
+            style={styles.undoButton}
+            hoverStyle={styles.undoHover}
+          >
+            <Text kind="label" tone="lime">
+              Undo
+            </Text>
+          </Tap>
+        </View>
+      ) : null}
 
-          {current ? (
-            <Card image={imageFor[current.id]}>
-              <Text kind="caption" tone="muted">
-                {booking ? "Next up for you" : "Top pick for you"}
-              </Text>
-              <Text kind="heading" accessibilityRole="header" aria-level={2}>
-                {current.title}
-              </Text>
-              <Text kind="body" tone="muted">
-                {current.reason}
-              </Text>
-              <Button
-                label={current.buttonLabel}
-                onPress={() => {
-                  setMatchIndex(Math.max(0, all.findIndex((item) => item.id === current.id)));
-                  router.push(isCheckoutId(current.id) ? confirmTarget(current.id) : "/book");
-                }}
-              />
-            </Card>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <Card>
-            <Text kind="caption" tone="muted">
-              Points wallet
-            </Text>
-            <Text kind="display" tone="lime">{`${formatPoints(points)} pts`}</Text>
-            <Text kind="body" tone="muted">
-              Earn a point for every dollar you pay. Use them 1:1 at checkout.
-            </Text>
-          </Card>
-          <Card>
-            <Text kind="caption" tone="muted">
-              Activity
-            </Text>
-            <Text kind="heading" accessibilityRole="header" aria-level={2}>
-              Your milestones
-            </Text>
-            <View style={styles.milestones}>
-              {MILESTONES.map((label, index) => {
-                const done = index === 0 && booking !== null;
-                return (
-                  <View key={label} style={styles.milestone}>
-                    <View style={[styles.dot, done && styles.dotOn]} />
-                    <Text kind="body" tone={done ? "ink" : "muted"}>
-                      {label}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-            <Text kind="body" tone="muted">
-              {booking
-                ? `Booked: ${booking.title}, ${booking.slotLabel}${booking.remind ? ". Reminder on." : "."}`
-                : "Book your first session to tick off your first swing."}
-            </Text>
-          </Card>
-          <Card>
-            <Text kind="heading">Somerset</Text>
-            <Text kind="body" tone="muted">
-              {`${VENUE_LINE}. Open ${HOURS_LABEL}.`}
-            </Text>
-            <View style={styles.row}>
-              <Button label="See membership plans" variant="secondary" onPress={() => router.push("/plans")} />
-            </View>
-          </Card>
-        </>
-      )}
+      <PlanRow name={plan.name} price={plan.price} line={plan.line} onPress={() => router.push("/plans")} />
+
+      <Progress
+        streakWeeks={booking ? 1 : 0}
+        milestones={MILESTONES.map((label, index) => ({
+          label,
+          cutout: MILESTONE_CUTOUT[label],
+          done: index === 0 && booking !== null,
+        }))}
+        points={points}
+        freeHourPoints={FREE_HOUR_POINTS}
+        dollarsOff={pointsToDollars(points)}
+      />
+
+      <CoachTip coach={tip.coach} tip={tip.tip} image={photos.grip} />
+
+      <WhatsOn
+        items={WHATS_ON.map((item) => ({ ...item, image: EVENT_PHOTOS[item.id] }))}
+        onOpen={(id) => {
+          const item = WHATS_ON.find((entry) => entry.id === id);
+          if (item) openSitePage(item.path);
+        }}
+      />
+
+      <LeaderboardTeaser board={LEADERBOARD.board} empty={LEADERBOARD.empty} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { marginTop: space[2] },
-  milestones: { gap: space[2], marginTop: space[1] },
-  milestone: { flexDirection: "row", alignItems: "center", gap: space[3] },
-  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: color.muted },
-  dotOn: { backgroundColor: color.lime, borderColor: color.lime },
   undo: {
     flexDirection: "row",
     alignItems: "center",
