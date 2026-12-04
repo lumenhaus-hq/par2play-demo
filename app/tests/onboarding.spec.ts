@@ -164,13 +164,17 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await expect(page.getByText("$160", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "For you" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "My statistics" })).toBeVisible();
+  await expect(page.getByText("Active streak")).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Points toward the next bay hour" })).toBeVisible();
+  await expect(page.getByText("170 / 210 pts")).toBeVisible();
+  await expect(page.getByText("590 points", { exact: true })).toHaveCount(0);
+  await visibleButton(page, "Settings").click();
+  await settle(page, info, "12-settings", "Settings");
   await expect(page.getByText("590 points", { exact: true })).toBeVisible();
   await expect(page.getByText("Worth $196 off at checkout")).toBeVisible();
   await expect(page.getByText("You earned 590 points")).toBeVisible();
   await page.getByRole("tab", { name: "Spent" }).click();
   await expect(page.getByText("480 points = $160 off")).toBeVisible();
-  await visibleButton(page, "Settings").click();
-  await settle(page, info, "12-settings", "Settings");
   await visibleButton(page, "Retake questions").click();
   await expect(page.getByRole("heading", { level: 1, name: "Your skill level" })).toBeVisible();
 
@@ -235,12 +239,9 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await visibleButton(page, "Skip").click();
   await settle(page, info, "17-home-empty", "Ready for today's session?");
   await expect(page.getByText("Nick Schiavo", { exact: false })).toBeVisible();
-  await expect(page.getByText("Pay as you go member")).toBeAttached();
-  await expect(page.getByText("No points spent yet.", { exact: false })).toBeHidden();
-  await page.getByRole("tab", { name: "Spent" }).click();
-  await expect(page.getByText("No points spent yet.", { exact: false })).toBeVisible();
-  await page.getByRole("heading", { level: 2, name: "My statistics" }).scrollIntoViewIfNeeded();
-  if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "17b-home-stats.png") });
+  await expect(page.getByText(/^\d+ weeks?$/)).toBeVisible();
+  await page.getByRole("heading", { level: 2, name: "Your sessions" }).scrollIntoViewIfNeeded();
+  if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "17b-home-sessions.png") });
   await page.getByRole("button", { name: "Cancel lesson" }).click();
   await page.getByRole("button", { name: "Yes, cancel" }).click();
   await expect(page.getByText("Lesson with Nick Schiavo cancelled.")).toBeVisible();

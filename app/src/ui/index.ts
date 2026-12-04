@@ -1,3 +1,4 @@
+export { BayHourBar } from "./BayHourBar";
 export { BookTabs } from "./BookTabs";
 export { BottomNav } from "./BottomNav";
 export { Button, ButtonRow } from "./Button";

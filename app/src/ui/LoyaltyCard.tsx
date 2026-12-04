@@ -1,9 +1,9 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { bayHourProgress, type LedgerEntry } from "../dashboard";
+import type { LedgerEntry } from "../dashboard";
 import { cutouts } from "../photos";
-import { formatPoints, POINTS_PER_DOLLAR, pointsToDollars } from "../points";
+import { formatPoints, pointsToDollars } from "../points";
 import { Tabs } from "./Tabs";
 import { Text } from "./Text";
 import { color, radius, space } from "./tokens";
@@ -15,7 +15,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-/** Points card, progress toward a bay hour paid in points, and the earned/spent history. */
+/** Points card and the earned/spent history. */
 export function LoyaltyCard({
   name,
   plan,
@@ -30,7 +30,6 @@ export function LoyaltyCard({
   spent: readonly LedgerEntry[];
 }) {
   const [tab, setTab] = useState<TabId>("earned");
-  const hour = bayHourProgress(points);
   const rows = tab === "earned" ? earned : spent;
 
   return (
@@ -52,27 +51,6 @@ export function LoyaltyCard({
           <Text kind="label" tone="onLime">{`Worth $${pointsToDollars(points)} off at checkout`}</Text>
         </View>
       </LinearGradient>
-
-      <View style={styles.panel}>
-        <View style={styles.levelHead}>
-          <Text kind="label">Next bay hour</Text>
-          <Text kind="label" tone="lime">{`${formatPoints(hour.cost - hour.toNext)} / ${formatPoints(hour.cost)} pts`}</Text>
-        </View>
-        <View
-          style={styles.bar}
-          accessibilityRole="progressbar"
-          accessibilityLabel="Progress to the next bay hour"
-          accessibilityValue={{ min: 0, max: hour.cost, now: hour.cost - hour.toNext }}
-        >
-          <View style={[styles.barFill, { width: `${hour.progress * 100}%` }]} />
-        </View>
-        <Text kind="caption" tone="muted">
-          {`${formatPoints(hour.toNext)} more points for another bay hour. ${POINTS_PER_DOLLAR} points = $1.`}
-        </Text>
-        {hour.ready > 0 ? (
-          <Text kind="label">{`Enough for ${hour.ready} bay ${hour.ready === 1 ? "hour" : "hours"} now`}</Text>
-        ) : null}
-      </View>
 
       <Tabs value={tab} options={TABS} onChange={setTab} />
       <View style={styles.list}>
@@ -110,17 +88,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.card, padding: space[5], gap: space[6], minHeight: 180, justifyContent: "space-between" },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: space[3] },
   ball: { width: 44, height: 44 },
-  panel: {
-    backgroundColor: color.card,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: color.line,
-    padding: space[4],
-    gap: space[2],
-  },
-  levelHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space[3] },
-  bar: { height: 10, borderRadius: radius.pill, backgroundColor: color.track, overflow: "hidden" },
-  barFill: { height: "100%", borderRadius: radius.pill, backgroundColor: color.lime },
   list: { gap: space[2] },
   row: {
     flexDirection: "row",

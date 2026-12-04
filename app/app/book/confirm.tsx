@@ -72,44 +72,10 @@ export default function CheckoutScreen() {
           <Text kind="label">Not now</Text>
         </Tap>
       }
-      footer={
-        <Button
-          label={option.amount === 0 ? "Book free hour" : due === 0 ? "Book with points" : `Pay $${due.toLocaleString("en-US")} at the desk`}
-          disabled={!slot}
-          onPress={() => {
-            if (!slot) return;
-            success();
-            book({
-              productId: offer.id,
-              title: offer.title,
-              reason: option.rows.map((row) => row.value).join(" · "),
-              buttonLabel: offer.title,
-              slotId: slot.id,
-              slotLabel: slot.label,
-              recurring,
-              windows: state.profile.windows.map((id) => WINDOW_LABEL[id]),
-              remind: true,
-              variant: option.id,
-              redeemedPoints: redeemed,
-              earnedPoints: earnPoints(option.amount, off),
-            });
-            router.replace("/home");
-          }}
-        />
-      }
     >
       {offer.options.length > 1 ? (
         <JointToggle label={`${offer.title} options`} options={offer.options} value={option.id} onChange={setOptionId} />
       ) : null}
-      <PriceInvoice
-        title={offer.title}
-        option={option}
-        points={points}
-        usePoints={usePoints}
-        onTogglePoints={setUsePoints}
-        redeemed={redeemed}
-        due={due}
-      />
       <View style={styles.when}>
         <View style={styles.whenHead}>
           <Text kind="label">Pick a time</Text>
@@ -136,6 +102,38 @@ export default function CheckoutScreen() {
           ))}
         </ScrollView>
       </View>
+      <PriceInvoice
+        title={offer.title}
+        option={option}
+        points={points}
+        usePoints={usePoints}
+        onTogglePoints={setUsePoints}
+        redeemed={redeemed}
+        due={due}
+        action={{
+          label: option.amount === 0 ? "Book free hour" : due === 0 ? "Book with points" : `Pay $${due.toLocaleString("en-US")} at the desk`,
+          disabled: !slot,
+          onPress: () => {
+            if (!slot) return;
+            success();
+            book({
+              productId: offer.id,
+              title: offer.title,
+              reason: option.rows.map((row) => row.value).join(" · "),
+              buttonLabel: offer.title,
+              slotId: slot.id,
+              slotLabel: slot.label,
+              recurring,
+              windows: state.profile.windows.map((id) => WINDOW_LABEL[id]),
+              remind: true,
+              variant: option.id,
+              redeemedPoints: redeemed,
+              earnedPoints: earnPoints(option.amount, off),
+            });
+            router.replace("/home");
+          },
+        }}
+      />
     </Screen>
   );
 }

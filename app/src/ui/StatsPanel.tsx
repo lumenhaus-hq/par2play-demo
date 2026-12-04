@@ -70,7 +70,7 @@ export function StatsPanel({ days, stats, daysToNext }: { days: readonly DayMinu
         </View>
       </View>
       <View style={styles.tiles}>
-        <Tile icon="flag" label="Weeks in a row" value={`${stats.weeksInARow}`} note="Weeks with a session, from this week" />
+        <Tile icon="flag" label="Active streak" value={`${stats.weeksInARow} ${stats.weeksInARow === 1 ? "week" : "weeks"}`} note="Weeks in a row with a session" />
         <Tile icon="club" label="Next session" value={nextSessionLabel(daysToNext)} note={daysToNext === null ? "Nothing booked yet" : "Counting from today"} />
       </View>
     </View>
