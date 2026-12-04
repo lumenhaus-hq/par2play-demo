@@ -142,6 +142,7 @@ export default function HomeScreen() {
       edgeFooter
       footer={<BottomNav active="home" />}
       titleKind="title"
+      scrollKey={tab}
       belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
     >
       {tab === "progress" ? (
