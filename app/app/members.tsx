@@ -18,7 +18,7 @@ export default function MembersScreen() {
   const [flipped, setFlipped] = useState(false);
   const points = state.member?.points ?? MOCK_MEMBER.points;
   const booking = state.booking;
-  const items = sortSessions([...(booking ? [upcomingFromBooking(booking, today)] : []), sampleLesson(state.profile, today)]);
+  const items = sortSessions([...(booking && !booking.attended ? [upcomingFromBooking(booking, today)] : []), sampleLesson(state.profile, today)]);
   const stats = homeStats(items, booking, today);
 
   const act = (social: Social) => {

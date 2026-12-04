@@ -100,13 +100,13 @@ function Course({ strong }: { strong: boolean }) {
           d={d}
           fill="none"
           stroke={index < 3 ? color.lime : "#8FB8FF"}
-          strokeOpacity={index < 3 ? 0.22 : Math.max(0.05, 0.16 - index * 0.012)}
+          strokeOpacity={index < 3 ? 0.16 : Math.max(0.05, 0.16 - index * 0.012)}
           strokeWidth={index < 3 ? 0.35 : 0.25}
         />
       ))}
       <Circle cx={GREEN.x} cy={GREEN.y} r={1.1} fill="#020806" fillOpacity={0.9} />
-      <Path d={`M ${GREEN.x} ${GREEN.y} L ${GREEN.x} ${GREEN.y - 11}`} stroke={color.ink} strokeOpacity={0.55} strokeWidth={0.35} />
-      <Path d={`M ${GREEN.x} ${GREEN.y - 11} L ${GREEN.x + 5.5} ${GREEN.y - 9.2} L ${GREEN.x} ${GREEN.y - 7.4} Z`} fill={color.lime} fillOpacity={0.75} />
+      <Path d={`M ${GREEN.x} ${GREEN.y} L ${GREEN.x} ${GREEN.y - 11}`} stroke={color.ink} strokeOpacity={0.3} strokeWidth={0.35} />
+      <Path d={`M ${GREEN.x} ${GREEN.y - 11} L ${GREEN.x + 5.5} ${GREEN.y - 9.2} L ${GREEN.x} ${GREEN.y - 7.4} Z`} fill={color.lime} fillOpacity={0.4} />
     </Svg>
   );
 }
@@ -139,7 +139,7 @@ function Flight({ reduce, strong }: { reduce: boolean; strong: boolean }) {
           fill="none"
           strokeLinecap="round"
         />
-        <Circle cx="77.5" cy="38.6" r="1.4" fill={color.ink} fillOpacity={strong ? 0.95 : 0.8} />
+        <Circle cx="77.5" cy="38.6" r="1.4" fill={color.ink} fillOpacity={strong ? 0.6 : 0.45} />
       </Svg>
     </Animated.View>
   );

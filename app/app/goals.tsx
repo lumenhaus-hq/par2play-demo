@@ -44,7 +44,7 @@ export default function GoalsScreen() {
             }}
           />
           <Button
-            label="See recommendations"
+            label="Continue"
             disabled={intent === null}
             onPress={() => {
               if (!intent) return;

@@ -60,7 +60,7 @@ export default function HomeScreen() {
 
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const points = state.member?.points ?? MOCK_MEMBER.points;
-  const booking = state.booking;
+  const booking = state.booking?.attended ? null : state.booking;
   const sample = sampleLesson(state.profile, today);
   const journey = journeyFor(name, state.profile, state.attended);
 

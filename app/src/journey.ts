@@ -230,7 +230,7 @@ export function bookingFor(index: number, profile: Profile): JourneyBooking {
           detail: `Free · ${CATALOG.swingEvaluation.minutes} min`,
         };
   }
-  const lesson = { product: "lessons" as const, label: "Book a lesson", detail: `$${CATALOG.lessons.amount} · ${CATALOG.lessons.minutes} min` };
+  const lesson = { product: "lessons" as const, variant: "single", label: "Book a lesson", detail: `$${CATALOG.lessons.amount} · ${CATALOG.lessons.minutes} min` };
   const bay = { product: "bay" as const, label: "Book a bay", detail: `$${CATALOG.bay.amount} an hour` };
   switch (profile.intent) {
     case "kid":

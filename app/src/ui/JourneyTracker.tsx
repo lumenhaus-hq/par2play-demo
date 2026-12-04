@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { Check, Lock, Sparkles } from "lucide-react-native";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { success } from "../haptics";
 import { BASE_STAGES, type Journey, type Stage } from "../journey";
@@ -57,6 +57,7 @@ export function JourneyTracker({
   const [celebrate, setCelebrate] = useState<Stage | null>(null);
   const seen = useRef(journey.unlocked);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
   const shown = journey.stages[picked ?? journey.unlocked] ?? journey.next;
   const shownState = stageState(shown, journey.unlocked);
   const progress = Math.min(1, journey.unlocked / BASE_STAGES);
@@ -67,12 +68,15 @@ export function JourneyTracker({
       setCelebrate(fresh);
       setPicked(null);
       success();
+      if (Platform.OS === "web" && cardRef.current) {
+        (cardRef.current as unknown as HTMLElement).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
       const timer = setTimeout(() => setCelebrate(null), 5200);
       seen.current = journey.unlocked;
       return () => clearTimeout(timer);
     }
     seen.current = journey.unlocked;
-  }, [journey.stages, journey.unlocked]);
+  }, [journey.stages, journey.unlocked, reduce]);
 
   useEffect(() => {
     const x = Math.max(0, (journey.unlocked - 1) * (NODE + NODE_GAP));
@@ -80,7 +84,7 @@ export function JourneyTracker({
   }, [journey.unlocked, reduce]);
 
   return (
-    <View style={styles.card}>
+    <View ref={cardRef} style={styles.card}>
       <LinearGradient
         pointerEvents="none"
         colors={["rgba(198,255,26,0.20)", "rgba(16,24,32,0)", "rgba(36,91,255,0.20)"]}
@@ -125,8 +129,6 @@ export function JourneyTracker({
         showsHorizontalScrollIndicator={false}
         style={styles.pathScroller}
         contentContainerStyle={styles.path}
-        accessibilityRole="list"
-        accessibilityLabel="Journey milestones"
       >
         <View style={styles.trail} pointerEvents="none">
           <View style={[styles.trailDone, { width: journey.unlocked * (NODE + NODE_GAP) + NODE / 2 }]} />

@@ -46,6 +46,8 @@ export type Booking = {
   /** Points earned from this booking. */
   earnedPoints?: number;
   variant?: string;
+  /** Checked in: it counted toward the hero journey and leaves the upcoming list, but its points stay on the ledger. */
+  attended?: boolean;
 };
 
 export type Persisted = {
@@ -143,6 +145,7 @@ function sanitizeBooking(value: unknown): Booking | null {
     redeemedPoints: typeof raw.redeemedPoints === "number" && raw.redeemedPoints > 0 ? Math.floor(raw.redeemedPoints) : undefined,
     earnedPoints: typeof raw.earnedPoints === "number" && raw.earnedPoints > 0 ? Math.floor(raw.earnedPoints) : undefined,
     variant: typeof raw.variant === "string" ? raw.variant : undefined,
+    attended: raw.attended === true ? true : undefined,
   };
 }
 

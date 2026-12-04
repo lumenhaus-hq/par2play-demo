@@ -129,7 +129,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       checkIn: (which) => {
         setState((current) => ({
           ...current,
-          booking: which === "booking" ? null : current.booking,
+          booking: which === "booking" && current.booking ? { ...current.booking, attended: true } : current.booking,
           attended: current.attended + 1,
         }));
       },

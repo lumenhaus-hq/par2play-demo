@@ -26,7 +26,7 @@ export default function HeroScreen() {
       step="hero"
       title="Create your hero"
       accent="hero"
-      subtitle="Your golfer starts with a club. Every session you check in earns new gear."
+      subtitle="Check in to your first session and your golfer gets a club. Every session after that earns new gear."
       footer={
         <ButtonRow>
           <Button
