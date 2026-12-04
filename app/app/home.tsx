@@ -1,20 +1,12 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { confirmTarget } from "../src/book-routes";
-import {
-  defaultDay,
-  greetingFor,
-  kindLine,
-  priceLine,
-  sameDay,
-  sortSessions,
-  weekStrip,
-} from "../src/dashboard";
+import { defaultDay, greetingFor, homeStats, kindLine, minutesByDay, priceLine, sameDay, sortSessions, weekStrip } from "../src/dashboard";
 import { CATALOG } from "../src/catalog";
 import { MOCK_MEMBER } from "../src/member";
 import { offerFeatures, sessionFeatures } from "../src/features";
-import { journeyFor } from "../src/journey";
+import { journeyFor, streakFor } from "../src/journey";
 import { isCheckoutId } from "../src/offers";
 import { photos } from "../src/photos";
 import { formatPoints } from "../src/points";
@@ -22,6 +14,7 @@ import { recommendationAt, recommendationsFor, type Recommendation } from "../sr
 import { useApp } from "../src/state";
 import type { Booking } from "../src/storage";
 import {
+  BayHourBar,
   BottomNav,
   Button,
   Card,
@@ -31,6 +24,9 @@ import {
   Screen,
   SectionHeader,
   SessionCard,
+  StatRow,
+  StatsPanel,
+  Tabs,
   Tap,
   Text,
   WeekStrip,
@@ -39,6 +35,12 @@ import { JourneyTracker } from "../src/ui/JourneyTracker";
 import { heroFor } from "../src/ui/RecommendationStack";
 import { color, radius, space } from "../src/ui/tokens";
 import { sampleLesson, upcomingFromBooking, weekdayShort, type Upcoming } from "../src/upcoming";
+
+type Tab = "progress" | "upcoming";
+const TABS: readonly { id: Tab; label: string }[] = [
+  { id: "progress", label: "Progress" },
+  { id: "upcoming", label: "Upcoming" },
+];
 
 type Undo = { kind: "sample" } | { kind: "booking"; booking: Booking };
 type Session = {
@@ -57,6 +59,9 @@ export default function HomeScreen() {
   const [sampleOn, setSampleOn] = useState(true);
   const [undo, setUndo] = useState<Undo | null>(null);
   const [picked, setPicked] = useState<Date | null>(null);
+  const [tab, setTab] = useState<Tab>("progress");
+  const [fresh, setFresh] = useState(false);
+  const settled = useCallback(() => setFresh(false), []);
 
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const points = state.member?.points ?? MOCK_MEMBER.points;
@@ -85,7 +90,11 @@ export default function HomeScreen() {
         setUndo({ kind: "booking", booking });
         cancelBooking();
       },
-      onCheckIn: () => checkIn("booking"),
+      onCheckIn: () => {
+        checkIn("booking");
+        setFresh(true);
+        setTab("progress");
+      },
     });
   }
   if (sampleOn) {
@@ -101,15 +110,26 @@ export default function HomeScreen() {
       onCheckIn: () => {
         setSampleOn(false);
         checkIn("sample");
+        setFresh(true);
+        setTab("progress");
       },
     });
   }
   const items = sortSessions(sessions.map((session) => session.item));
   const day = picked ?? defaultDay(items, today);
   const onDay = sessions.find((session) => sameDay(session.item.date, day));
+  const booked = homeStats(items, state.booking, today);
+  // Check-ins carry no date yet, so one counts toward this week's run.
+  const stats = { ...booked, weeksInARow: state.attended > 0 ? Math.max(1, booked.weeksInARow) : booked.weeksInARow };
+  const streak = streakFor(stats.weeksInARow, state.attended, name);
 
   const open = (item: Recommendation) => {
-    setMatchIndex(Math.max(0, all.findIndex((entry) => entry.id === item.id)));
+    setMatchIndex(
+      Math.max(
+        0,
+        all.findIndex((entry) => entry.id === item.id),
+      ),
+    );
     router.push(isCheckoutId(item.id) ? confirmTarget(item.id) : "/book");
   };
 
@@ -121,74 +141,88 @@ export default function HomeScreen() {
       headerRight={<PointsWallet points={points} onPress={() => router.push("/settings")} />}
       edgeFooter
       footer={<BottomNav active="home" />}
+      titleKind="title"
+      belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
     >
-      <JourneyTracker
-        journey={journey}
-        look={state.profile.look ?? "him"}
-        skin={state.profile.skin}
-        rhythm={state.profile.rhythm}
-        onBook={() => router.push(confirmTarget(journey.nextBooking.product, journey.nextBooking.variant))}
-      />
-
-      <View style={styles.section}>
-        <SectionHeader title="Upcoming lessons" />
-        <WeekStrip days={weekStrip(today, 14)} value={day} booked={items.map((item) => item.date)} onChange={setPicked} />
-      </View>
-      {onDay ? (
-        <SessionCard
-          item={onDay.item}
-          image={onDay.image}
-          noun={onDay.noun}
-          note={onDay.note}
-          features={sessionFeatures(onDay.item, onDay.earned)}
-          onCancel={onDay.onCancel}
-          onCheckIn={onDay.onCheckIn}
+      {tab === "progress" ? (
+        <JourneyTracker
+          journey={journey}
+          streak={streak}
+          look={state.profile.look ?? "him"}
+          skin={state.profile.skin}
+          rhythm={state.profile.rhythm}
+          fresh={fresh}
+          onCelebrated={settled}
+          onBook={() => router.push(confirmTarget(journey.nextBooking.product, journey.nextBooking.variant))}
         />
-      ) : items.length === 0 && top ? (
-        <PhotoCard
-          image={heroFor[top.id]}
-          pill="Top pick for you"
-          eyebrow={kindLine(top.id)}
-          title={top.title}
-          meta={priceLine(top.id)}
-          features={offerFeatures(top.id, points)}
-        >
-          <Text kind="body" tone="muted">
-            {top.reason}
-          </Text>
-          <Button label={top.buttonLabel} onPress={() => open(top)} />
-        </PhotoCard>
       ) : (
-        <Card>
-          <Text kind="heading">{`Nothing booked on ${weekdayShort(day)} ${day.getDate()}`}</Text>
-          <Text kind="body" tone="muted">
-            Grab a bay and get some swings in.
-          </Text>
-          <Button label="Book a Bay" variant="secondary" onPress={() => router.push(confirmTarget("bay"))} />
-        </Card>
-      )}
+        <View style={styles.upcoming}>
+          <View style={styles.stats}>
+            <StatsPanel days={minutesByDay(items, today)} stats={stats} next={items[0]} />
+            <BayHourBar points={points} />
+            <StatRow stats={stats} points={points} />
+          </View>
+          <View style={styles.section}>
+            <SectionHeader title="Upcoming lessons" />
+            <WeekStrip days={weekStrip(today, 14)} value={day} booked={items.map((item) => item.date)} onChange={setPicked} />
+          </View>
+          {onDay ? (
+            <SessionCard
+              item={onDay.item}
+              image={onDay.image}
+              noun={onDay.noun}
+              note={onDay.note}
+              features={sessionFeatures(onDay.item, onDay.earned)}
+              onCancel={onDay.onCancel}
+              onCheckIn={onDay.onCheckIn}
+            />
+          ) : items.length === 0 && top ? (
+            <PhotoCard
+              image={heroFor[top.id]}
+              pill="Top pick for you"
+              eyebrow={kindLine(top.id)}
+              title={top.title}
+              meta={priceLine(top.id)}
+              features={offerFeatures(top.id, points)}
+            >
+              <Text kind="body" tone="muted">
+                {top.reason}
+              </Text>
+              <Button label={top.buttonLabel} onPress={() => open(top)} />
+            </PhotoCard>
+          ) : (
+            <Card>
+              <Text kind="heading">{`Nothing booked on ${weekdayShort(day)} ${day.getDate()}`}</Text>
+              <Text kind="body" tone="muted">
+                Grab a bay and get some swings in.
+              </Text>
+              <Button label="Book a Bay" variant="secondary" onPress={() => router.push(confirmTarget("bay"))} />
+            </Card>
+          )}
 
-      {undo ? (
-        <View style={styles.undo}>
-          <Text kind="body" tone="muted">
-            {undo.kind === "sample" ? `Lesson with ${sample.coach} cancelled.` : `${undo.booking.title} cancelled.`}
-          </Text>
-          <Tap
-            accessibilityRole="button"
-            onPress={() => {
-              if (undo.kind === "sample") setSampleOn(true);
-              else book(undo.booking);
-              setUndo(null);
-            }}
-            style={styles.undoButton}
-            hoverStyle={styles.undoHover}
-          >
-            <Text kind="label" tone="lime">
-              Undo
-            </Text>
-          </Tap>
+          {undo ? (
+            <View style={styles.undo}>
+              <Text kind="body" tone="muted">
+                {undo.kind === "sample" ? `Lesson with ${sample.coach} cancelled.` : `${undo.booking.title} cancelled.`}
+              </Text>
+              <Tap
+                accessibilityRole="button"
+                onPress={() => {
+                  if (undo.kind === "sample") setSampleOn(true);
+                  else book(undo.booking);
+                  setUndo(null);
+                }}
+                style={styles.undoButton}
+                hoverStyle={styles.undoHover}
+              >
+                <Text kind="label" tone="lime">
+                  Undo
+                </Text>
+              </Tap>
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      )}
 
       {picks.length > 0 ? (
         <View style={styles.section}>
@@ -202,6 +236,8 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   section: { marginTop: space[5], gap: space[3] },
+  upcoming: { gap: space[3] },
+  stats: { gap: space[3] },
   undo: {
     flexDirection: "row",
     alignItems: "center",
