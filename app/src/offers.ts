@@ -1,5 +1,5 @@
 import { CATALOG } from "./catalog";
-import type { BookableId } from "./points";
+import { maxRedeem, type BookableId } from "./points";
 
 /**
  * Checkout options and invoice rows, ported from the website's subpage pricing
@@ -194,8 +194,12 @@ export function optionFor(offer: CheckoutOffer, optionId: string | undefined): O
   return offer.options.find((option) => option.id === optionId) ?? offer.options.find((option) => option.id === offer.defaultOption) ?? offer.options[0]!;
 }
 
-/** What is due after points. One point takes one dollar off, capped at the price and the balance. */
-export function checkoutTotal(amount: number, balance: number, usePoints: boolean): { redeemed: number; due: number } {
-  const redeemed = usePoints ? Math.max(0, Math.min(Math.floor(balance), Math.round(amount))) : 0;
-  return { redeemed, due: Math.max(0, amount - redeemed) };
+/** What is due after points, capped at the price and the balance. */
+export function checkoutTotal(
+  amount: number,
+  balance: number,
+  usePoints: boolean,
+): { redeemed: number; off: number; due: number } {
+  const { points, dollars } = usePoints ? maxRedeem(balance, amount) : { points: 0, dollars: 0 };
+  return { redeemed: points, off: dollars, due: Math.max(0, amount - dollars) };
 }

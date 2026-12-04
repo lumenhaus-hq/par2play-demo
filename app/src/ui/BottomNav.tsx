@@ -1,10 +1,10 @@
-import { CalendarDays, Home, Settings } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { selection } from "../haptics";
 import { usePrefersReducedMotion } from "../motion";
+import { CutoutIcon } from "./CutoutIcon";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, space } from "./tokens";
@@ -28,9 +28,9 @@ export function BottomNav({
   const reduce = usePrefersReducedMotion();
   const [width, setWidth] = useState(0);
   const items = [
-    { id: "home" as const, label: "Home", Icon: Home, onPress: onHome },
-    { id: "book" as const, label: "Book", Icon: CalendarDays, onPress: onBook },
-    { id: "settings" as const, label: "Settings", Icon: Settings, onPress: onSettings },
+    { id: "home" as const, label: "Home", cutout: "flag" as const, onPress: onHome },
+    { id: "book" as const, label: "Book", cutout: "tee" as const, onPress: onBook },
+    { id: "settings" as const, label: "Settings", cutout: "glove" as const, onPress: onSettings },
   ];
   const index = items.findIndex((item) => item.id === active);
   const slot = width > 0 ? (width - PAD_X * 2) / items.length : 0;
@@ -67,7 +67,7 @@ export function BottomNav({
             style={styles.item}
             hoverStyle={styles.hover}
           >
-            <item.Icon color={on ? color.lime : color.muted} size={22} strokeWidth={on ? 2.6 : 2.2} />
+            <CutoutIcon name={item.cutout} size={24} dim={!on} />
             <Text kind="caption" tone={on ? "ink" : "muted"}>
               {item.label}
             </Text>

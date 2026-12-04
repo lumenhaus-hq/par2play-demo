@@ -8,7 +8,7 @@ import { recommendationAt, recommendationsFor } from "../src/recommend";
 import { useApp } from "../src/state";
 import { confirmTarget } from "../src/book-routes";
 import { isCheckoutId } from "../src/offers";
-import { formatPoints } from "../src/points";
+import { formatPoints, POINTS_PER_DOLLAR } from "../src/points";
 import type { Booking } from "../src/storage";
 import { BottomNav, Button, Card, PlanCard, PointsWallet, Screen, Tabs, Tap, Text, UpNextCard } from "../src/ui";
 import { sampleLesson, upcomingFromBooking } from "../src/upcoming";
@@ -148,7 +148,7 @@ export default function HomeScreen() {
             </Text>
             <Text kind="display" tone="lime">{`${formatPoints(points)} pts`}</Text>
             <Text kind="body" tone="muted">
-              Earn a point for every dollar you pay. Use them 1:1 at checkout.
+              {`Earn a point for every dollar you pay. Use ${POINTS_PER_DOLLAR} points for $1 off at checkout.`}
             </Text>
           </Card>
           <Card>

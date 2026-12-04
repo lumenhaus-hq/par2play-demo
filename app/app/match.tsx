@@ -21,6 +21,7 @@ export default function MatchScreen() {
     <Screen
       step="match"
       title="Recommended for you"
+      accent="Recommended"
       subtitle={matches.length > 1 ? `${matches.length} options. Swipe or tap to compare.` : undefined}
       headerRight={
         <Tap

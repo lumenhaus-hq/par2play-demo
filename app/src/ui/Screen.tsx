@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hrefFor, prevStep, progressFor, type FlowStep } from "../flow";
 import { useApp } from "../state";
 import { GrainBackdrop } from "./GrainBackdrop";
+import { DisplayTitle } from "./DisplayTitle";
 import { IconButton } from "./IconButton";
 import { ProgressBar } from "./ProgressBar";
 import { Rise } from "./Rise";
@@ -13,6 +14,7 @@ import { color, layout, space } from "./tokens";
 
 export function Screen({
   title,
+  accent,
   subtitle,
   step,
   onBack,
@@ -29,6 +31,8 @@ export function Screen({
   edgeFooter = false,
 }: {
   title: string;
+  /** Word set in marker; defaults to the last word. */
+  accent?: string | false;
   subtitle?: string;
   step?: FlowStep;
   onBack?: () => void;
@@ -98,9 +102,7 @@ export function Screen({
             tabIndex={0}
           >
             <Rise>
-              <Text kind={titleKind} tone={titleTone} accessibilityRole="header" aria-level={1} align={center ? "center" : "left"}>
-                {title}
-              </Text>
+              <DisplayTitle text={title} accent={accent} kind={titleKind} tone={titleTone} align={center ? "center" : "left"} />
               {subtitle ? (
                 <View style={styles.subtitle}>
                   <Text kind="body" tone="muted">

@@ -1,8 +1,8 @@
-import { Clock, MapPin } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { impact } from "../haptics";
 import { weekdayShort, type Upcoming } from "../upcoming";
+import { CutoutIcon } from "./CutoutIcon";
 import { Rise } from "./Rise";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
@@ -56,13 +56,13 @@ export function UpNextCard({
           </Text>
           <View style={styles.meta}>
             <View style={styles.metaItem}>
-              <Clock size={16} color={color.muted} aria-hidden />
+              <CutoutIcon name="tee" size={18} />
               <Text kind="body" tone="muted">
                 {item.time}
               </Text>
             </View>
             <View style={styles.metaItem}>
-              <MapPin size={16} color={color.muted} aria-hidden />
+              <CutoutIcon name="flag" size={18} />
               <Text kind="body" tone="muted">
                 {item.place}
               </Text>

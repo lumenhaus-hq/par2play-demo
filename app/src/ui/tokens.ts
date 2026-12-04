@@ -57,22 +57,39 @@ export const layout = {
   icon: 56,
 } as const;
 
+/**
+ * Same files and weights the website renders (public/fonts → assets/fonts):
+ * titles and buttons in Archivo 800, body in Barlow 400/600, eyebrows in
+ * Chakra Petch 600, and one accent word per title in Permanent Marker 400.
+ */
 export const font = {
-  display: "SyneBold",
-  displaySoft: "SyneSemiBold",
+  display: "ArchivoExtraBold",
   mark: "PermanentMarker",
-  body: "OutfitRegular",
-  medium: "OutfitMedium",
-  semibold: "OutfitSemiBold",
-  bold: "OutfitBold",
+  body: "BarlowRegular",
+  semibold: "BarlowSemiBold",
+  eyebrow: "ChakraPetchSemiBold",
 } as const;
 
+/** Website titles track at -0.025em (page h1) and leave the marker word at 0. */
+const em = (size: number, value: number) => Math.round(size * value * 100) / 100;
+
 export const type = {
-  display: { fontFamily: font.display, fontSize: 38, lineHeight: 40, letterSpacing: -0.8 },
-  title: { fontFamily: font.display, fontSize: 30, lineHeight: 32, letterSpacing: -0.5 },
-  heading: { fontFamily: font.bold, fontSize: 20, lineHeight: 26 },
-  body: { fontFamily: font.body, fontSize: 16, lineHeight: 22 },
+  display: { fontFamily: font.display, fontSize: 40, lineHeight: 42, letterSpacing: em(40, -0.025) },
+  title: { fontFamily: font.display, fontSize: 30, lineHeight: 32, letterSpacing: em(30, -0.025) },
+  heading: { fontFamily: font.display, fontSize: 20, lineHeight: 24, letterSpacing: em(20, -0.02) },
+  body: { fontFamily: font.body, fontSize: 16, lineHeight: 24 },
   label: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20 },
-  caption: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
-  mark: { fontFamily: font.mark, fontSize: 18, lineHeight: 22 },
+  button: { fontFamily: font.display, fontSize: 15, lineHeight: 20, letterSpacing: em(15, -0.02) },
+  caption: { fontFamily: font.semibold, fontSize: 13, lineHeight: 18 },
+  eyebrow: {
+    fontFamily: font.eyebrow,
+    fontSize: 13,
+    lineHeight: 18,
+    letterSpacing: em(13, 0.16),
+    textTransform: "uppercase",
+  },
+  mark: { fontFamily: font.mark, fontSize: 18, lineHeight: 22, letterSpacing: 0 },
 } as const;
+
+/** Marker accent colour on dark canvases (website .display-title--on-dark). */
+export const accentInk = "#EAFF6A";

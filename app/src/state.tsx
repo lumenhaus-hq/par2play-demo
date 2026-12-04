@@ -3,7 +3,7 @@ import type { Channel } from "./auth";
 import { commitStep, skipStep } from "./flow";
 import { offerLabel, type Offer } from "./catalog";
 import { MOCK_MEMBER } from "./member";
-import { earnPoints, priceFor } from "./points";
+import { earnPoints, maxRedeem, priceFor } from "./points";
 import type { Cadence, Profile, WindowId } from "./profile";
 import type { QuestionStep } from "./profile-steps";
 import {
@@ -100,8 +100,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       book: (booking) => {
         setState((current) => {
           const spend = priceFor(booking.productId, booking.variant);
-          const redeemed = Math.min(booking.redeemedPoints ?? 0, current.member?.points ?? 0, spend);
-          const earned = booking.earnedPoints ?? earnPoints(spend, redeemed);
+          const redeem = maxRedeem(Math.min(booking.redeemedPoints ?? 0, current.member?.points ?? 0), spend);
+          const redeemed = redeem.points;
+          const earned = booking.earnedPoints ?? earnPoints(spend, redeem.dollars);
           const points = Math.max(0, (current.member?.points ?? 0) - redeemed + earned);
           const member = current.member ? { ...current.member, points } : current.member;
           return {

@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.card,
     color: color.ink,
-    fontFamily: font.medium,
+    fontFamily: font.body,
     fontSize: 18,
     paddingHorizontal: 16,
   },

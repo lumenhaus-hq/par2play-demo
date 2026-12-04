@@ -1,8 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowUpRight } from "lucide-react-native";
 import { Image, StyleSheet, View } from "react-native";
 import { BAY_COUNT, CATALOG, HOURS_LABEL, type Offer } from "../catalog";
 import { photos } from "../photos";
+import { CutoutIcon } from "./CutoutIcon";
 import { Rise } from "./Rise";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
@@ -16,7 +16,7 @@ function planFacts(offer: Offer | null): { badge: string; stats: Stat[] } {
     case "unlimited":
       return {
         badge: "Member",
-        stats: [{ value: `$${CATALOG.membership.amount}`, unit: "a month" }, { value: "1 hr", unit: "a day" }, bays],
+        stats: [{ value: `$${CATALOG.membership.amount}`, unit: "a month" }, bays],
       };
     case "junior":
       return {
@@ -95,7 +95,7 @@ export function PlanCard({ plan, offer, onBook }: { plan: string; offer: Offer |
               <Text kind="label" tone="lime">
                 Book a bay
               </Text>
-              <ArrowUpRight size={20} color={color.lime} aria-hidden />
+              <CutoutIcon name="ball" size={22} />
             </Tap>
           </View>
         </View>

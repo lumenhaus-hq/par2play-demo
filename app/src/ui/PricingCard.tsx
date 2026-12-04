@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { usePrefersReducedMotion } from "../motion";
 import type { OfferOption } from "../offers";
-import { formatPoints } from "../points";
+import { formatPoints, POINTS_PER_DOLLAR, pointsToDollars } from "../points";
 import { enterEase } from "./Rise";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
@@ -154,8 +154,8 @@ export function PriceInvoice({
                   ? "Nothing to pay on this one."
                   : "No points yet."
                 : usePoints
-                  ? `${formatPoints(redeemed)} pts off · ${formatPoints(points - redeemed)} left`
-                  : `${formatPoints(points)} pts available · 1 pt = $1`}
+                  ? `${formatPoints(redeemed)} pts = $${pointsToDollars(redeemed)} off · ${formatPoints(points - redeemed)} left`
+                  : `${formatPoints(points)} pts available · ${POINTS_PER_DOLLAR} pts = $1`}
             </Text>
           </View>
         </Tap>
