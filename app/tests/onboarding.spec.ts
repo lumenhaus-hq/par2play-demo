@@ -175,9 +175,13 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await settle(page, info, "11-home", "Ready for your next stage?");
   await expect(page.getByText("Good morning, Mason", { exact: false }).or(page.getByText(/^Good (afternoon|evening), Mason$/))).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Mason's road to breaking 100" })).toBeVisible();
-  await expect(page.getByText("Hero journey · Newcomer")).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Stages unlocked" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Stage 1, First Swing, next\./ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Stage 3, Range Regular, locked, 2 wks away\./ })).toBeVisible();
+  await expect(page.getByText("Up next")).toBeVisible();
+  await expect(page.getByText("Free", { exact: true })).toBeVisible();
+  await expect(page.getByText("1:1 with a PGA coach")).toBeVisible();
+  await expect(page.getByText("Unlocks the starter iron")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Get started: Book your free first lesson" })).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveAccessibleName(/booked$/);
   await expect(page.getByText(/ · 9:00am$/)).toBeVisible();
   await expect(page.getByText("+590 pts earned · 480 pts used")).toBeVisible();
@@ -213,9 +217,9 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await visibleButton(page, "Home").click();
   await expect(page.getByRole("heading", { level: 1, name: "Ready for your next stage?" })).toBeVisible();
   await visibleButton(page, "Check in").click();
-  await expect(page.getByText("Stage unlocked: First Swing. New gear: Starter iron.")).toBeVisible();
-  await expect(page.getByText("Hero journey · First Swing")).toBeVisible();
+  await expect(page.getByText("First Swing unlocked!")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Stage 1, First Swing, unlocked$/ })).toBeVisible();
+  await expect(page.getByText("Earn 100 pts")).toBeVisible();
   if (info.project.name === "phone") {
     await expectContrast(page);
     await page.screenshot({ path: path.join(shots, "11d-home-unlocked.png") });
@@ -294,8 +298,9 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await visibleButton(page, "Skip").click();
   await settle(page, info, "17-home-empty", "Ready for your next stage?");
   await expect(page.getByText("Nick Schiavo", { exact: false })).toBeVisible();
-  await expect(page.getByText("Book your free swing evaluation")).toBeVisible();
-  await page.getByRole("button", { name: /^Stage 2, Rookie, locked\./ }).click();
+  await expect(page.getByRole("button", { name: "Get started: Book your free swing evaluation" })).toBeVisible();
+  await expect(page.getByText("Launch data on every swing")).toBeVisible();
+  await page.getByRole("button", { name: /^Stage 2, Rookie, locked, 1 wk away\./ }).click();
   await settle(page, info, "17a-checkout-starter", "Checkout");
   await expectOneView(page);
   await expect(page.getByText("Stage 1: First swing")).toBeVisible();
