@@ -1,5 +1,5 @@
 import { CATALOG } from "./catalog";
-import { maxRedeem, type BookableId } from "./points";
+import { maxRedeem, STARTER_VARIANT, type BookableId } from "./points";
 
 /**
  * Checkout options and invoice rows, ported from the website's subpage pricing
@@ -28,6 +28,8 @@ export type CheckoutOffer = {
   title: string;
   options: readonly OfferOption[];
   defaultOption: string;
+  /** Free first session, reachable only through the hero journey. */
+  starter?: OfferOption;
 };
 
 const lessonList = CATALOG.lessons.amount * CATALOG.lessons.packCount;
@@ -69,6 +71,19 @@ export const CHECKOUT_OFFERS: Record<Exclude<BookableId, "events">, CheckoutOffe
     id: "lessons",
     title: "Lessons",
     defaultOption: "pack",
+    starter: {
+      id: STARTER_VARIANT,
+      label: "First lesson",
+      price: "Free",
+      amount: 0,
+      note: "FREE",
+      was: CATALOG.lessons.amount,
+      rows: [
+        { label: "Offer", value: "First lesson, free" },
+        { label: "Session", value: `${CATALOG.lessons.minutes} minutes, 1:1` },
+        { label: "Journey", value: "Stage 1: First swing" },
+      ],
+    },
     options: [
       {
         id: "single",
@@ -99,6 +114,19 @@ export const CHECKOUT_OFFERS: Record<Exclude<BookableId, "events">, CheckoutOffe
     id: "swing-evaluation",
     title: "Swing evaluation",
     defaultOption: "session",
+    starter: {
+      id: STARTER_VARIANT,
+      label: "First evaluation",
+      price: "Free",
+      amount: 0,
+      note: "FREE",
+      was: CATALOG.swingEvaluation.amount,
+      rows: [
+        { label: "Offer", value: "Swing evaluation, free" },
+        { label: "Time", value: `${CATALOG.swingEvaluation.minutes} minutes` },
+        { label: "Journey", value: "Stage 1: First swing" },
+      ],
+    },
     options: [
       {
         id: "session",
@@ -191,6 +219,7 @@ export function isCheckoutId(value: string | undefined): value is CheckoutId {
 }
 
 export function optionFor(offer: CheckoutOffer, optionId: string | undefined): OfferOption {
+  if (optionId === STARTER_VARIANT && offer.starter) return offer.starter;
   return offer.options.find((option) => option.id === optionId) ?? offer.options.find((option) => option.id === offer.defaultOption) ?? offer.options[0]!;
 }
 

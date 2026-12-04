@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { VENUE_LINE } from "../../src/catalog";
 import { success } from "../../src/haptics";
 import { CHECKOUT_OFFERS, checkoutTotal, isCheckoutId, optionFor, type CheckoutId } from "../../src/offers";
-import { earnPoints } from "../../src/points";
+import { earnPoints, STARTER_VARIANT } from "../../src/points";
 import { recommendationAt, recommendationsFor } from "../../src/recommend";
 import { WINDOW_LABEL, slotsFor } from "../../src/slots";
 import { useApp } from "../../src/state";
@@ -73,7 +73,7 @@ export default function CheckoutScreen() {
         </Tap>
       }
     >
-      {offer.options.length > 1 ? (
+      {offer.options.length > 1 && option.id !== STARTER_VARIANT ? (
         <JointToggle label={`${offer.title} options`} options={offer.options} value={option.id} onChange={setOptionId} />
       ) : null}
       <View style={styles.when}>
@@ -111,7 +111,7 @@ export default function CheckoutScreen() {
         redeemed={redeemed}
         due={due}
         action={{
-          label: option.amount === 0 ? "Book free hour" : due === 0 ? "Book with points" : `Pay $${due.toLocaleString("en-US")} at the desk`,
+          label: option.id === STARTER_VARIANT ? "Start my journey" : option.amount === 0 ? "Book free hour" : due === 0 ? "Book with points" : `Pay $${due.toLocaleString("en-US")} at the desk`,
           disabled: !slot,
           onPress: () => {
             if (!slot) return;

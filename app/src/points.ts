@@ -8,14 +8,18 @@ export const POINTS_PER_DOLLAR = 3;
 
 export type BookableId = ProductId | "members-day";
 
+/** The free first session that opens the hero journey. Only the journey links to it. */
+export const STARTER_VARIANT = "starter";
+
 export function priceFor(productId: BookableId, variant?: string): number {
   switch (productId) {
     case "membership":
       return variant === "year" ? CATALOG.membership.yearAmount : CATALOG.membership.amount;
     case "lessons":
+      if (variant === STARTER_VARIANT) return 0;
       return variant === "pack" ? CATALOG.lessons.packAmount : CATALOG.lessons.amount;
     case "swing-evaluation":
-      return CATALOG.swingEvaluation.amount;
+      return variant === STARTER_VARIANT ? 0 : CATALOG.swingEvaluation.amount;
     case "juniors":
       return variant === "twice" ? CATALOG.juniors.twiceAmount : CATALOG.juniors.amount;
     case "bay":

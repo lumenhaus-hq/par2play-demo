@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { View } from "react-native";
+import { journeyFor } from "../src/journey";
+import { emptyProfile } from "../src/profile";
+import { HeroAvatar } from "../src/ui/HeroAvatar";
 import {
   Button,
   ButtonRow,
@@ -76,6 +80,17 @@ export default function StyleGuideScreen() {
       <Chip label="Chip" />
       <Chip label="Active" tone="dark" />
       <Toggle label="Remind me" body="A note on this device." on={on} onChange={setOn} />
+      <Text kind="heading">Hero avatars</Text>
+      {(["her", "him"] as const).map((look) => (
+        <View key={look} style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11].map((attended) => {
+            const journey = journeyFor("Ava", emptyProfile(), attended);
+            return (
+              <HeroAvatar key={attended} look={look} skin={attended % 4} gear={journey.gear} legend={journey.legend} size={70} float={false} />
+            );
+          })}
+        </View>
+      ))}
     </Screen>
   );
 }
