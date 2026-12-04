@@ -12,7 +12,19 @@ function noise(seed: number): number {
   return x - Math.floor(x);
 }
 
-type Piece = { dx: number; up: number; fall: number; spin: number; delay: number; w: number; h: number; tint: string; round: boolean };
+type Piece = {
+  dx: number;
+  up: number;
+  fall: number;
+  spin: number;
+  tilt: number;
+  yaw: number;
+  delay: number;
+  w: number;
+  h: number;
+  tint: string;
+  round: boolean;
+};
 
 function pieces(count: number, spread: number): Piece[] {
   return Array.from({ length: count }, (_, index) => {
@@ -22,6 +34,8 @@ function pieces(count: number, spread: number): Piece[] {
       up: 140 + r(2) * 160,
       fall: 380 + r(3) * 260,
       spin: (r(4) - 0.5) * 1080,
+      tilt: (r(9) - 0.5) * 160,
+      yaw: (r(10) - 0.5) * 200,
       delay: r(5) * 160,
       w: 6 + r(6) * 5,
       h: 9 + r(7) * 7,
@@ -31,7 +45,7 @@ function pieces(count: number, spread: number): Piece[] {
   });
 }
 
-function Bit({ piece }: { piece: Piece }) {
+function Bit({ piece, depth }: { piece: Piece; depth: boolean }) {
   const t = useSharedValue(0);
   useEffect(() => {
     t.value = withDelay(piece.delay, withTiming(1, { duration: DURATION, easing: Easing.linear }));
@@ -42,8 +56,11 @@ function Bit({ piece }: { piece: Piece }) {
       opacity: p === 0 ? 0 : p < 0.75 ? 1 : 1 - (p - 0.75) * 4,
       transform: [
         { translateX: piece.dx * (1 - (1 - p) * (1 - p) * (1 - p)) },
+        { perspective: 600 },
         { translateY: -piece.up * p + piece.fall * p * p },
         { rotate: `${piece.spin * p}deg` },
+        { rotateX: `${(depth ? piece.tilt : 0) * p}deg` },
+        { rotateY: `${(depth ? piece.yaw : 0) * p}deg` },
       ],
     };
   });
@@ -51,7 +68,12 @@ function Bit({ piece }: { piece: Piece }) {
     <Animated.View
       style={[
         styles.bit,
-        { width: piece.w, height: piece.round ? piece.w : piece.h, borderRadius: piece.round ? piece.w / 2 : 2, backgroundColor: piece.tint },
+        {
+          width: piece.w,
+          height: piece.round ? piece.w : piece.h,
+          borderRadius: piece.round ? piece.w / 2 : 2,
+          backgroundColor: piece.tint,
+        },
         style,
       ]}
     />
@@ -62,7 +84,22 @@ function Bit({ piece }: { piece: Piece }) {
  * A one-shot burst from a point. Remount with a new key to fire again.
  * Callers skip it under reduced motion.
  */
-export function Confetti({ x = "50%", y = 120, count = 36, spread = 180, onDone }: { x?: `${number}%` | number; y?: number; count?: number; spread?: number; onDone?: () => void }) {
+export function Confetti({
+  x = "50%",
+  y = 120,
+  count = 36,
+  spread = 180,
+  depth = false,
+  onDone,
+}: {
+  x?: `${number}%` | number;
+  y?: number;
+  count?: number;
+  spread?: number;
+  /** Tilts each piece so the first unlock reads as a burst, not flat paper. */
+  depth?: boolean;
+  onDone?: () => void;
+}) {
   useEffect(() => {
     if (!onDone) return;
     const timer = setTimeout(onDone, DURATION + 300);
@@ -72,7 +109,7 @@ export function Confetti({ x = "50%", y = 120, count = 36, spread = 180, onDone 
     <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
       <View style={[styles.origin, { left: x, top: y }]}>
         {pieces(count, spread).map((piece, index) => (
-          <Bit key={index} piece={piece} />
+          <Bit key={index} piece={piece} depth={depth} />
         ))}
       </View>
     </View>
