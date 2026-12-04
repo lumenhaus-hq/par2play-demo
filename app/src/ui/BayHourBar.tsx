@@ -12,18 +12,21 @@ export function BayHourBar({ points }: { points: number }) {
   return (
     <PaperCard
       compact
-      title="Next bay hour"
+      title="Level Up Members Benefits"
       glow={glowFrom("rgba(198,255,26,0.6)", color.lime)}
       value={`${formatPoints(into)} / ${formatPoints(hour.cost)} pts`}
       items={[
         { icon: "points", text: `${formatPoints(hour.toNext)} more pts for a $${CATALOG.bay.amount} bay hour` },
-        { icon: "save", text: hour.ready > 0 ? `${hour.ready} bay ${hour.ready === 1 ? "hour" : "hours"} ready now` : `${POINTS_PER_DOLLAR} pts = $1` },
+        {
+          icon: "save",
+          text: hour.ready > 0 ? `${hour.ready} bay ${hour.ready === 1 ? "hour" : "hours"} ready now` : `${POINTS_PER_DOLLAR} pts = $1`,
+        },
       ]}
     >
       <View
         style={styles.bar}
         accessibilityRole="progressbar"
-        accessibilityLabel="Points toward the next bay hour"
+        accessibilityLabel="Level up members benefits"
         accessibilityValue={{ min: 0, max: hour.cost, now: into }}
       >
         <View style={[styles.fill, { width: `${hour.progress * 100}%` }]} />

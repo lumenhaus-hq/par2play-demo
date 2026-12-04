@@ -11,33 +11,26 @@ const PAPER_TRACK = "#DDE3EA";
 const STREAK_GLOW = glowFrom("rgba(255,211,107,0.7)", "#FF8A3D");
 const NEXT_GLOW = glowFrom("rgba(143,211,255,0.7)", "#8FB8FF");
 
-/** Headline totals: saved with points, sessions and minutes. */
+/** What the member has already taken off, in icon rows under the total. */
 export function StatRow({ stats, points }: { stats: HomeStats; points: number }) {
   return (
     <PaperCard
       compact
-      title="Saved with points"
+      title="Member Savings"
       glow={glowFrom("rgba(198,255,26,0.6)", "#9DB8FF")}
       value={`$${stats.savedDollars}`}
-      lines={[`${formatPoints(points)} pts to spend`]}
       items={[
+        { icon: "points", text: `${formatPoints(points)} pts to spend` },
+        { icon: "bill", text: stats.savedDollars > 0 ? `$${stats.savedDollars} off bookings` : "Nothing off yet" },
         { icon: "calendar", text: `${stats.sessions} sessions booked` },
-        { icon: "time", text: `${stats.minutes} minutes booked, ${stats.sessions ? Math.round(stats.minutes / stats.sessions) : 0} a session` },
+        { icon: "time", text: `${stats.minutes} minutes booked` },
       ]}
     />
   );
 }
 
 /** Booked minutes for the next seven days, then the streak and the next session. */
-export function StatsPanel({
-  days,
-  stats,
-  next,
-}: {
-  days: readonly DayMinutes[];
-  stats: HomeStats;
-  next?: Upcoming;
-}) {
+export function StatsPanel({ days, stats, next }: { days: readonly DayMinutes[]; stats: HomeStats; next?: Upcoming }) {
   const total = days.reduce((sum, day) => sum + day.minutes, 0);
   const top = Math.max(60, ...days.map((day) => day.minutes));
   const busiest = days.reduce<DayMinutes | null>((best, day) => (day.minutes > (best?.minutes ?? 0) ? day : best), null);

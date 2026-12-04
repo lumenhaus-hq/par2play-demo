@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import {
+  Banknote,
   CalendarDays,
   Clock,
   Coins,
@@ -21,7 +22,7 @@ import { Tap } from "./Tap";
 import { Text } from "./Text";
 import { color, layout, radius, space } from "./tokens";
 
-export type CardIcon = PerkIcon | "calendar" | "save" | "flame" | "star" | "trophy";
+export type CardIcon = PerkIcon | "calendar" | "save" | "flame" | "star" | "trophy" | "bill";
 export type CardItem = { icon: CardIcon; text: string };
 
 const ICON: Record<CardIcon, LucideIcon> = {
@@ -37,6 +38,7 @@ const ICON: Record<CardIcon, LucideIcon> = {
   flame: Flame,
   star: Sparkles,
   trophy: Trophy,
+  bill: Banknote,
 };
 
 /** Secondary text on the paper; 9:1 on its near-white. */
