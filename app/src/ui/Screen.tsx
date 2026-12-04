@@ -14,6 +14,7 @@ import { color, layout, space } from "./tokens";
 
 export function Screen({
   title,
+  kicker,
   accent,
   subtitle,
   step,
@@ -31,6 +32,8 @@ export function Screen({
   edgeFooter = false,
 }: {
   title: string;
+  /** Small line above the title, e.g. a greeting. */
+  kicker?: string;
   /** Word set in marker; defaults to the last word. */
   accent?: string | false;
   subtitle?: string;
@@ -102,6 +105,13 @@ export function Screen({
             tabIndex={0}
           >
             <Rise>
+              {kicker ? (
+                <View style={styles.kicker}>
+                  <Text kind="eyebrow" tone="muted" align={center ? "center" : "left"}>
+                    {kicker}
+                  </Text>
+                </View>
+              ) : null}
               <DisplayTitle text={title} accent={accent} kind={titleKind} tone={titleTone} align={center ? "center" : "left"} />
               {subtitle ? (
                 <View style={styles.subtitle}>
@@ -145,6 +155,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   spacer: { width: layout.icon, height: layout.icon },
   scroll: { paddingHorizontal: layout.pad, paddingBottom: space[4], flexGrow: 1 },
+  kicker: { marginBottom: space[1] },
   subtitle: { marginTop: space[2] },
   below: { marginTop: space[4] },
   center: { flexGrow: 1, justifyContent: "center" },

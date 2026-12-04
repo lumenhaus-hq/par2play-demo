@@ -21,6 +21,7 @@ export function Text({
   style,
   children,
   accessibilityRole,
+  accessibilityLabel,
   ...aria
 }: {
   kind?: Kind;
@@ -30,11 +31,13 @@ export function Text({
   style?: StyleProp<TextStyle>;
   children?: ReactNode;
   accessibilityRole?: "header" | "alert" | "text";
+  accessibilityLabel?: string;
   "aria-level"?: number;
 }) {
   return (
     <NativeText
       accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
       aria-level={aria["aria-level"]}
       style={[
         scale[kind],
