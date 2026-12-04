@@ -22,7 +22,6 @@ export default function MatchScreen() {
       step="match"
       title="Recommended for you"
       accent="Recommended"
-      subtitle={matches.length > 1 ? `${matches.length} options. Swipe or tap to compare.` : undefined}
       headerRight={
         <Tap
           accessibilityRole="button"
@@ -49,13 +48,7 @@ export default function MatchScreen() {
       }
     >
       {current ? (
-        <RecommendationStack
-          items={matches}
-          index={state.matchIndex}
-          why={why}
-          onSwipeNext={showNext}
-          onSwipeBook={checkout}
-        />
+        <RecommendationStack items={matches} index={state.matchIndex} why={why} onSwipeNext={showNext} onSwipeBook={checkout} />
       ) : (
         <Text kind="body" tone="muted">
           Answer the two questions and your recommendations show up here.

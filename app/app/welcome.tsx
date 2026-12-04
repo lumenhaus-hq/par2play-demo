@@ -1,16 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { Star } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BAY_COUNT, HOURS_LABEL } from "../src/catalog";
 import { MILESTONES, WELCOME_LINES, WELCOME_TITLE } from "../src/copy";
 import { usePrefersReducedMotion } from "../src/motion";
 import { films } from "../src/photos";
-import { RATING } from "../src/proof";
-import { BackgroundFilm, Button, Rise, Tap, Text } from "../src/ui";
+import { BackgroundFilm, Button, Rise, Text } from "../src/ui";
 import { enterEase } from "../src/ui/Rise";
 import { accentInk, color, layout, space, type } from "../src/ui/tokens";
 
@@ -46,9 +43,7 @@ function MilestoneTrack({ reduce }: { reduce: boolean }) {
       return;
     }
     fill.value = withDelay(TRACK_START_MS, withTiming(1, { duration: TRACK_STEP_MS * (MILESTONES.length - 1), easing: enterEase }));
-    const timers = MILESTONES.map((_, index) =>
-      setTimeout(() => setReached(index + 1), TRACK_START_MS + index * TRACK_STEP_MS),
-    );
+    const timers = MILESTONES.map((_, index) => setTimeout(() => setReached(index + 1), TRACK_START_MS + index * TRACK_STEP_MS));
     return () => timers.forEach(clearTimeout);
   }, [fill, reduce]);
 
@@ -66,7 +61,12 @@ function MilestoneTrack({ reduce }: { reduce: boolean }) {
       </View>
       <View style={styles.labels}>
         {MILESTONES.map((label, index) => (
-          <Text key={label} kind="caption" tone={index < reached ? "ink" : "muted"} align={index === 0 ? "left" : index === MILESTONES.length - 1 ? "right" : "center"}>
+          <Text
+            key={label}
+            kind="caption"
+            tone={index < reached ? "ink" : "muted"}
+            align={index === 0 ? "left" : index === MILESTONES.length - 1 ? "right" : "center"}
+          >
             {label}
           </Text>
         ))}
@@ -94,9 +94,6 @@ export default function WelcomeScreen() {
           <Text kind="mark" tone="lime">
             Par2Play
           </Text>
-          <Tap accessibilityRole="link" accessibilityLabel="See membership plans" onPress={() => router.push("/plans")} style={styles.planLink} hoverStyle={styles.planLinkHover}>
-            <Text kind="caption">Plans</Text>
-          </Tap>
         </View>
 
         <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, space[5]) }]}>
@@ -110,17 +107,7 @@ export default function WelcomeScreen() {
             <MilestoneTrack reduce={reduce} />
           </Rise>
 
-          <Rise delay={TRACK_START_MS} style={styles.copy}>
-            <Text kind="body" tone="muted">
-              {`${BAY_COUNT} Full Swing simulator bays on Hamilton Street, Somerset. Open ${HOURS_LABEL}.`}
-            </Text>
-            <View style={styles.rating}>
-              <Star color={color.lime} fill={color.lime} size={16} />
-              <Text kind="caption">{`${RATING.score} on ${RATING.source} · ${RATING.count} reviews`}</Text>
-            </View>
-          </Rise>
-
-          <Rise delay={TRACK_START_MS + 120} style={styles.actions}>
+          <Rise delay={TRACK_START_MS} style={styles.actions}>
             <Button label="Get Swinging!" onPress={() => router.push("/tour")} />
             <Button label="Sign in" variant="secondary" onPress={() => router.push("/sign-in")} />
           </Rise>
@@ -139,16 +126,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  planLink: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    justifyContent: "center",
-    borderRadius: 999,
-    backgroundColor: "rgba(5,8,12,0.72)",
-    borderWidth: 1,
-    borderColor: color.line,
-  },
-  planLinkHover: { backgroundColor: "rgba(24,35,46,0.92)" },
   bottom: { paddingHorizontal: layout.pad, gap: space[5] },
   headlineBlock: { gap: 0 },
   lineMask: { overflow: "hidden" },
@@ -183,7 +160,5 @@ const styles = StyleSheet.create({
   },
   dotOn: { backgroundColor: color.lime, borderColor: color.lime },
   labels: { flexDirection: "row", justifyContent: "space-between", marginTop: space[2] },
-  copy: { gap: space[3] },
-  rating: { flexDirection: "row", alignItems: "center", gap: space[2] },
   actions: { gap: space[3] },
 });

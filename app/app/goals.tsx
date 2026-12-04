@@ -32,7 +32,6 @@ export default function GoalsScreen() {
     <Screen
       step="goals"
       title="Your goals"
-      subtitle="Pick one. You can change it later in settings."
       footer={
         <ButtonRow>
           <Button
@@ -75,7 +74,6 @@ export default function GoalsScreen() {
           <Text kind="heading" accessibilityRole="header" aria-level={2}>
             What to work on
           </Text>
-          <Text kind="caption" tone="muted">{`Up to ${FOCUS_MAX}. ${focus.length} picked.`}</Text>
           {FOCUS_OPTIONS.map((option) => (
             <OptionCard
               key={option.id}

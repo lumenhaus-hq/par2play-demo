@@ -38,7 +38,6 @@ export default function SkillScreen() {
       step="skill"
       title="Your skill level"
       accent="skill"
-      subtitle="So we start you in the right place."
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/plans"))}
       footer={
         <ButtonRow>

@@ -1,12 +1,11 @@
 import { useRouter } from "expo-router";
-import { Check, Star } from "lucide-react-native";
+import { Check } from "lucide-react-native";
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { CATALOG, PLANS, type Offer, type Plan } from "../src/catalog";
 import { photos } from "../src/photos";
-import { RATING, REVIEWS } from "../src/proof";
 import { useApp } from "../src/state";
-import { Button, ButtonRow, Chip, Screen, Tap, Text } from "../src/ui";
+import { Button, ButtonRow, Screen, Tap, Text } from "../src/ui";
 import { color, radius, space } from "../src/ui/tokens";
 
 function Radio({ on }: { on: boolean }) {
@@ -27,10 +26,9 @@ function MembersDayCard({ selected, onPress }: { selected: boolean; onPress: () 
       <Image source={photos.bays} style={styles.dayImage} accessibilityLabel="" />
       <View style={styles.dayBody}>
         <View style={styles.rowBetween}>
-          <Chip label="First visit" tone="dark" />
+          <Text kind="heading">Free members day</Text>
           <Radio on={selected} />
         </View>
-        <Text kind="heading">Free members day</Text>
         <View style={styles.priceRow}>
           <Text kind="title" tone="lime">
             {CATALOG.membersDay.priceLabel}
@@ -39,9 +37,6 @@ function MembersDayCard({ selected, onPress }: { selected: boolean; onPress: () 
             {`$${CATALOG.membersDay.strikeAmount}`}
           </Text>
         </View>
-        <Text kind="body" tone="muted">
-          One hour in a Full Swing bay with clubs on hand. No membership needed.
-        </Text>
       </View>
     </Tap>
   );
@@ -59,10 +54,7 @@ function PlanCard({ plan, selected, onPress }: { plan: Plan; selected: boolean; 
       hoverStyle={selected ? undefined : styles.cardHover}
     >
       <View style={styles.rowBetween}>
-        <View style={styles.planName}>
-          <Text kind="label">{plan.name}</Text>
-          {plan.popular ? <Chip label="Most popular" tone="dark" /> : null}
-        </View>
+        <Text kind="label">{plan.name}</Text>
         <Radio on={selected} />
       </View>
       <View style={styles.priceRow}>
@@ -79,11 +71,6 @@ function PlanCard({ plan, selected, onPress }: { plan: Plan; selected: boolean; 
           </View>
         ))}
       </View>
-      {plan.note ? (
-        <Text kind="caption" tone="lime">
-          {plan.note}
-        </Text>
-      ) : null}
     </Tap>
   );
 }
@@ -102,7 +89,6 @@ export default function PlansScreen() {
   return (
     <Screen
       title="Membership plans"
-      subtitle="Prices include tax. Start with a free hour if you're new."
       requireMember={false}
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))}
       footer={
@@ -116,28 +102,6 @@ export default function PlansScreen() {
         <MembersDayCard selected={choice === "members-day"} onPress={() => setChoice("members-day")} />
         {PLANS.map((plan) => (
           <PlanCard key={plan.id} plan={plan} selected={choice === plan.id} onPress={() => setChoice(plan.id)} />
-        ))}
-      </View>
-
-      <View style={styles.proof}>
-        <View style={styles.ratingRow}>
-          <View style={styles.stars} aria-hidden>
-            {[0, 1, 2, 3, 4].map((index) => (
-              <Star key={index} color={color.lime} fill={color.lime} size={16} />
-            ))}
-          </View>
-          <Text kind="label">{`${RATING.score} on ${RATING.source}`}</Text>
-          <Text kind="caption" tone="muted">
-            {`${RATING.count} reviews`}
-          </Text>
-        </View>
-        {REVIEWS.map((review) => (
-          <View key={review.name} style={styles.quote}>
-            <Text kind="body">{`“${review.quote}”`}</Text>
-            <Text kind="caption" tone="muted">
-              {review.name}
-            </Text>
-          </View>
         ))}
       </View>
     </Screen>
@@ -159,7 +123,6 @@ const styles = StyleSheet.create({
   dayImage: { width: "100%", height: 132 },
   dayBody: { padding: space[4], gap: space[2] },
   planCard: { padding: space[4], gap: space[2] },
-  planName: { flexDirection: "row", alignItems: "center", gap: space[2], flexShrink: 1, flexWrap: "wrap" },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[2] },
   priceRow: { flexDirection: "row", alignItems: "baseline", gap: space[2] },
   lines: { gap: space[1] },
@@ -174,13 +137,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   radioOn: { backgroundColor: color.lime, borderColor: color.lime },
-  proof: { marginTop: space[4], gap: space[3] },
-  ratingRow: { flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" },
-  stars: { flexDirection: "row", gap: 2 },
-  quote: {
-    borderLeftWidth: 3,
-    borderLeftColor: color.lime,
-    paddingLeft: space[3],
-    gap: space[1],
-  },
 });
