@@ -24,11 +24,21 @@ const TOPIC: Record<Focus, string> = {
   "break-80": "Putting pace under 20 feet",
 };
 
-/** The next date on or after tomorrow that falls on `weekday` (0 = Sunday). */
-export function nextWeekday(today: Date, weekday: number): Date {
-  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+/** Today if it matches, otherwise the next date on `weekday` (0 = Sunday). */
+export function onOrNextWeekday(today: Date, weekday: number): Date {
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   while (date.getDay() !== weekday) date.setDate(date.getDate() + 1);
   return date;
+}
+
+/** "6:00pm" → "6PM", "5:30pm" → "5:30PM". */
+export function compactTime(time: string): string {
+  const match = /^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec(time.trim());
+  if (!match) return time;
+  const hour = match[1];
+  const minute = match[2];
+  const meridiem = match[3]!.toUpperCase();
+  return minute === "00" ? `${hour}${meridiem}` : `${hour}:${minute}${meridiem}`;
 }
 
 export function weekdayShort(date: Date): string {
@@ -43,14 +53,14 @@ export function sampleLesson(profile: Profile, today: Date): Upcoming {
     kind: `Lesson · ${CATALOG.lessons.minutes} min`,
     title: focus ? TOPIC[focus] : "Chips and pitches",
     coach: COACHES[0],
-    date: nextWeekday(today, 4),
-    time: "6:30pm",
+    date: onOrNextWeekday(today, 5),
+    time: "6:00pm",
     minutes: CATALOG.lessons.minutes,
     place: "Bay 2",
   };
 }
 
-/** Reads "Tue · 9:00am" into the next matching date and its time. */
+/** Reads "Tue · 6:00pm" into the matching date (today, if that is the day) and its time. */
 export function upcomingFromBooking(booking: Booking, today: Date): Upcoming {
   const [day = "", time = ""] = booking.slotLabel.split(" · ");
   const weekday = WEEKDAYS.findIndex((name) => name === day);
@@ -60,7 +70,7 @@ export function upcomingFromBooking(booking: Booking, today: Date): Upcoming {
     kind: lesson ? `Lesson · ${CATALOG.lessons.minutes} min` : "Booked",
     title: booking.title,
     coach: lesson ? COACHES[0] : null,
-    date: nextWeekday(today, weekday < 0 ? today.getDay() : weekday),
+    date: onOrNextWeekday(today, weekday < 0 ? today.getDay() : weekday),
     time,
     minutes: lesson ? CATALOG.lessons.minutes : 60,
     place: "Bay 1",

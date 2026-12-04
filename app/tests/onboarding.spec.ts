@@ -196,37 +196,33 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
   await visibleButton(page, "Reserve").click();
 
   await settle(page, info, "11-home", HOME);
-  await expect(page.getByRole("tab", { name: "Progress", selected: true })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Atul's road to breaking 100" })).toBeAttached();
+  await expect(page.getByRole("tab", { name: "Progress" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Upcoming" })).toHaveCount(0);
   await expect(page.getByText("🔥 4 lessons", { exact: true })).toBeVisible();
   await expect(page.getByText("You're on fire, Atul. Keep going")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 3, name: "Iron Will" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Stage 5, Iron Will, next\./ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Stage 7, Eagle Eye, locked, 2 wks away\./ })).toBeVisible();
-  await expect(page.getByText(/^Reserved for /)).toBeVisible();
-  await expect(page.getByText("Crisp iron contact")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Shape Shifter" })).toBeVisible();
+  await expect(page.getByText("Hit a controlled cut")).toBeVisible();
+  await expect(page.getByText(/^Reserved for .+6:00pm$/)).toBeVisible();
   await expect(page.getByText("Room for up to 6")).toHaveCount(0);
   await expectHeroCta(page, "Reserve my slot");
   await expectInView(page);
   await expect(page.getByRole("heading", { level: 2, name: "Recommended for you" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Upcoming lessons" })).toHaveCount(0);
 
-  await openTab(page, "Upcoming");
-  await expect(page.getByRole("radio", { checked: true })).toHaveAccessibleName(/booked$/);
-  await page.getByRole("radio", { name: /Fri .*booked/ }).click();
+  await page.getByRole("radio", { name: /booked/ }).click();
   await expect(page.getByText("+750 pts earned")).toBeVisible();
   await expect(page.getByLabel("Points wallet, 1,230 pts")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Upcoming lessons" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Member Savings" })).toBeVisible();
-  await expect(page.getByText("Active streak")).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Level up members benefits" })).toBeVisible();
-  await expect(page.getByText("180 / 210 pts")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Flip all stats" })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: "Recommended for you" })).toBeVisible();
+  await page.getByRole("link", { name: "See all 9" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Skill badges" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Course Boss" })).toBeVisible();
+  await expect(page.getByText("Plan a round and post a score")).toBeVisible();
   if (info.project.name === "phone") {
     await expectContrast(page);
-    await page.screenshot({ path: path.join(shots, "11b-home-upcoming.png") });
+    await page.screenshot({ path: path.join(shots, "11b-badges.png"), fullPage: true });
   }
+  await visibleButton(page, "Back").click();
+  await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
 
   await visibleButton(page, "Members").click();
   await settle(page, info, "11c-members", "Events & socials");
@@ -239,12 +235,10 @@ test("welcome to booking on a membership plan", async ({ page }, info) => {
 
   await visibleButton(page, "Home").click();
   await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
-  await openTab(page, "Upcoming");
-  await visibleButton(page, "Check in").click();
-  await expect(page.getByRole("tab", { name: "Progress", selected: true })).toBeVisible();
-  await expect(page.getByText("Iron Will unlocked!")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3, name: "Birdie Hunter" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Stage 5, Iron Will, unlocked$/ })).toBeVisible();
+  await page.getByRole("radio", { name: /booked/ }).click();
+  await page.getByRole("button", { name: "Check in", exact: true }).first().click();
+  await expect(page.getByText("Shape Shifter badge unlocked")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Turn It Over" })).toBeVisible();
   await expectHeroCta(page, "Reserve my slot");
   if (info.project.name === "phone") {
     await expectContrast(page);
@@ -290,12 +284,12 @@ test("backing out of booking offers a free first hour", async ({ page }, info) =
   await settle(page, info, "14-reserve-free", "Reserve");
   await expect(page.getByRole("heading", { level: 2, name: "Free members day" })).toBeVisible();
   await visibleButton(page, "Reserve").click();
-  await expect(page.getByText(/^Reserved for /)).toBeVisible();
+  await expect(page.getByText(/^Reserved for .+6:00pm$/)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
-  await openTab(page, "Upcoming");
-  await page.getByRole("radio", { name: /Fri .*booked/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Free members day" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cancel booking" })).toBeVisible();
+  await page.getByRole("radio", { name: /booked/ }).click();
+  const upcoming = page.getByTestId("up-next").filter({ hasText: "Free members day" });
+  await expect(upcoming).toBeVisible();
+  await expect(upcoming.getByRole("button", { name: "Cancel booking" })).toBeVisible();
 });
 
 test("choosing a junior plan leads with Juniors", async ({ page }, info) => {
@@ -334,16 +328,15 @@ test("booking hub opens a subpage and checks out in one view", async ({ page }, 
   await expect(page.getByText("1 hour a day")).toHaveCount(0);
   await visibleButton(page, "Back").click();
   await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
-  if (info.project.name === "phone") await expect(page.getByText("Crisp iron contact")).toBeVisible();
-  await page.getByRole("button", { name: /^Stage 6, Birdie Hunter, locked, 1 wk away\./ }).click();
+  if (info.project.name === "phone") await expect(page.getByText("Hit a controlled cut")).toBeVisible();
+  await visibleButton(page, "Reserve my slot").click();
   await settle(page, info, "17a-reserve-starter", "Reserve");
   await expect(page.getByRole("radiogroup", { name: "Time" })).toBeVisible();
   await expect(visibleButton(page, "Reserve")).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: HOME })).toBeVisible();
-  await openTab(page, "Upcoming");
   await expect(page.getByText("Nick Schiavo", { exact: false })).toBeVisible();
-  await page.getByRole("heading", { level: 2, name: "Upcoming lessons" }).scrollIntoViewIfNeeded();
+  await page.getByText("Up next").first().scrollIntoViewIfNeeded();
   if (info.project.name === "phone") await page.screenshot({ path: path.join(shots, "17b-home-sessions.png") });
   await page.getByRole("button", { name: "Cancel lesson" }).click();
   await page.getByRole("button", { name: "Yes, cancel" }).click();

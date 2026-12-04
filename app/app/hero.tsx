@@ -63,7 +63,7 @@ export default function HeroScreen() {
               style={[styles.look, on ? styles.lookOn : styles.lookOff]}
               hoverStyle={on ? undefined : styles.lookHover}
             >
-              <HeroAvatar look={option.id} skin={skin} gear={["club"]} size={104} float={on} />
+              <HeroAvatar look={option.id} skin={skin} size={104} float={on} />
               <Text kind="heading" tone={on ? "onLime" : "ink"}>
                 {option.label}
               </Text>

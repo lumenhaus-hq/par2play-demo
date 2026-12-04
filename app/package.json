@@ -43,7 +43,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test:unit": "tsx --test src/recommend.test.ts src/flow.test.ts src/points.test.ts src/offers.test.ts src/dashboard.test.ts src/features.test.ts src/journey.test.ts",
+    "test:unit": "tsx --test src/recommend.test.ts src/flow.test.ts src/points.test.ts src/offers.test.ts src/dashboard.test.ts src/features.test.ts src/journey.test.ts src/badges.test.ts",
     "typecheck": "tsc --noEmit",
     "export:web": "expo export --platform web --output-dir dist",
     "test:e2e": "playwright test"

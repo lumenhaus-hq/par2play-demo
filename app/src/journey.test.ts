@@ -1,12 +1,24 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BASE_STAGES, bookingFor, etaFor, journeyFor, starterIsLesson, streakFor } from "./journey";
+import { BASE_STAGES, badgeState, bookingFor, etaFor, journeyFor, starterIsLesson, streakFor } from "./journey";
 import { STARTER_VARIANT } from "./points";
 import { emptyProfile, type Profile } from "./profile";
 
 function profile(patch: Partial<Profile> = {}): Profile {
   return { ...emptyProfile(), ...patch };
 }
+
+const SKILL_LINES = [
+  "Build a grip and setup that repeats",
+  "Hit the ball first, then the turf",
+  "Lag long putts to tap-in range",
+  "Chip it low and let it roll close",
+  "Hit a controlled cut",
+  "Hit a controlled draw",
+  "Splash out of a bunker in one",
+  "Pitch it high and stop it fast",
+  "Plan a round and post a score",
+] as const;
 
 describe("hero journey", () => {
   it("starts new golfers with a free swing evaluation and regulars with a free lesson", () => {
@@ -25,33 +37,51 @@ describe("hero journey", () => {
     assert.equal(bookingFor(0, profile({ experience: "regular", handicap: 14 })).product, "lessons");
   });
 
-  it("unlocks one stage and one piece of gear per session", () => {
+  it("names nine skill stages and unlocks a badge, not gear", () => {
     const start = journeyFor("Mason", profile(), 0);
     assert.equal(start.level, "Newcomer");
-    assert.equal(start.next.title, "First Swing");
-    assert.deepEqual(start.gear, []);
-    const three = journeyFor("Mason", profile(), 3);
-    assert.equal(three.level, "Range Regular");
-    assert.equal(three.next.title, "Fairway Finder");
-    assert.deepEqual(three.gear, ["club", "cap", "glove"]);
+    assert.equal(start.next.title, "Locked In");
+    assert.equal(start.next.mark, "In");
+    assert.equal(start.stages.length, 9);
+    const four = journeyFor("Atul", profile(), 4);
+    assert.equal(four.level, "Bump & Run");
+    assert.equal(four.next.title, "Shape Shifter");
+    assert.equal(four.next.mark, "Shifter");
+    assert.equal(four.next.learn, "Hit a controlled cut");
+    assert.equal(badgeState(3, 4), "earned");
+    assert.equal(badgeState(4, 4), "next");
+    assert.equal(badgeState(5, 4), "locked");
+    assert.deepEqual(
+      four.stages.map((stage) => stage.learn),
+      [...SKILL_LINES],
+    );
   });
 
-  it("names the finale after the dream and keeps adding Legend levels", () => {
-    const her = profile({ dream: "long-drive", look: "her" });
-    const done = journeyFor("Ava", her, BASE_STAGES);
-    assert.equal(done.level, "Long Drive Queen");
-    assert.equal(done.next.title, "Legend II");
-    assert.equal(done.stages.length, BASE_STAGES + 1);
-    assert.equal(journeyFor("Ava", her, BASE_STAGES + 2).next.title, "Legend IV");
+  it("keeps the skill lines the same for every golfer and adds stars after stage 9", () => {
+    const mason = journeyFor("Mason", profile({ intent: "improve", focus: ["break-90"], dream: "long-drive", look: "her" }), 1);
+    const ava = journeyFor("Ava", profile({ dream: "long-drive", look: "her" }), 1);
+    assert.deepEqual(
+      mason.stages.map((stage) => stage.title),
+      ava.stages.map((stage) => stage.title),
+    );
+    assert.equal(mason.stages[8]!.title, "Course Boss");
+    const done = journeyFor("Ava", profile({ dream: "long-drive", look: "her" }), BASE_STAGES);
+    assert.equal(done.level, "Course Boss");
+    assert.equal(done.legend, 0);
+    assert.equal(done.next.legend, 1);
+    assert.equal(done.stages.length, BASE_STAGES);
+    const starred = journeyFor("Ava", profile(), BASE_STAGES + 2);
+    assert.equal(starred.legend, 2);
+    assert.equal(starred.level, "Course Boss");
+    assert.match(starred.nextPerks.at(-1)?.text ?? "", /Add a star to the Course Boss badge/);
   });
 
-  it("tells a story from the onboarding answers", () => {
+  it("keeps the road title from onboarding and a steady pace", () => {
     const mason = profile({ intent: "improve", focus: ["break-90"], company: "friends", rhythm: "weekly" });
     const journey = journeyFor("Mason", mason, 1);
     assert.equal(journey.title, "Mason's road to breaking 90");
     assert.match(journey.tagline, /one visit a week/);
-    assert.match(journey.stages[1]!.story, /bogey golf/);
-    assert.match(journey.stages[7]!.story, /your friends/);
+    assert.equal(journey.stages[4]!.learn, "Hit a controlled cut");
     assert.equal(journeyFor("Chris", profile({ dream: "hole-in-one" }), 0).title, "Chris' road to a hole in one");
   });
 
@@ -62,17 +92,18 @@ describe("hero journey", () => {
     assert.equal(bookingFor(2, profile({ intent: "improve" })).product, "bay");
   });
 
-  it("prices the next stage and lists what it gives", () => {
+  it("prices the next stage and names the badge, not gear", () => {
     const fresh = journeyFor("Mason", profile({ experience: "regular", handicap: 12, intent: "improve", focus: ["short-game"] }), 0);
     assert.equal(fresh.nextBooking.price, "Free");
     assert.equal(fresh.nextBooking.was, 100);
-    assert.deepEqual(fresh.nextPerks.map((perk) => perk.icon), ["learn", "coach", "gear"]);
-    assert.equal(fresh.nextPerks[2]!.text, "Unlocks the starter iron");
+    assert.deepEqual(fresh.nextPerks.map((perk) => perk.icon), ["learn", "coach", "learn"]);
+    assert.equal(fresh.nextPerks[2]!.text, "Earn the Locked In badge");
     const rookie = journeyFor("Mason", profile({ intent: "improve", focus: ["short-game"] }), 1);
     assert.equal(rookie.nextBooking.price, "$100");
-    assert.equal(rookie.nextPerks[0]!.text, "Chips and pitches inside 50 yards");
+    assert.equal(rookie.nextPerks[0]!.text, "Hit the ball first, then the turf");
     assert.equal(rookie.nextBooking.per[1], "Earn 100 pts");
     assert.ok(rookie.nextPerks.length <= 3);
+    assert.equal(rookie.nextPerks.some((perk) => /iron|cap|glove|shoes|bag|shades|driver|jacket|trophy/i.test(perk.text)), false);
   });
 
   it("says how far away each milestone is at their rhythm", () => {
