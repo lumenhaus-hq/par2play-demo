@@ -32,16 +32,19 @@ describe("age", () => {
 });
 
 describe("onboarding steps", () => {
-  it("runs the skill check, then goals, then recommendations", () => {
-    assert.deepEqual(stepsFor(profile()), ["skill", "goals", "match", "book", "home"]);
+  it("runs skill, goals, rhythm and hero, then recommendations", () => {
+    assert.deepEqual(stepsFor(profile()), ["skill", "goals", "rhythm", "hero", "match", "book", "home"]);
     assert.equal(nextStep("skill", profile()), "goals");
     assert.equal(prevStep("goals", profile()), "skill");
-    assert.equal(nextStep("goals", profile()), "match");
+    assert.equal(nextStep("goals", profile()), "rhythm");
+    assert.equal(nextStep("rhythm", profile()), "hero");
+    assert.equal(nextStep("hero", profile()), "match");
   });
 
-  it("counts the two assessment screens", () => {
-    assert.deepEqual(progressFor("skill", profile()), { now: 1, max: 2 });
-    assert.deepEqual(progressFor("goals", profile()), { now: 2, max: 2 });
+  it("counts the four question screens", () => {
+    assert.deepEqual(progressFor("skill", profile()), { now: 1, max: 4 });
+    assert.deepEqual(progressFor("goals", profile()), { now: 2, max: 4 });
+    assert.deepEqual(progressFor("hero", profile()), { now: 4, max: 4 });
     assert.equal(progressFor("match", profile()), null);
   });
 
@@ -67,6 +70,13 @@ describe("onboarding steps", () => {
     assert.equal(skipped.profile.handicap, null);
     const skippedGoals = skipStep(start, [], "goals");
     assert.equal(skippedGoals.profile.company, null);
+    const hero = profile({ look: "her", dream: "break-100", rhythm: "weekly", windows: ["weekday-evenings"] });
+    const skippedHero = skipStep(hero, [], "hero");
+    assert.equal(skippedHero.profile.look, null);
+    assert.equal(skippedHero.profile.dream, null);
+    const skippedRhythm = skipStep(hero, [], "rhythm");
+    assert.equal(skippedRhythm.profile.rhythm, null);
+    assert.deepEqual(skippedRhythm.profile.windows, []);
   });
 
   it("resumes at the first unanswered step and returns home when finished", () => {
@@ -81,7 +91,8 @@ describe("onboarding steps", () => {
     assert.equal(resumeStep({ ...base, hasMember: false }), "code");
     assert.equal(resumeStep(base), "skill");
     assert.equal(resumeStep({ ...base, answered: ["skill"] }), "goals");
-    assert.equal(resumeStep({ ...base, answered: ["skill", "goals"] }), "match");
+    assert.equal(resumeStep({ ...base, answered: ["skill", "goals"] }), "rhythm");
+    assert.equal(resumeStep({ ...base, answered: ["skill", "goals", "rhythm", "hero"] }), "match");
     assert.equal(resumeStep({ ...base, onboardingComplete: true }), "home");
   });
 });

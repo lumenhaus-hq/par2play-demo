@@ -5,11 +5,15 @@ import { MOCK_MEMBER, type Member } from "./member";
 import {
   CADENCES,
   COMPANIES,
+  DREAMS,
   EXPERIENCES,
   FOCUSES,
   HANDICAP_MAX,
   HANDICAP_MIN,
   INTENTS,
+  LOOKS,
+  RHYTHMS,
+  SKIN_COUNT,
   WINDOWS,
   emptyProfile,
   type Cadence,
@@ -56,6 +60,8 @@ export type Persisted = {
   booking: Booking | null;
   offer: Offer | null;
   onboardingComplete: boolean;
+  /** Sessions checked in at the desk; each one unlocks a journey stage. */
+  attended: number;
 };
 
 export function initialPersisted(): Persisted {
@@ -71,6 +77,7 @@ export function initialPersisted(): Persisted {
     booking: null,
     offer: null,
     onboardingComplete: false,
+    attended: 0,
   };
 }
 
@@ -96,6 +103,10 @@ function sanitizeProfile(value: unknown): Profile {
     company: oneOf(COMPANIES, raw.company),
     windows,
     cadence: oneOf(CADENCES, raw.cadence),
+    rhythm: oneOf(RHYTHMS, raw.rhythm),
+    look: oneOf(LOOKS, raw.look),
+    skin: typeof raw.skin === "number" && raw.skin >= 0 && raw.skin < SKIN_COUNT ? Math.floor(raw.skin) : emptyProfile().skin,
+    dream: oneOf(DREAMS, raw.dream),
   };
 }
 
@@ -170,6 +181,7 @@ export function sanitizePersisted(value: unknown): Persisted | null {
     booking: sanitizeBooking(raw.booking),
     offer: sanitizeOffer(raw.offer),
     onboardingComplete: raw.onboardingComplete === true,
+    attended: typeof raw.attended === "number" && raw.attended >= 0 ? Math.floor(raw.attended) : 0,
   };
 }
 

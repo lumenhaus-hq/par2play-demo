@@ -8,7 +8,7 @@ export type RouteStep = "welcome" | "tour" | "plans" | "sign-in" | "code" | Flow
 /** Welcome, tour and plans come before sign-in; these steps come after it. */
 export function stepsFor(profile: Profile): FlowStep[] {
   void profile;
-  return ["skill", "goals", "match", "book", "home"];
+  return ["skill", "goals", "rhythm", "hero", "match", "book", "home"];
 }
 
 export function nextStep(current: FlowStep, profile: Profile): FlowStep | null {
@@ -50,6 +50,10 @@ export function hrefFor(step: RouteStep): `/${string}` {
       return "/skill";
     case "goals":
       return "/goals";
+    case "rhythm":
+      return "/rhythm";
+    case "hero":
+      return "/hero";
     case "match":
       return "/match";
     case "book":
@@ -73,6 +77,10 @@ export function clearedProfile(profile: Profile, step: QuestionStep): Profile {
       return { ...profile, experience: null, handicap: null };
     case "goals":
       return { ...profile, intent: null, focus: [], company: null };
+    case "rhythm":
+      return { ...profile, rhythm: null, windows: [] };
+    case "hero":
+      return { ...profile, look: null, dream: null };
     default: {
       const exhaustive: never = step;
       return exhaustive;
