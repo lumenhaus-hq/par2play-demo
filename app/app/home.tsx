@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { confirmTarget } from "../src/book-routes";
 import { defaultDay, greetingFor, homeStats, kindLine, minutesByDay, priceLine, sameDay, sortSessions, weekStrip } from "../src/dashboard";
@@ -53,15 +53,29 @@ type Session = {
   onCheckIn: () => void;
 };
 
+function one(value: string | string[] | undefined): string | undefined {
+  return (Array.isArray(value) ? value[0] : value) || undefined;
+}
+
 export default function HomeScreen() {
   const router = useRouter();
+  const reserved = one(useLocalSearchParams<{ reserved?: string }>().reserved);
   const { state, today, setMatchIndex, book, cancelBooking, checkIn } = useApp();
   const [sampleOn, setSampleOn] = useState(true);
   const [undo, setUndo] = useState<Undo | null>(null);
   const [picked, setPicked] = useState<Date | null>(null);
   const [tab, setTab] = useState<Tab>("progress");
   const [fresh, setFresh] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const settled = useCallback(() => setFresh(false), []);
+
+  useEffect(() => {
+    if (!reserved) return;
+    setToast(`Reserved for ${reserved}`);
+    setTab("progress");
+    const timer = setTimeout(() => setToast(null), 4200);
+    return () => clearTimeout(timer);
+  }, [reserved]);
 
   const name = state.member?.name ?? MOCK_MEMBER.name;
   const points = state.member?.points ?? MOCK_MEMBER.points;
@@ -145,6 +159,13 @@ export default function HomeScreen() {
       scrollKey={tab}
       belowTitle={<Tabs value={tab} options={TABS} onChange={setTab} />}
     >
+      {toast ? (
+        <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.toast}>
+          <Text kind="label" tone="onLime">
+            {toast}
+          </Text>
+        </View>
+      ) : null}
       {tab === "progress" ? (
         <JourneyTracker
           journey={journey}
@@ -153,6 +174,7 @@ export default function HomeScreen() {
           skin={state.profile.skin}
           rhythm={state.profile.rhythm}
           fresh={fresh}
+          notice={toast !== null}
           onCelebrated={settled}
           onBook={() => router.push(confirmTarget(journey.nextBooking.product, journey.nextBooking.variant))}
         />
@@ -239,6 +261,13 @@ const styles = StyleSheet.create({
   section: { marginTop: space[5], gap: space[3] },
   upcoming: { gap: space[3] },
   stats: { gap: space[3] },
+  toast: {
+    alignSelf: "flex-start",
+    paddingHorizontal: space[4],
+    paddingVertical: space[2],
+    borderRadius: radius.pill,
+    backgroundColor: color.lime,
+  },
   undo: {
     flexDirection: "row",
     alignItems: "center",

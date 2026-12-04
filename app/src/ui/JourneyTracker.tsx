@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Clock, Flame, Hand, Lock, PartyPopper, Snowflake, ThumbsUp, Trophy, type LucideIcon } from "lucide-react-native";
+import { Clock, Flag, Flame, Hand, PartyPopper, Snowflake, ThumbsUp, type LucideIcon } from "lucide-react-native";
 import { type ComponentRef, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Image, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
@@ -132,6 +132,25 @@ function NextRing({ reduce }: { reduce: boolean }) {
   return <Animated.View pointerEvents="none" style={[styles.ring, ring]} />;
 }
 
+/** One sweep of light across the hero, the first time a stage unlocks. */
+function Sheen() {
+  const x = useSharedValue(-1.2);
+  useEffect(() => {
+    x.value = withTiming(1.6, { duration: 720, easing: Easing.out(Easing.cubic) });
+  }, [x]);
+  const sweep = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 420 }, { rotate: "16deg" }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.sheen, sweep]}>
+      <LinearGradient
+        colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.72)", "rgba(255,255,255,0)"]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
+      />
+    </Animated.View>
+  );
+}
+
 function Milestone({
   stage,
   state,
@@ -177,16 +196,17 @@ function Milestone({
             <View style={styles.shine} />
           </>
         ) : null}
-        {state === "next" ? <NextRing reduce={reduce} /> : null}
-        {state === "done" ? (
-          <PartyPopper color={color.onLime} size={20} strokeWidth={2.4} />
-        ) : state === "next" ? (
-          <Text kind="heading" tone="lime">{`${stage.index + 1}`}</Text>
-        ) : finale ? (
-          <Trophy color={GOLD} size={20} strokeWidth={2.2} />
-        ) : (
-          <Lock color={color.muted} size={16} strokeWidth={2.2} />
-        )}
+        {state === "next" ? (
+          <>
+            <View style={[styles.nodeFill, styles.nodeGreen]} />
+            <NextRing reduce={reduce} />
+          </>
+        ) : null}
+        <Flag
+          color={state === "next" ? color.ink : state === "locked" && !finale ? color.muted : finale ? GOLD : color.onLime}
+          size={18}
+          strokeWidth={2.4}
+        />
       </Tap>
       {hovered && eta ? (
         <View style={styles.eta}>
@@ -218,7 +238,6 @@ function StageCard({
   tight: boolean;
   onBook: () => void;
 }) {
-  const booking = journey.nextBooking;
   const gear = stage.gearLabel.toLowerCase();
   if (state === "done") {
     const items: CardItem[] = [
@@ -244,16 +263,14 @@ function StageCard({
           { icon: "gear", text: `Unlocks the ${gear}` },
         ];
   const shown = tight ? items.slice(0, 1) : items;
+  const cta = journey.unlocked === 0 ? "Get started with your first lesson" : "Reserve your preferred member timing";
   return (
     <PaperCard
       compact
       level={3}
       title={stage.title}
       glow={GLOW_NEXT}
-      value={booking.price}
-      lines={booking.per}
-      was={booking.was}
-      cta={{ label: "Get started", accessibilityLabel: `Get started: ${booking.label}`, onPress: onBook }}
+      cta={{ label: cta, accessibilityLabel: cta, onPress: onBook }}
       items={shown}
     />
   );
@@ -270,6 +287,7 @@ export function JourneyTracker({
   skin,
   rhythm,
   fresh = false,
+  notice = false,
   onCelebrated,
   onBook,
 }: {
@@ -280,6 +298,8 @@ export function JourneyTracker({
   rhythm: Rhythm | null;
   /** Set when a check-in happened on another tab, so the card celebrates as it mounts. */
   fresh?: boolean;
+  /** A reservation just landed, so the card throws a short burst under the toast. */
+  notice?: boolean;
   onCelebrated?: () => void;
   onBook: () => void;
 }) {
@@ -290,6 +310,7 @@ export function JourneyTracker({
   const [celebrate, setCelebrate] = useState<Stage | null>(null);
   const [burst, setBurst] = useState(0);
   const seen = useRef(fresh ? journey.unlocked - 1 : journey.unlocked);
+  const noticed = useRef(false);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const pop = useSharedValue(1);
@@ -316,6 +337,12 @@ export function JourneyTracker({
     }
     seen.current = journey.unlocked;
   }, [journey.stages, journey.unlocked, onCelebrated, party, reduce]);
+
+  useEffect(() => {
+    if (!notice || noticed.current) return;
+    noticed.current = true;
+    party();
+  }, [notice, party]);
 
   useEffect(() => {
     if (!celebrate) return;
@@ -410,7 +437,16 @@ export function JourneyTracker({
           <StageCard journey={journey} stage={shown} state={shownState} tight={tight} onBook={onBook} />
         </View>
 
-        {burst > 0 ? <Confetti key={burst} y={56} count={42} spread={190} /> : null}
+        {burst > 0 ? (
+          <Confetti
+            key={burst}
+            y={56}
+            count={celebrate?.index === 0 ? 78 : 36}
+            spread={celebrate?.index === 0 ? 260 : 170}
+            depth={celebrate?.index === 0}
+          />
+        ) : null}
+        {celebrate?.index === 0 && !reduce ? <Sheen key={`sheen-${burst}`} /> : null}
       </View>
     </LinearGradient>
   );
@@ -494,6 +530,8 @@ const styles = StyleSheet.create({
     transform: [{ rotate: "-20deg" }],
   },
   nodeStart: { backgroundColor: color.ink, borderColor: color.ink },
+  nodeGreen: { backgroundColor: "#146C43" },
+  sheen: { position: "absolute", top: -40, width: 72, height: "140%" },
   nodeDone: {
     borderColor: color.lime,
     shadowColor: color.lime,

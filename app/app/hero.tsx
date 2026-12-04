@@ -26,7 +26,6 @@ export default function HeroScreen() {
       step="hero"
       title="Create your hero"
       accent="hero"
-      subtitle="Check in to your first session and your golfer gets a club. Every session after that earns new gear."
       footer={
         <ButtonRow>
           <Button
@@ -99,9 +98,6 @@ export default function HeroScreen() {
       <Rise delay={80} style={styles.group}>
         <Text kind="heading" accessibilityRole="header" aria-level={2}>
           Your dream moment
-        </Text>
-        <Text kind="caption" tone="muted">
-          It names the last stage of your journey.
         </Text>
         <View accessibilityRole="radiogroup" accessibilityLabel="Dream moment" style={styles.group}>
           {DREAM_OPTIONS.map((option) => (

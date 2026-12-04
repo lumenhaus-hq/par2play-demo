@@ -23,7 +23,6 @@ export default function RhythmScreen() {
     <Screen
       step="rhythm"
       title="Your rhythm"
-      subtitle="Sets the pace of your hero journey and the times we suggest."
       footer={
         <ButtonRow>
           <Button
@@ -70,7 +69,9 @@ export default function RhythmScreen() {
               label={option.label}
               selected={windows.includes(option.id)}
               onPress={() =>
-                setWindows((current) => (current.includes(option.id) ? current.filter((item) => item !== option.id) : [...current, option.id]))
+                setWindows((current) =>
+                  current.includes(option.id) ? current.filter((item) => item !== option.id) : [...current, option.id],
+                )
               }
             />
           ))}

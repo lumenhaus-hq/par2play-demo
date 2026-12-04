@@ -1,9 +1,10 @@
 import { StyleSheet, Text as NativeText, View, type TextStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { Text } from "./Text";
-import { accentInk, font, type as scale } from "./tokens";
+import { font, type as scale } from "./tokens";
 
-const SWOOSH_INK = "#D6FF4A";
+const SWOOSH_INK = "#F5F7FA";
+const ACCENT_CHIP = "#071428";
 
 function split(text: string, accent: string) {
   const at = text.toLowerCase().lastIndexOf(accent.toLowerCase());
@@ -12,7 +13,13 @@ function split(text: string, accent: string) {
 }
 
 function lastWord(text: string) {
-  return text.trim().split(/\s+/).pop()?.replace(/[!?.,]+$/, "") ?? "";
+  return (
+    text
+      .trim()
+      .split(/\s+/)
+      .pop()
+      ?.replace(/[!?.,]+$/, "") ?? ""
+  );
 }
 
 /**
@@ -34,14 +41,26 @@ export function DisplayTitle({
   align?: TextStyle["textAlign"];
   level?: number;
 }) {
-  const { before, hit, after } = split(text, accent === false ? "" : accent ?? lastWord(text));
+  const { before, hit, after } = split(text, accent === false ? "" : (accent ?? lastWord(text)));
   const size = scale[kind].fontSize;
   return (
     <Text kind={kind} tone={tone} align={align} accessibilityRole="header" aria-level={level} accessibilityLabel={hit ? text : undefined}>
       {before}
       {hit ? (
         <View style={styles.accentWrap}>
-          <NativeText style={[styles.accent, { fontSize: size, lineHeight: scale[kind].lineHeight, textShadowOffset: { width: 0, height: 0.05 * size } }]}>{hit}</NativeText>
+          <NativeText
+            style={[
+              styles.accent,
+              {
+                fontSize: size * 0.82,
+                lineHeight: scale[kind].lineHeight,
+                paddingHorizontal: size * 0.16,
+                borderRadius: size * 0.16,
+              },
+            ]}
+          >
+            {hit}
+          </NativeText>
           <Svg
             viewBox="0 0 120 14"
             preserveAspectRatio="none"
@@ -59,6 +78,6 @@ export function DisplayTitle({
 
 const styles = StyleSheet.create({
   accentWrap: { position: "relative" },
-  accent: { fontFamily: font.mark, letterSpacing: 0, color: accentInk, textShadowColor: "#06110B", textShadowRadius: 0 },
+  accent: { fontFamily: font.mark, letterSpacing: 0, color: "#F5F7FA", backgroundColor: ACCENT_CHIP },
   swoosh: { position: "absolute", width: "108%", pointerEvents: "none" },
 });
