@@ -37,7 +37,7 @@ export function DisplayTitle({
   const { before, hit, after } = split(text, accent === false ? "" : accent ?? lastWord(text));
   const size = scale[kind].fontSize;
   return (
-    <Text kind={kind} tone={tone} align={align} accessibilityRole="header" aria-level={level}>
+    <Text kind={kind} tone={tone} align={align} accessibilityRole="header" aria-level={level} accessibilityLabel={hit ? text : undefined}>
       {before}
       {hit ? (
         <View style={styles.accentWrap}>
