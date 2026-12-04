@@ -14,7 +14,9 @@ import {
   sortSessions,
   weekStrip,
 } from "../src/dashboard";
+import { CATALOG } from "../src/catalog";
 import { MOCK_MEMBER } from "../src/member";
+import { offerFeatures, sessionFeatures } from "../src/features";
 import { isCheckoutId } from "../src/offers";
 import { photos } from "../src/photos";
 import { formatPoints } from "../src/points";
@@ -43,7 +45,7 @@ import { color, radius, space } from "../src/ui/tokens";
 import { sampleLesson, upcomingFromBooking, weekdayShort, type Upcoming } from "../src/upcoming";
 
 type Undo = { kind: "sample" } | { kind: "booking"; booking: Booking };
-type Session = { item: Upcoming; image: number; noun: string; note?: string; onCancel: () => void };
+type Session = { item: Upcoming; image: number; noun: string; note?: string; earned: number; onCancel: () => void };
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -74,6 +76,7 @@ export default function HomeScreen() {
       ]
         .filter(Boolean)
         .join(" · "),
+      earned: booking.earnedPoints ?? 0,
       onCancel: () => {
         setUndo({ kind: "booking", booking });
         cancelBooking();
@@ -85,6 +88,7 @@ export default function HomeScreen() {
       item: sample,
       image: photos.coach,
       noun: "lesson",
+      earned: CATALOG.lessons.amount,
       onCancel: () => {
         setUndo({ kind: "sample" });
         setSampleOn(false);
@@ -119,9 +123,9 @@ export default function HomeScreen() {
     >
       <View style={styles.top}>
         <SectionHeader title="My statistics" />
-        <StatsPanel days={minutesByDay(items, today)} stats={stats} daysToNext={daysToNext(items, today)} />
+        <StatsPanel days={minutesByDay(items, today)} stats={stats} daysToNext={daysToNext(items, today)} next={items[0]} />
         <BayHourBar points={points} />
-        <StatRow stats={stats} />
+        <StatRow stats={stats} points={points} />
       </View>
 
       <View style={styles.section}>
@@ -129,9 +133,23 @@ export default function HomeScreen() {
         <WeekStrip days={weekStrip(today, 14)} value={day} booked={items.map((item) => item.date)} onChange={setPicked} />
       </View>
       {onDay ? (
-        <SessionCard item={onDay.item} image={onDay.image} noun={onDay.noun} note={onDay.note} onCancel={onDay.onCancel} />
+        <SessionCard
+          item={onDay.item}
+          image={onDay.image}
+          noun={onDay.noun}
+          note={onDay.note}
+          features={sessionFeatures(onDay.item, onDay.earned)}
+          onCancel={onDay.onCancel}
+        />
       ) : items.length === 0 && top ? (
-        <PhotoCard image={heroFor[top.id]} pill="Top pick for you" eyebrow={kindLine(top.id)} title={top.title} meta={priceLine(top.id)}>
+        <PhotoCard
+          image={heroFor[top.id]}
+          pill="Top pick for you"
+          eyebrow={kindLine(top.id)}
+          title={top.title}
+          meta={priceLine(top.id)}
+          features={offerFeatures(top.id, points)}
+        >
           <Text kind="body" tone="muted">
             {top.reason}
           </Text>
@@ -172,7 +190,7 @@ export default function HomeScreen() {
       {picks.length > 0 ? (
         <View style={styles.section}>
           <SectionHeader title="For you" action="See all" onAction={() => router.push("/match")} />
-          <ForYouRail items={picks} onOpen={open} />
+          <ForYouRail items={picks} points={points} onOpen={open} />
         </View>
       ) : null}
     </Screen>
@@ -180,7 +198,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { gap: space[3] },
+  top: { gap: space[4] },
   section: { marginTop: space[5], gap: space[3] },
   undo: {
     flexDirection: "row",

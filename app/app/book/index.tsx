@@ -1,31 +1,83 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { ArrowUpRight } from "lucide-react-native";
 import { Image, StyleSheet, View } from "react-native";
 import { confirmTarget } from "../../src/book-routes";
 import { CATALOG } from "../../src/catalog";
+import { offerFeatures } from "../../src/features";
 import { photos } from "../../src/photos";
+import type { RecommendationId } from "../../src/recommend";
 import { useApp } from "../../src/state";
-import { BottomNav, PointsWallet, Screen, Tap, Text } from "../../src/ui";
+import { BottomNav, FeatureGrid, FlipCard, PointsWallet, Screen, Tap, Text } from "../../src/ui";
 import { color, radius, space } from "../../src/ui/tokens";
 
-const TILES = [
-  { id: "bay", title: "Bay", price: `$${CATALOG.bay.amount}/hour`, image: photos.bays, href: null },
-  { id: "membership", title: "Membership", price: `$${CATALOG.membership.amount}/mo`, image: photos.lounge, href: "/book/membership" },
-  { id: "lessons", title: "Lessons", price: `From $${CATALOG.lessons.amount}`, image: photos.coach, href: "/book/lessons" },
-  { id: "swing-evaluation", title: "Swing eval", price: `$${CATALOG.swingEvaluation.amount}`, image: photos.launch, href: "/book/swing-evaluation" },
-  { id: "juniors", title: "Juniors", price: `From $${CATALOG.juniors.amount}/mo`, image: photos.juniors, href: "/book/juniors" },
-] as const;
+/** Each offering owns one colour so the list reads at a glance; all pass AAA with navy type. */
+const ACCENT = {
+  bay: { base: color.lime, deep: color.limePressed },
+  membership: { base: "#F4F1E8", deep: "#DCD6C4" },
+  lessons: { base: "#8FD3FF", deep: "#5FB6F0" },
+  "swing-evaluation": { base: "#FFB547", deep: "#F29A1C" },
+  juniors: { base: "#FF9EC7", deep: "#F27BAE" },
+} as const;
+
+type TileId = keyof typeof ACCENT & RecommendationId;
+
+const TILES: readonly { id: TileId; title: string; kind: string; pitch: string; price: string; per: string; image: number; href: Href | null }[] = [
+  { id: "bay", title: "Bay", kind: "Practice", pitch: "Walk in and swing", price: `$${CATALOG.bay.amount}`, per: "an hour", image: photos.bays, href: null },
+  {
+    id: "membership",
+    title: "Membership",
+    kind: "Best value",
+    pitch: CATALOG.membership.access,
+    price: `$${CATALOG.membership.amount}`,
+    per: "a month",
+    image: photos.lounge,
+    href: "/book/membership",
+  },
+  {
+    id: "lessons",
+    title: "Lessons",
+    kind: "Coaching",
+    pitch: "1:1 with a PGA coach",
+    price: `$${CATALOG.lessons.amount}`,
+    per: `${CATALOG.lessons.minutes} min`,
+    image: photos.coach,
+    href: "/book/lessons",
+  },
+  {
+    id: "swing-evaluation",
+    title: "Swing eval",
+    kind: "Start here",
+    pitch: "Full Swing camera data",
+    price: `$${CATALOG.swingEvaluation.amount}`,
+    per: `${CATALOG.swingEvaluation.minutes} min`,
+    image: photos.launch,
+    href: "/book/swing-evaluation",
+  },
+  {
+    id: "juniors",
+    title: "Juniors",
+    kind: "Kids",
+    pitch: "A 1:1 lesson every week",
+    price: `$${CATALOG.juniors.amount}`,
+    per: "a month",
+    image: photos.juniors,
+    href: "/book/juniors",
+  },
+];
+
+const CARD_HEIGHT = 280;
 
 export default function BookHubScreen() {
   const router = useRouter();
   const { state } = useApp();
+  const points = state.member?.points ?? 0;
   return (
     <Screen
       title="Book"
       subtitle="Every dollar you pay earns a point."
       hideBack
-      headerRight={<PointsWallet points={state.member?.points ?? 0} />}
+      headerRight={<PointsWallet points={points} />}
       edgeFooter
       footer={
         <BottomNav
@@ -36,55 +88,97 @@ export default function BookHubScreen() {
         />
       }
     >
-      <View style={styles.grid}>
-        {TILES.map((tile, index) => (
-          <Tap
-            key={tile.id}
-            accessibilityRole="button"
-            onPress={() => router.push(tile.href ?? confirmTarget("bay"))}
-            style={[styles.tile, index === 0 && styles.tileWide]}
-          >
-            <Image source={tile.image} style={styles.photo} resizeMode="cover" accessibilityLabel="" />
-            <LinearGradient colors={["rgba(5,8,12,0.05)", "rgba(5,8,12,0.9)"]} locations={[0.2, 1]} style={StyleSheet.absoluteFill} />
-            <View style={styles.arrow}>
-              <ArrowUpRight color={color.onLime} size={18} strokeWidth={2.6} />
-            </View>
-            <View style={styles.label}>
-              <Text kind={index === 0 ? "title" : "heading"}>{tile.title}</Text>
-              <Text kind="label" tone="lime">
-                {tile.price}
-              </Text>
-            </View>
-          </Tap>
-        ))}
+      <View style={styles.list}>
+        {TILES.map((tile) => {
+          const accent = ACCENT[tile.id];
+          const open = () => router.push(tile.href ?? confirmTarget("bay"));
+          return (
+            <FlipCard
+              key={tile.id}
+              label={`Show ${tile.title} details`}
+              tint={[accent.base, accent.deep]}
+              onPressBack={open}
+              style={styles.card}
+              front={
+                <Tap
+                  accessibilityRole="button"
+                  onPress={open}
+                  lift={0}
+                  style={[styles.face, { backgroundColor: accent.base }]}
+                >
+                  <View style={styles.band}>
+                    <Image source={tile.image} style={styles.photo} resizeMode="cover" accessibilityLabel="" aria-hidden />
+                    <LinearGradient
+                      pointerEvents="none"
+                      colors={["rgba(0,0,0,0)", `${accent.base}00`, accent.base]}
+                      locations={[0, 0.55, 1]}
+                      style={StyleSheet.absoluteFill}
+                    />
+                  </View>
+                  <View style={styles.body}>
+                    <View style={styles.name}>
+                      <Text kind="title" tone="onLime">
+                        {tile.title}
+                      </Text>
+                      <Text kind="label" tone="onLime">
+                        {tile.pitch}
+                      </Text>
+                    </View>
+                    <View style={styles.price}>
+                      <Text kind="title" tone="onLime" align="right">
+                        {tile.price}
+                      </Text>
+                      <Text kind="caption" tone="onLime" align="right">
+                        {tile.per}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.sticker}>
+                    <Text kind="caption" style={{ color: accent.base }}>
+                      {tile.kind}
+                    </Text>
+                  </View>
+                </Tap>
+              }
+              back={
+                <FeatureGrid
+                  title={`Book ${tile.title}`}
+                  titleIcon={<ArrowUpRight color={color.onLime} size={20} strokeWidth={2.6} />}
+                  features={offerFeatures(tile.id, points)}
+                  accent={accent.base}
+                />
+              }
+            />
+          );
+        })}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: space[3] },
-  tile: {
-    width: "47.5%",
-    flexGrow: 1,
-    height: 168,
-    borderRadius: radius.card,
-    overflow: "hidden",
-    backgroundColor: color.card,
-    justifyContent: "flex-end",
+  list: { gap: space[4] },
+  card: { height: CARD_HEIGHT },
+  face: { flex: 1, borderRadius: radius.card, overflow: "hidden" },
+  band: { flex: 1, overflow: "hidden" },
+  photo: {
+    ...StyleSheet.absoluteFill,
+    width: "100%",
+    height: "100%",
+    mixBlendMode: "multiply",
+    filter: "grayscale(1) contrast(1.15)",
   },
-  tileWide: { width: "100%", height: 200 },
-  photo: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
-  arrow: {
+  sticker: {
     position: "absolute",
     top: space[3],
-    right: space[3],
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: color.lime,
-    alignItems: "center",
-    justifyContent: "center",
+    left: space[3],
+    paddingHorizontal: space[3],
+    paddingVertical: space[1],
+    borderRadius: radius.pill,
+    backgroundColor: color.onLime,
+    transform: [{ rotate: "-3deg" }],
   },
-  label: { padding: space[4], gap: 2 },
+  body: { flexDirection: "row", alignItems: "flex-end", gap: space[3], paddingHorizontal: space[4], paddingBottom: space[4], paddingTop: space[1] },
+  name: { flex: 1, gap: 2 },
+  price: { alignItems: "flex-end" },
 });

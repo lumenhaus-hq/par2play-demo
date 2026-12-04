@@ -2,8 +2,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { impact } from "../haptics";
+import type { Feature } from "../features";
 import { weekdayShort, type Upcoming } from "../upcoming";
 import { CutoutIcon } from "./CutoutIcon";
+import { FeatureGrid, FlipCard } from "./FlipCard";
 import { Rise } from "./Rise";
 import { Tap } from "./Tap";
 import { Text } from "./Text";
@@ -11,13 +13,14 @@ import { color, elevation, radius, space } from "./tokens";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
-/** Big photo card with a pill on top and the title over a dark fade. */
+/** Big photo card with a pill on top and the title over a dark fade. The photo flips to `features`. */
 export function PhotoCard({
   image,
   pill,
   eyebrow,
   title,
   meta,
+  features,
   children,
 }: {
   image: number;
@@ -25,37 +28,45 @@ export function PhotoCard({
   eyebrow: string;
   title: string;
   meta?: string;
+  features: readonly Feature[];
   children?: ReactNode;
 }) {
   return (
     <View style={styles.card}>
-      <View style={styles.photo}>
-        <Image source={image} style={styles.image} resizeMode="cover" accessibilityLabel="" aria-hidden />
-        <LinearGradient
-          pointerEvents="none"
-          colors={["rgba(5,8,12,0)", "rgba(5,8,12,0.55)", "rgba(5,8,12,0.94)"]}
-          locations={[0.25, 0.6, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={styles.pill}>
-          <Text kind="caption" tone="onLime">
-            {pill}
-          </Text>
-        </View>
-        <View style={styles.caption}>
-          <Text kind="caption" tone="lime">
-            {eyebrow}
-          </Text>
-          <Text kind="title" accessibilityRole="header" aria-level={2}>
-            {title}
-          </Text>
-          {meta ? (
-            <Text kind="body" style={styles.meta}>
-              {meta}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+      <FlipCard
+        label={`Show ${title} details`}
+        radius={0}
+        back={<FeatureGrid title={title} features={features} size="medium" />}
+        front={
+          <View style={styles.photo}>
+            <Image source={image} style={styles.image} resizeMode="cover" accessibilityLabel="" aria-hidden />
+            <LinearGradient
+              pointerEvents="none"
+              colors={["rgba(5,8,12,0)", "rgba(5,8,12,0.55)", "rgba(5,8,12,0.94)"]}
+              locations={[0.25, 0.6, 1]}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.pill}>
+              <Text kind="caption" tone="onLime">
+                {pill}
+              </Text>
+            </View>
+            <View style={styles.caption}>
+              <Text kind="caption" tone="lime">
+                {eyebrow}
+              </Text>
+              <Text kind="title" accessibilityRole="header" aria-level={2}>
+                {title}
+              </Text>
+              {meta ? (
+                <Text kind="body" style={styles.meta}>
+                  {meta}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        }
+      />
       {children ? <View style={styles.body}>{children}</View> : null}
     </View>
   );
@@ -71,18 +82,20 @@ export function SessionCard({
   image,
   noun,
   note,
+  features,
   onCancel,
 }: {
   item: Upcoming;
   image: number;
   noun: string;
   note?: string;
+  features: readonly Feature[];
   onCancel: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const meta = [item.coach ? `with ${item.coach}` : null, `${item.minutes} min`, item.place].filter(Boolean).join(" · ");
   return (
-    <PhotoCard image={image} pill={sessionPill(item)} eyebrow={item.kind} title={item.title} meta={meta}>
+    <PhotoCard image={image} pill={sessionPill(item)} eyebrow={item.kind} title={item.title} meta={meta} features={features}>
       {note ? (
         <View style={styles.note}>
           <CutoutIcon name="ball" size={18} />
